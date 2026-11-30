@@ -8,6 +8,7 @@ CHROME_APPS="$HOME/Applications/Chrome Apps.localized"
 # mail and calendar.
 PWAS=(
   "Audible|https://www.audible.com/library"
+  "Fizzy|https://app.fizzy.do"
   "Gmail|https://mail.google.com"
   "Google Calendar|https://calendar.google.com"
   "Grok|https://grok.com"

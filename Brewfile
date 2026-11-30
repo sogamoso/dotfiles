@@ -39,7 +39,6 @@ brew "zsh-you-should-use"
 
 cask "1password"
 cask "1password-cli"
-cask "basecamp"
 cask "brainfm"
 cask "chatgpt"
 cask "claude"
