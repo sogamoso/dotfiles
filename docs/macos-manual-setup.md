@@ -13,7 +13,7 @@ Open each prompt as it appears during the install, or go here:
 - Aerospace
 - Granola (types dictation into the focused field, reads it for context)
 - Superwhisper (types offline dictation into the focused field)
-- Vicinae (pastes and expands snippets)
+- Raycast (pastes from clipboard history and the emoji picker)
 
 **System Settings → Privacy & Security → Microphone**
 - Granola
@@ -39,7 +39,7 @@ flags any that change. These sections are turned off:
    - **Turn Do Not Disturb On/Off** → `Option + Ctrl + ,`
 2. **Windows** — conflicts with AeroSpace window bindings
 3. **Input Sources** — `Option + I` switches language instead (Fn does nothing), and `Ctrl + Space` stays free for the tmux and herdr prefix
-4. **Spotlight** — Vicinae takes that slot, and `Cmd + Space` goes to Granola's hands-free dictation
+4. **Spotlight** — Raycast takes that slot, and `Cmd + Space` goes to Granola's hands-free dictation
 5. **Screenshots** — CleanShot takes `Cmd + Shift + 3/4/5` (see step 7)
 
 To change one, edit it in System Settings, then update its line in
@@ -74,9 +74,8 @@ Then trim third-party items by hand. macOS keeps this list in an encoded record 
 - ScriptMonitor
 - SSMenuAgent
 - Tuple
-- Vicinae
 
-Turn off every other app (Brain.fm, ChatGPT, Claude, Gemini, Granola, Notion, Slack, Superwhisper, Wabi, Zoom, …). Turning one off stops its icon from ever appearing; the app itself keeps working. Vicinae shows no icon even while allowed, since `tray.enabled` is off in its stowed config.
+Turn off every other app (Brain.fm, ChatGPT, Claude, Gemini, Granola, Notion, Raycast, Slack, Superwhisper, Wabi, Zoom, …). Turning one off stops its icon from ever appearing; the app itself keeps working. Raycast needs no icon: SketchyBar's Apple logo opens it.
 
 Brain.fm needs one more step. By default it runs as a menu bar app and positions its window under its icon every time it opens, so with the icon disallowed the window lands in the top-left corner. Brain.fm → Settings → App Behavior → **Run in Separate Window** makes it a normal window, which opens centred and stays where it is put. The AeroSpace rule for it only centres that separate window.
 
@@ -133,15 +132,20 @@ The four colours Slack's redesign takes (system navigation, selected items, pres
 
 Hotkeys assigned inside specific apps (per-machine, not in dotfiles).
 
-### Vicinae
+### Raycast
 
-Nothing to assign. The launcher hotkey (`Option + Space`) is set in the stowed `~/.config/vicinae/dotfiles.json`, and every other launcher command is an AeroSpace binding to a Vicinae deeplink, listed in the README.
+Raycast is kept minimal: the launcher, its built-in clipboard history and emoji picker, the script commands in this repo, and as few store extensions as possible. The Pro plan is only for the Tokyo Night custom theme, which the free plan doesn't allow; Raycast AI and the other Pro features go unused. Its settings live in an encrypted database, so these are set by hand on each Mac:
 
-Nothing to install by hand either: bootstrap installs the store extensions listed in `stow/macos/.config/vicinae/extensions.txt`. Change settings or extensions in Vicinae as usual, then run `dotfiles vicinae save` and commit to keep the change, or `dotfiles vicinae reset` to drop it. `dotfiles doctor` flags anything not yet saved. Extension passwords and tokens are kept in Vicinae's own database, never in the repo, so each extension still asks for them once per Mac. Linear signs in over OAuth on first use.
+| Setting | Where | Value |
+|---|---|---|
+| Raycast Hotkey | Settings → General | `Option + Space` |
+| Script directory | Settings → Extensions → Script Commands → Add Directories | `~/.config/raycast/script-commands` |
+| Menu bar icon | Settings → General | Off (SketchyBar's Apple logo opens Raycast) |
+| Theme | Settings → Appearance | Tokyo Night, built in Theme Studio from `themes/tokyo-night/colors.toml` |
 
-**1Password** doesn't fully work under Vicinae: it opens `raycast://` once it has signed in through the 1Password CLI, to bring Raycast back to the front. Vicinae only registers `vicinae://` on macOS, so with Raycast uninstalled that last step has nowhere to go. Raycast extensions whose only command is a menu bar item never appear at all, since Vicinae has no menu bar commands, so leave those out of `extensions.txt`.
+Every other launcher command is an AeroSpace binding to a Raycast deeplink, listed in the README. The first time each one runs, Raycast asks to confirm the deeplink: choose **Always Open Command**. Store extensions are installed by hand and aren't tracked here; Cloud Sync can carry them and the theme to the other Mac, but it has been unreliable, so check both after signing in.
 
-**Secure Input** deliberately gets no hotkey. It reports which app is holding macOS Secure Input, and Secure Input blocks the event tap AeroSpace reads keys through — a binding would be dead exactly when you need it. Open the launcher (still works: Vicinae registers `Option + Space` itself) and run it by name, or run `~/.config/dotfiles/secure-input.sh` in a terminal.
+**Secure Input** deliberately gets no hotkey. It reports which app is holding macOS Secure Input, and Secure Input blocks the event tap AeroSpace reads keys through — a binding would be dead exactly when you need it. Open the launcher (still works: Raycast registers `Option + Space` itself) and run it by name, or run `~/.config/dotfiles/secure-input.sh` in a terminal.
 
 ### 1Password
 
@@ -181,7 +185,7 @@ Granola's lists only help it recognise a term when spoken. None of them replaces
 
 ### Superwhisper
 
-Offline dictation only, on local models, and rare, so it doesn't open at login: open Superwhisper when there is no connection, then press `Option + Ctrl + X` to start and again to stop (the chord Omarchy's dictation had before Alt + Space). It has no hold key; `install/macos/preferences.sh` clears Push to Talk so Granola and Superwhisper never answer the same key. Its toggle ships as `Option + Space`, Vicinae's launcher key, and Change Mode as `Option + Shift + K`, the Neovim cheatsheet, so bootstrap moves the toggle to `Option + Ctrl + X` and parks Change Mode on a chord nothing else uses, only because the setting can't be left empty: Local is the default mode, so the switcher isn't meant to be used. If a mode ever needs switching, the menu bar icon and `open superwhisper://mode?key=<mode>` do it.
+Offline dictation only, on local models, and rare, so it doesn't open at login: open Superwhisper when there is no connection, then press `Option + Ctrl + X` to start and again to stop (the chord Omarchy's dictation had before Alt + Space). It has no hold key; `install/macos/preferences.sh` clears Push to Talk so Granola and Superwhisper never answer the same key. Its toggle ships as `Option + Space`, Raycast's launcher key, and Change Mode as `Option + Shift + K`, the Neovim cheatsheet, so bootstrap moves the toggle to `Option + Ctrl + X` and parks Change Mode on a chord nothing else uses, only because the setting can't be left empty: Local is the default mode, so the switcher isn't meant to be used. If a mode ever needs switching, the menu bar icon and `open superwhisper://mode?key=<mode>` do it.
 
 Sign in to the Pro license once per Mac. Bootstrap turns Filesync on, which then brings the modes, vocabulary and replacements over from the other Macs: a Local mode on Cohere Transcribe and Tiny Aya 3B, the default since Granola covers online, and a Cloud mode on S1-Voice and S1-Language, both with the language on Automatic for English and Spanish. The Local mode's models still download once per Mac, so open that mode once while online. Bootstrap points Superwhisper's folder (recordings, modes, meeting templates) at `~/.local/share/superwhisper`, moving it from wherever it was, so it doesn't sit in the home folder or in iCloud-synced Documents.
 
@@ -511,7 +515,7 @@ with it too; run it again whenever something seems off.
 
 ## Remaining Gaps vs Omarchy
 
-Omarchy's desktop shell runs on [Quickshell](https://quickshell.org) and Hyprland, so a large part of it has no macOS analogue and is out of scope here: the shell process itself, the Hyprland configs, the ISO installer, pacman packaging, and the PAM fingerprint flows. Another tier is already native — Vicinae covers the launcher, clipboard manager and emoji picker, and macOS provides Notification Center, Control Center and Touch ID.
+Omarchy's desktop shell runs on [Quickshell](https://quickshell.org) and Hyprland, so a large part of it has no macOS analogue and is out of scope here: the shell process itself, the Hyprland configs, the ISO installer, pacman packaging, and the PAM fingerprint flows. Another tier is already native — Raycast covers the launcher, clipboard manager and emoji picker, and macOS provides Notification Center, Control Center and Touch ID.
 
 What is left worth tracking:
 
@@ -542,7 +546,7 @@ What is left worth tracking:
 | Herdr layouts (`hdl`/`hds`/`hdlm`/`hsl`) | ✅ Ported to zsh in `stow/zsh/.config/zsh/aliases/herdr.zsh` |
 | Coding agents Omarchy declares as lazy mise tools | ✅ Declared the same way in `stow/macos/.config/mise/conf.d/agents.toml`, Claude Code, Codex, OpenCode and Cursor CLI included, with Omarchy's mise settings in `omarchy.toml` beside it (its `cursor-agent` alias exposes only the launcher) |
 | Omarchy's other default mise tools (`uv`, `playwright`, `ghui`, `hey-cli`, `cf`, the `basecamp` CLI) | ✅ Declared the same way in `stow/macos/.config/mise/conf.d/tools.toml`; `gh` and `hunk` stay in the Brewfile |
-| Theming every tool from Omarchy's templates (`default/themed`), which retint when the theme changes | ✅ Fixed to Tokyo Night, the only theme here: Grok (`theme = "terminal"` and `terminal_theme = true` set in `~/.grok/config.toml` by `install/dotfiles/grok.sh`, the rest of that file left to Grok), Claude Code (Omarchy's template rendered into `~/.claude/themes/omarchy.json`), gum's prompts (`GUM_*` in `gum.zsh`), hunk and OpenCode follow the terminal palette. Ghostty, herdr, tmux, Neovim, btop, Vicinae, SketchyBar and JankyBorders already were; bat, lazygit, starship and eza use the terminal's colors. pi's theme isn't ported: it installs on first run and its settings file is its own |
+| Theming every tool from Omarchy's templates (`default/themed`), which retint when the theme changes | ✅ Fixed to Tokyo Night, the only theme here: Grok (`theme = "terminal"` and `terminal_theme = true` set in `~/.grok/config.toml` by `install/dotfiles/grok.sh`, the rest of that file left to Grok), Claude Code (Omarchy's template rendered into `~/.claude/themes/omarchy.json`), gum's prompts (`GUM_*` in `gum.zsh`), hunk and OpenCode follow the terminal palette. Ghostty, herdr, tmux, Neovim, btop, SketchyBar and JankyBorders already were; bat, lazygit, starship and eza use the terminal's colors. pi's theme isn't ported: it installs on first run and its settings file is its own |
 | `~/Work` as the work directory, with `~/Work/tries` and `try` | ✅ `bootstrap` creates `~/Work/tries`; `try` comes from the Brewfile, initialized in zsh as Omarchy's bash init does. The public installer at dotfiles.sogamo.so (the `installer` branch) clones into `~/Work` |
 | Omarchy's `h` and `mup` aliases | ✅ `h` in `herdr.zsh`, `mup` in the `mise` alias pair |
 | Herdr desktop app beside the terminal herdr (Omarchy's _Install > AI_ entry, with the terminal herdr's direct keys and the Omarchy theme) | ✅ The `herdr-app` cask, `install/macos/herdr-app.sh` and `stow/macos/.config/herdr-app/`; see the README's Herdr app section |
@@ -564,4 +568,4 @@ What is left worth tracking:
 | `SUPER + SHIFT + CTRL + G` — Google Messages | Not mapped; no PWA installed |
 | `SUPER + SHIFT + P` — Google Photos | Not mapped; no PWA installed |
 | `SUPER + SHIFT + ALT + M` — cliamp music TUI | No macOS equivalent; Spotify is on Option+Shift+M |
-| `SUPER + SHIFT + ALT + A` — Grok | Option+Shift+Cmd+A opens ChatGPT instead, on purpose: it's the more used of the two, and Grok has no native Mac app. Grok is a web app from `pwas.sh`, opened from Vicinae. Omarchy's Linux binding is overridden to match |
+| `SUPER + SHIFT + ALT + A` — Grok | Option+Shift+Cmd+A opens ChatGPT instead, on purpose: it's the more used of the two, and Grok has no native Mac app. Grok is a web app from `pwas.sh`, opened from Raycast. Omarchy's Linux binding is overridden to match |

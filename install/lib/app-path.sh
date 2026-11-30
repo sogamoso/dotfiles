@@ -3,8 +3,8 @@
 
 # The PATH launchd gives every app it starts, login items and Dock launches
 # included. Its default is only /usr/bin:/bin:/usr/sbin:/sbin, so anything an
-# app runs by bare name from Homebrew isn't found: the Mise extension in Vicinae
-# failed on `mise ls --json`. ~/.zprofile never reaches these apps.
+# app runs by bare name from Homebrew isn't found: the Mise extension in Vicinae,
+# the launcher before Raycast, failed on `mise ls --json`. ~/.zprofile never reaches these apps.
 APP_PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 # Where `launchctl config user path` keeps it. Readable without root.

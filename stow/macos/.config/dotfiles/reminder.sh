@@ -5,7 +5,6 @@
 #
 # Usage:
 #   reminder.sh set <minutes> [message]
-#   reminder.sh prompt   ask for both through Vicinae, as Omarchy does through Walker
 #   reminder.sh show
 #   reminder.sh clear
 #
@@ -58,16 +57,6 @@ cmd_set() {
   printf '%s|%s\n' "$due" "$message" >"$STATE_DIR/$pid.reminder"
   bar_refresh
   notify "Reminder set for $minutes min" "Reminding at $(date -r "$due" +%H:%M)"
-}
-
-# Vicinae can't open a script command's argument form from a hotkey, so the
-# hotkey asks through its dmenu mode instead. Escape at either prompt cancels.
-cmd_prompt() {
-  local minutes message
-  minutes=$(vicinae dmenu -n "Set Reminder" -p "Minutes" </dev/null) || return 0
-  [[ -n $minutes ]] || return 0
-  message=$(vicinae dmenu -n "Set Reminder" -p "Message (optional)" </dev/null) || return 0
-  cmd_set "$minutes" "$message"
 }
 
 cmd_show() {

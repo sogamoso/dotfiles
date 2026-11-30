@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-# @vicinae.schemaVersion 1
-# @vicinae.title Cheatsheet - Neovim
-# @vicinae.mode fullOutput
-# @vicinae.packageName Keyboard
+# @raycast.schemaVersion 1
+# @raycast.title Cheatsheet - Neovim
+# @raycast.mode fullOutput
+# @raycast.packageName Keyboard
 
 # LazyVim defaults, checked against its keymaps and plugin specs. For the full
 # list press Space in Neovim and wait (which-key), or Space s k to search them.

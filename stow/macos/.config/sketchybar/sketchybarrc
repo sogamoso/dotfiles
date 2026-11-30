@@ -57,7 +57,7 @@ sketchybar --add item apple_menu left \
     padding_right=4 \
     click_script="case \"\$BUTTON\" in
       right) $LAUNCH --new Ghostty ;;
-      *)     vicinae vicinae://toggle ;;
+      *)     open -a Raycast ;;
     esac"
 
 # Workspace indicators (1–9, 10 is scratchpad with no indicator)

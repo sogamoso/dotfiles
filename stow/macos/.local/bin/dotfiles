@@ -10,8 +10,8 @@ usage() {
 Usage: dotfiles <command>
 
 Commands:
-  update    Pull, sync Brewfile, restow, reload services, install Vicinae
-            extensions added elsewhere, update mise tools, then run doctor
+  update    Pull, sync Brewfile, restow, reload services, update mise
+            tools, then run doctor
   pull      Fetch and fast-forward only, never a rebase
   brew      Sync Brewfile, keep brew autoupdate current
   stow      Re-stow all dotfile packages
@@ -19,10 +19,6 @@ Commands:
             reload AeroSpace (the README lists every step)
   status    Show repo state (branch, ahead/behind, dirty files)
   doctor    Check this Mac's setup and print the fix for anything wrong
-  vicinae [status | save | reset | install]
-            Compare Vicinae's settings and extensions with the repo; save
-            keeps what changed here, reset throws it away, install only
-            adds the repo's missing extensions
   omarchy-downstream-candidates [--list | --classification | --mark-reviewed]
             Review Omarchy changes worth porting, with the default agent;
             --list prints the raw changes, --classification only the
@@ -233,8 +229,6 @@ cmd_update() {
   (set -e; cmd_reload)
   reload_failed=$?
   set -e
-  # Picks up extensions added on the other Mac; settings arrive through the stow
-  run python3 "$DOTFILES/install/lib/vicinae.py" install || true
   # Every installed mise tool, as omarchy update does: an update is a request
   # for current versions, so mise's cooldown on new releases is skipped, the
   # same call the mup alias makes. Tools never run stay uninstalled.
@@ -879,7 +873,7 @@ cmd_doctor() {
 
   echo "==> Keyboard shortcuts"
   # A macOS update or a click in System Settings can turn one back on, and then
-  # it takes the chord from AeroSpace, Vicinae or CleanShot
+  # it takes the chord from AeroSpace, Raycast or CleanShot
   source "$DOTFILES/install/lib/symbolic-hotkeys.sh"
   local hotkey_drift
   if ! hotkey_drift=$(defaults export com.apple.symbolichotkeys - 2>/dev/null | python3 -c '
@@ -1031,21 +1025,6 @@ print("none" if not found else all(b"Fliqlo.saver" in c for c in found))
     ok "Off"
   fi
 
-  echo "==> Vicinae"
-  # Its GUI rewrites settings.json, so losing the import would drop the repo's
-  # config, launcher hotkey included, without any error
-  if grep -q '"dotfiles.json"' "$HOME/.config/vicinae/settings.json" 2>/dev/null; then
-    ok "settings.json imports dotfiles.json"
-  else
-    bad "settings.json doesn't import dotfiles.json" "dotfiles vicinae save to keep its settings, or dotfiles vicinae reset to drop them"
-  fi
-  local drift
-  if drift=$(python3 "$DOTFILES/install/lib/vicinae.py" status); then
-    ok "Settings and extensions match the repo"
-  else
-    bad "Vicinae differs from the repo:"$'\n'"$drift" "dotfiles vicinae save to keep it, or dotfiles vicinae reset to drop it"
-  fi
-
   echo "==> LanguageTool"
   # An update restoring its default shortcuts would have Option+Ctrl+C and P pop
   # LanguageTool up again, on top of the AeroSpace bindings
@@ -1075,7 +1054,7 @@ print("none" if not found else all(b"Fliqlo.saver" in c for c in found))
   fi
 
   echo "==> Superwhisper"
-  # The offline dictation. Its toggle ships as Option+Space, Vicinae's launcher
+  # The offline dictation. Its toggle ships as Option+Space, Raycast's launcher
   # key, and Change Mode as Option+Shift+K, an AeroSpace binding; preferences.sh
   # moves them to Option+Ctrl+X and Option+Ctrl+Shift+X, and clears push
   # to talk, since the hold key, Right ⌘, is Granola's, as is Cmd+Space
@@ -1179,13 +1158,6 @@ cmd_omarchy() {
     --classification) cmd_omarchy_classification ;;
     "")              cmd_omarchy_review ;;
     *)               echo "Unknown option: $1" >&2; usage >&2; exit 64 ;;
-  esac
-}
-
-cmd_vicinae() {
-  case "${1:-status}" in
-    status|save|reset|install) python3 "$DOTFILES/install/lib/vicinae.py" "${1:-status}" ;;
-    *) echo "Unknown option: $1" >&2; usage >&2; exit 64 ;;
   esac
 }
 
@@ -1420,7 +1392,6 @@ case "${1:-help}" in
   reload)         cmd_reload ;;
   status)         cmd_status ;;
   doctor)         cmd_doctor ;;
-  vicinae)        shift; cmd_vicinae "$@" ;;
   omarchy-downstream-candidates) shift; cmd_omarchy "$@" ;;
   agent)          shift; cmd_agent "$@" ;;
   edit)           cmd_edit ;;

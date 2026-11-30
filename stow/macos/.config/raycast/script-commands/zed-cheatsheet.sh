@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-# @vicinae.schemaVersion 1
-# @vicinae.title Cheatsheet - Zed
-# @vicinae.mode fullOutput
-# @vicinae.packageName Keyboard
+# @raycast.schemaVersion 1
+# @raycast.title Cheatsheet - Zed
+# @raycast.mode fullOutput
+# @raycast.packageName Keyboard
 
 # Laid out like the Neovim cheatsheet, since ~/.config/zed/keymap.json binds
 # LazyVim's keys to their Zed equivalents; change this along with that file. The

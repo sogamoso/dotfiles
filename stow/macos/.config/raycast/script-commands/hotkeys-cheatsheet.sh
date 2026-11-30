@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-# @vicinae.schemaVersion 1
-# @vicinae.title Cheatsheet - Hotkeys
-# @vicinae.mode fullOutput
-# @vicinae.packageName Keyboard
+# @raycast.schemaVersion 1
+# @raycast.title Cheatsheet - Hotkeys
+# @raycast.mode fullOutput
+# @raycast.packageName Keyboard
 
 # Rendered from the README's "Workspace layout" and "Hotkeys" tables, so the
 # README is the one copy to keep in sync with aerospace.toml. Each table becomes

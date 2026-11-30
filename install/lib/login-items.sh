@@ -13,8 +13,8 @@ LOGIN_ITEMS=(
   "/Applications/Freedom.app"
   "/Applications/Google Drive.app"
   "/Applications/Granola.app"
+  "/Applications/Raycast.app"
   "/Applications/Slack.app"
-  "/Applications/Vicinae.app"
   "$HOME/Applications/Chrome Apps.localized/Gmail.app"
   "$HOME/Applications/Chrome Apps.localized/Google Calendar.app"
 )

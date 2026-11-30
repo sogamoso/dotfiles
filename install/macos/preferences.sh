@@ -33,7 +33,7 @@ defaults write NSGlobalDomain InitialKeyRepeat -int 15
 # Option+I switches input language instead, as Super+I does on Omarchy.
 defaults write com.apple.HIToolbox AppleFnUsageType -int 0
 
-# System keyboard shortcuts that would fight AeroSpace, Vicinae and CleanShot for
+# System keyboard shortcuts that would fight AeroSpace, Raycast and CleanShot for
 # their chords, listed in lib/symbolic-hotkeys.sh. activateSettings applies them
 # now; otherwise they wait for the next login.
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/symbolic-hotkeys.sh"
@@ -116,7 +116,7 @@ fi
 # itself on each Mac, since its preferences file is encrypted; the manual lists
 # every value. So Superwhisper has no hold key at all, never sharing one with
 # Granola, and toggles on Option+Ctrl+X, the chord Omarchy's dictation had until
-# it moved to Alt+Space. Its toggle ships as Option+Space, Vicinae's launcher
+# it moved to Alt+Space. Its toggle ships as Option+Space, Raycast's launcher
 # key, and Change Mode as Option+Shift+K, an AeroSpace binding, so both move.
 # Change Mode is parked on the toggle's chord with Shift rather than cleared: an
 # empty value written there is ignored, where push to talk accepts one, and with

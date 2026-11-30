@@ -116,14 +116,13 @@ A `dotfiles` command is installed to `~/.local/bin/dotfiles` for day-to-day main
 
 | Command | Action |
 |---|---|
-| `dotfiles update` | Pull, sync Brewfile, restow, reload services, install Vicinae extensions added on another Mac, update every installed mise tool (`mise up`, as `omarchy update` does), then run `dotfiles doctor`. Also runs daily at 10:30, followed by `dotfiles doctor`, from the `com.sogamoso.dotfiles-daily` agent (skipped on battery). That run only installs new Brewfile entries and leaves upgrades to brew autoupdate, which can ask for a password; a notification gives the result and opens the log at `/tmp/com.sogamoso.dotfiles-daily.log` |
+| `dotfiles update` | Pull, sync Brewfile, restow, reload services, update every installed mise tool (`mise up`, as `omarchy update` does), then run `dotfiles doctor`. Also runs daily at 10:30, followed by `dotfiles doctor`, from the `com.sogamoso.dotfiles-daily` agent (skipped on battery). That run only installs new Brewfile entries and leaves upgrades to brew autoupdate, which can ask for a password; a notification gives the result and opens the log at `/tmp/com.sogamoso.dotfiles-daily.log` |
 | `dotfiles pull` | Fetch and fast-forward only (`git merge --ff-only`, never `git pull`'s rebase), refusing when local commits or a rewritten upstream are in the way |
 | `dotfiles brew` | Sync Brewfile via `brew bundle`, keep brew autoupdate current |
 | `dotfiles stow` | Re-stow all packages |
 | `dotfiles reload` | Re-stow, reapply the git filters and Grok's theme and auto mode, relink skills, move Omarchy's agent usage collectors to their pinned commit, reload SketchyBar, sync the AeroSpace gap and reload AeroSpace, restart a stale herdr server, relink the herdr plugins and integrations, save the Mac mini as a herdr machine, pick T3 Code's theme, pick the Herdr app's theme if it's open, rebuild Neovim.app, install any missing app Homebrew has no cask for |
 | `dotfiles status` | Branch, ahead/behind, dirty files |
-| `dotfiles doctor` | Check this Mac's setup (Tailscale, SSH, firewall, agents, ui.sh skills, herdr plugins and service, the Herdr app, T3 Code, Omarchy's agent usage collectors, stow links, 1Password, keyboard shortcuts, the screen saver, web apps, login items, GitHub CLI, mailto, Screen Sharing, Vicinae, LanguageTool, CleanShot, Grok's theme and auto mode, Codex's auto-review, brew autoupdate, the SketchyBar service) and print the fix for anything wrong. Also runs at the end of bootstrap and of `dotfiles update` |
-| `dotfiles vicinae [status \| save \| reset \| install]` | Compare Vicinae's settings and store extensions with the repo. `save` keeps what changed on this Mac (commit the result), `reset` drops it, `install` only adds the extensions in the repo that aren't installed yet |
+| `dotfiles doctor` | Check this Mac's setup (Tailscale, SSH, firewall, agents, ui.sh skills, herdr plugins and service, the Herdr app, T3 Code, Omarchy's agent usage collectors, stow links, 1Password, keyboard shortcuts, the screen saver, web apps, login items, GitHub CLI, mailto, Screen Sharing, LanguageTool, CleanShot, Grok's theme and auto mode, Codex's auto-review, brew autoupdate, the SketchyBar service) and print the fix for anything wrong. Also runs at the end of bootstrap and of `dotfiles update` |
 | `dotfiles omarchy-downstream-candidates` | Review what changed in Omarchy since the last review and which of it to port, in a session with the default agent (`dotfiles agent`), following the `omarchy-downstream` skill in `.agents/skills/`. `--list` prints the raw changes: new and removed key bindings, commits touching what the macOS side ports, files added or removed outside the areas set aside as Linux-only, new migrations that mention something used here, other commits whose title mentions something used here, any Omarchy area not yet classified as ported or skipped, and any listed area Omarchy no longer has. `--classification` prints only those last two checks, and exits 1 when either finds something. `--mark-reviewed` records the review in `.omarchy-reviewed` |
 | `dotfiles agent [<name> \| run [--pick] [--prompt <text>]]` | Show or set the default coding agent, like Omarchy's `omarchy default agent`, with the same names (`gemini` picks Antigravity, `cursor` the Cursor CLI). `run` launches it with Omarchy's flags for that agent, as the `a` alias does; `--pick` asks for one when none is set, which is how `Option + Shift + Ctrl + A` opens it. The herdr layouts use it when no agent is given |
 | `dotfiles edit` | Open the repo in `$VISUAL` |
@@ -182,7 +181,7 @@ The macOS setup (`install/macos/all.sh`) runs these scripts in order:
 | `sketchybar.sh` | Configures SketchyBar status bar |
 | `tailscale.sh` | Starts Tailscale and turns on Tailscale SSH, waiting up to 5 minutes for the browser sign-in on a new machine, then starts the herdr brew service on every Mac but the mini, whose own herdr LaunchAgent `preferences.sh` loads |
 | `aerospace.sh` | Starts AeroSpace on the first bootstrap, and prints the workspace layout |
-| `vicinae.sh` | Points Vicinae's `settings.json` at the stowed `dotfiles.json`, installs the store extensions in `extensions.txt`, then launches it |
+| `raycast.sh` | Launches Raycast and lists the settings to make by hand: the launcher hotkey and the script command directory |
 | `neovim.sh` | Builds `~/Applications/Neovim.app`, which opens files in Neovim in a new Ghostty window, and makes it the default for text and code file types (via `duti`) |
 | `terminal.sh` | Makes Ghostty the default terminal: it runs double-clicked `.command` and `.tool` scripts and Unix executables, which open in Terminal.app otherwise (via `duti`). `.sh` files stay with Neovim, and `ssh://` and `x-man-page://` links with Terminal.app, since Ghostty doesn't take them |
 | `herdr-app.sh` | Finishes the [Herdr app](#herdr-app) the Brewfile's cask installs: herdr-core through Herdr's own installer when there's none, the settings the terminal herdr and Ghostty already answer (telemetry off, sounds off, dark appearance, Ghostty's font), then the Tokyo Night theme picked through the running app, which bootstrap opens first |
@@ -235,7 +234,7 @@ Follows [Omarchy](https://github.com/basecamp/omarchy)'s Hyprland keybinding mod
 
 ##### Cheatsheets
 
-Each opens in Vicinae.
+Each opens in Raycast.
 
 | Hotkey | Cheatsheet |
 |---|---|
@@ -249,7 +248,7 @@ Each opens in Vicinae.
 
 | Hotkey | Action |
 |---|---|
-| `Option + Space` | Vicinae launcher |
+| `Option + Space` | Raycast launcher |
 | `Option + Escape` | Apple menu |
 | `Option + 1-9` | Switch to workspace 1–9 |
 | `Option + S` | Switch to scratchpad (workspace 10) |
@@ -319,8 +318,8 @@ Each opens in Vicinae.
 | `Option + Ctrl + P` | Battery preferences (Energy on a desktop Mac) |
 | `Option + Shift + T` | btop in Ghostty |
 | `Option + Ctrl + S` | LocalSend: share files with Omarchy and phones |
-| `Option + Ctrl + V` | Clipboard history (Vicinae) |
-| `Option + Ctrl + E` | Emoji picker (Vicinae) |
+| `Option + Ctrl + V` | Clipboard history (Raycast) |
+| `Option + Ctrl + E` | Emoji picker (Raycast) |
 | `Right ⌘` | Dictation: hold to talk (Granola Voice Typing, needs a connection) |
 | `Cmd + Space` | Dictation: hands-free, press to start and again to stop (Granola; Omarchy: Alt + Space) |
 | `Option + Ctrl + X` | Offline dictation: start and stop (Superwhisper, local models; open it first, it isn't a login item) |
@@ -341,7 +340,7 @@ Each opens in Vicinae.
 
 While macOS Secure Input is active no other app can read key events, so every
 AeroSpace hotkey goes dead and AeroSpace shows its "cannot respond to keyboard
-shortcuts" panel. Run **Secure Input** from Vicinae (or
+shortcuts" panel. Run **Secure Input** from Raycast (or
 `~/.config/dotfiles/secure-input.sh` in a terminal) to name the app holding it
 — usually a focused password field, Terminal's Secure Keyboard Entry, or the
 lock screen. Quitting or defocusing that app is the only fix; nothing can
@@ -349,12 +348,12 @@ release it from outside.
 
 It has no hotkey on purpose: AeroSpace reads keys through an event tap, which
 is exactly what Secure Input blocks, so a binding would be dead when needed.
-The Vicinae launcher still opens, because Vicinae registers `Option + Space`
+The Raycast launcher still opens, because Raycast registers `Option + Space`
 itself rather than through AeroSpace.
 
 | Hotkey | Action |
 |---|---|
-| `Vicinae → Secure Input` | Name the app holding Secure Input |
+| `Raycast → Secure Input` | Name the app holding Secure Input |
 
 ##### Capture
 
@@ -372,7 +371,7 @@ Ephemeral kitchen-timer-style reminders (die on logout/reboot).
 
 | Hotkey | Action |
 |---|---|
-| `Option + Ctrl + R` | Set Reminder (prompts for minutes + message in Vicinae) |
+| `Option + Ctrl + R` | Set Reminder (prompts for minutes + message in Raycast) |
 | `Option + Ctrl + Cmd + R` | Show Reminders |
 | `Option + Ctrl + Shift + R` | Clear Reminders |
 
@@ -527,7 +526,7 @@ Every machine is reachable both ways, with the server listening on `127.0.0.1` o
 
 #### Manual setup guide
 
-For the manual setup guide including Privacy & Security settings, Vicinae, and Tokyo Night theming: [`docs/macos-manual-setup.md`](docs/macos-manual-setup.md).
+For the manual setup guide including Privacy & Security settings, Raycast, and Tokyo Night theming: [`docs/macos-manual-setup.md`](docs/macos-manual-setup.md).
 
 ### Linux (Omarchy)
 
@@ -578,6 +577,6 @@ Everything else matches Omarchy's defaults.
 
 - **`herdr.zsh`** — Omarchy ships `default/bash/fns/herdr` natively. The zsh file is a hand-port for macOS; re-porting it would shadow the real thing.
 - **Typora** — `Super + Shift + W` keeps Omarchy's Omawrite. Typora is a macOS habit, not a reason to add a package here.
-- **sketchybar plugins and Vicinae script commands** — Omarchy's bar and `omarchy menu` already cover reminders, the keybinding cheatsheet, and system toggles.
+- **sketchybar plugins and Raycast script commands** — Omarchy's bar and `omarchy menu` already cover reminders, the keybinding cheatsheet, and system toggles.
 - **ghostty, btop, git, lazygit configs** — Omarchy ships its own and rewrites them on every theme switch. Stowing the macOS versions would fight its theming.
 - **The herdr config** — Omarchy ships its own, following the terminal's palette, and only `omarchy-refresh-herdr` replaces it. Only the agent keys are added to it (see above).

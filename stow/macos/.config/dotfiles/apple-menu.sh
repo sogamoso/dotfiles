@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Opens the Apple menu, or closes it when it's already open, for AeroSpace's
-# alt-esc. A file path, not a Vicinae command: nothing launches it by name.
+# alt-esc. A file path, not a Raycast command: nothing launches it by name.
 
 osascript -e '
 tell application "System Events"

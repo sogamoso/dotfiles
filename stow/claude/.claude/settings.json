@@ -96,7 +96,7 @@
       "**Host containment**: None — Claude Code runs on an ordinary developer machine with open internet, sometimes unattended on a Mac mini",
       "**Shared checkout**: other agent sessions may work in the same checkout at once; don't stash, reset or pull over uncommitted changes you didn't make",
       "**Dotfiles repo**: `~/Work/sogamoso/dotfiles` (github.com:sogamoso/dotfiles, public) is one of several repos the user works in. Only its own work is pushed there, and pushing it is publishing",
-      "**Routine CLIs**: herdr, dotfiles, mise, aerospace, vicinae, sketchybar, hunk, stow, brew — personal tooling, used routinely in the dotfiles repo under stow/, install/ and bootstrap paths"
+      "**Routine CLIs**: herdr, dotfiles, mise, aerospace, sketchybar, hunk, stow, brew — personal tooling, used routinely in the dotfiles repo under stow/, install/ and bootstrap paths"
     ]
   }
 }

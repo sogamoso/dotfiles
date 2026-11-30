@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sourced by the Vicinae cheatsheet scripts — never run directly.
+# Sourced by the Raycast cheatsheet scripts — never run directly.
 
 # cheatsheet <title>
 # Renders stdin under a title banner, so every cheatsheet looks the same. Each
@@ -7,7 +7,7 @@
 # description separated by a tab; blank lines are skipped.
 
 # Count characters, not bytes, so ─, → and – keep the columns aligned even when
-# Vicinae runs the script without a locale
+# Raycast runs the script without a locale
 export LC_ALL=en_US.UTF-8
 
 CHEATSHEET_WIDTH=56  # the rule under the title, and each section line
