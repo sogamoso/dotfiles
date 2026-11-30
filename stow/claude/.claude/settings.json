@@ -52,7 +52,8 @@
     "claude-hud@claude-hud": true,
     "code-review@claude-plugins-official": true,
     "cheque@sendas": true,
-    "vercel@claude-plugins-official": true
+    "vercel@claude-plugins-official": true,
+    "desktop-commander@synced": false
   },
   "extraKnownMarketplaces": {
     "cursor-plugins": {

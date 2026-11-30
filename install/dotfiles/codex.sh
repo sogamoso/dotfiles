@@ -111,6 +111,10 @@ for plugin in dev-browser@dev-browser-marketplace episodic-memory@superpowers-ma
   superpowers@superpowers-marketplace claude-hud@claude-hud mattpocock-skills@mattpocock; do
   codex plugin remove "$plugin" >/dev/null 2>&1 || true
 done
+# Desktop Commander comes from the claude.ai account's plugins, not from here,
+# so removing it here only holds until the account syncs it back; Claude Code's
+# settings turn it off for the same reason.
+codex plugin remove desktop-commander@claude-cowork >/dev/null 2>&1 || true
 for marketplace in dev-browser-marketplace superpowers-marketplace claude-hud mattpocock; do
   codex plugin marketplace remove "$marketplace" >/dev/null 2>&1 || true
 done
