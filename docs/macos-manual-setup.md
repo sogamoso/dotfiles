@@ -154,12 +154,12 @@ Raycast is kept minimal: the launcher, its built-in clipboard history and emoji 
 | Raycast Hotkey | Settings → General | `Option + Space` |
 | Launch at login | Settings → General | On. Raycast removes a login item added for it, so this setting is the only way it opens at login |
 | Menu bar icon | Settings → General | Off (SketchyBar's Apple logo opens Raycast) |
-| Theme | Settings → Appearance | Tokyo Night (Omarchy), installed from the link below; not following the system appearance |
-| Pop to root | Settings → Advanced → Pop to Root Search | Immediately, so the launcher reopens on an empty search |
-| Escape key | Settings → Advanced → Escape Key Behavior | Close the window |
+| Theme | Settings → General → Appearance | Tokyo Night (Omarchy), installed from the link below; not following the system appearance |
+| Pop to root | Settings → Launcher → Pop to Root Search | Immediately, so the launcher reopens on an empty search |
+| Escape key | Settings → Keyboard → Escape Key Behavior | Close window and pop to root |
 | Script directory | Settings → Extensions → Script Commands → Add Directories | `~/.config/raycast/script-commands` |
 | Clipboard history | Settings → Extensions → Clipboard History | Keep 7 days |
-| Fallback commands | The Manage Fallback Commands command | Google Search, then Search Files; nothing else, Raycast AI included |
+| Fallback commands | Settings → Launcher → Fallback Commands | Google Search, then Search Files; nothing else, Raycast AI included |
 | Turned off | Settings → Extensions | Window Management (AeroSpace owns windows), Raycast AI, Dictation (Granola does it), Floating Notes |
 
 The theme is `themes/tokyo-night/colors.toml` in Raycast's twelve colours. Paste this into a browser or run `open '<link>'` to install it, then pick it in Settings → Appearance:
