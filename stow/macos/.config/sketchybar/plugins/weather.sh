@@ -11,7 +11,7 @@ case "${SENDER:-}:${BUTTON:-}" in
     ;;
   mouse.clicked:other) ;;
   mouse.clicked:*)
-    "$HOME/.config/aerospace/launch-or-focus.sh" --new Ghostty --args --wait-after-command=true -e curl -s --proto '=https' "https://wttr.in/?F"
+    "$HOME/.config/dotfiles/open-terminal.sh" --keep-open -- curl -s --proto '=https' "https://wttr.in/?F"
     exit 0
     ;;
 esac

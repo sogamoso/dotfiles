@@ -534,7 +534,7 @@ What is left worth tracking:
 | Microphone state indicator | ✅ Mic item, visible while muted |
 | Stay-awake indicator | ✅ Stay awake item, tracks caffeinate |
 | Queued reminder indicator | ✅ Reminder item, with the count when there are several |
-| Weather beside the clock | ✅ Weather item, via wttr.in; click opens the forecast in Ghostty rather than a popup |
+| Weather beside the clock | ✅ Weather item, via wttr.in; click opens the forecast in a Rex tab rather than a popup |
 | Bar clicks and scrolling on workspaces, audio, clock, power and agents | ✅ Ported. The clock's middle-click timezone picker and the agents widget's subscription switch have no counterpart |
 | Microphone widget: scroll for input volume | Not ported. The mic item shows only while muted, and muting here sets input volume to 0, so the first scroll tick would unmute it and hide the item under the cursor. It also bypasses the level `mic-mute.sh` restores |
 | `SUPER + SHIFT + Space` — hide the bar | Not ported. Hiding SketchyBar alone leaves AeroSpace's top gap as an empty strip; reclaiming it means rewriting the gap as `fullscreen-desktop.sh` does, teaching `sync_aerospace_gap.sh` about it, and keeping the two toggles from undoing each other. Option+Ctrl+Cmd+F hides the bar with the gaps |

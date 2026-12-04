@@ -3,13 +3,12 @@ set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/log.sh"
 
 # Neovim is a terminal program, so Finder can't open files with it directly.
-# Build a tiny AppleScript app that hands the files to nvim in a new Ghostty
-# window, opened in the first file's folder, and make it the default for text
-# and code. Rebuilt on every run: it's cheap, and keeps it in step with this file.
-# nvim starts from a login shell, as the Option+Shift+N binding does: Ghostty's
-# -e runs its command directly, on the PATH of whatever opened it, and
-# AppleScript's do shell script only has the system's, so ~/.zprofile is what
-# puts Homebrew's nvim and the mise tools its plugins call on PATH.
+# Build a tiny AppleScript app that hands the files to nvim in a new terminal
+# tab, through open-terminal.sh, opened in the first file's folder, and make it
+# the default for text and code. Rebuilt on every run: it's cheap, and keeps it
+# in step with this file. Rex runs nvim through the login shell's environment,
+# as the Option+Shift+N binding does, so ~/.zprofile puts Homebrew's nvim and
+# the mise tools its plugins call on PATH.
 
 APP="$HOME/Applications/Neovim.app"
 BUNDLE_ID="com.sogamoso.neovim"
@@ -38,7 +37,7 @@ build_app() {
   script="$(mktemp -t neovim-app).applescript"
   cat >"$script" <<'APPLESCRIPT'
 on run
-	do shell script "open -na Ghostty --args -e /bin/zsh -lc 'exec nvim'"
+	do shell script "\"$HOME/.config/dotfiles/open-terminal.sh\" -- nvim"
 end run
 
 on open theItems
@@ -48,7 +47,7 @@ on open theItems
 	end repeat
 	set firstPath to POSIX path of (item 1 of theItems)
 	set dir to do shell script "dirname " & quoted form of firstPath
-	do shell script "open -na Ghostty --args --working-directory=" & quoted form of dir & " -e /bin/zsh -lc 'exec nvim \"$@\"' nvim" & fileArgs
+	do shell script "\"$HOME/.config/dotfiles/open-terminal.sh\" --cwd " & quoted form of dir & " -- nvim" & fileArgs
 end open
 APPLESCRIPT
 

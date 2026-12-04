@@ -182,8 +182,8 @@ The macOS setup (`install/macos/all.sh`) runs these scripts in order:
 | `tailscale.sh` | Starts Tailscale and turns on Tailscale SSH, waiting up to 5 minutes for the browser sign-in on a new machine, then starts the herdr brew service on every Mac but the mini, whose own herdr LaunchAgent `preferences.sh` loads |
 | `aerospace.sh` | Starts AeroSpace on the first bootstrap, and prints the workspace layout |
 | `raycast.sh` | Launches Raycast and lists the settings to make by hand: the launcher hotkey and the script command directory |
-| `neovim.sh` | Builds `~/Applications/Neovim.app`, which opens files in Neovim in a new Ghostty window, and makes it the default for text and code file types (via `duti`) |
-| `terminal.sh` | Makes Ghostty the default terminal: it runs double-clicked `.command` and `.tool` scripts and Unix executables, which open in Terminal.app otherwise (via `duti`). `.sh` files stay with Neovim, and `ssh://` and `x-man-page://` links with Terminal.app, since Ghostty doesn't take them |
+| `neovim.sh` | Builds `~/Applications/Neovim.app`, which opens files in Neovim in a new Rex tab, and makes it the default for text and code file types (via `duti`) |
+| `terminal.sh` | Has Ghostty run double-clicked `.command` and `.tool` scripts and Unix executables, which open in Terminal.app otherwise (via `duti`). Rex is the default terminal, but it opens a script it's handed without running it, so this stays Ghostty's. `.sh` files stay with Neovim, and `ssh://` and `x-man-page://` links with Terminal.app, since Ghostty doesn't take them |
 | `herdr-app.sh` | Finishes the [Herdr app](#herdr-app) the Brewfile's cask installs: herdr-core through Herdr's own installer when there's none, the settings the terminal herdr and Ghostty already answer (telemetry off, sounds off, dark appearance, Ghostty's font), then the Tokyo Night theme picked through the running app, which bootstrap opens first |
 | `apps.sh` | Installs apps Homebrew has no cask for (Wabi, Hark, Rex, Cue), checking the download's Developer ID |
 | `rex.sh` | Gives Rex Ghostty's look: the Tokyo Night theme from `config/rex/tokyo-night.json` and JetBrains Mono Nerd Font, written to its preferences. Waits until Rex has been opened once, since `dotfiles reload` runs it again, and leaves Rex alone if its preferences aren't in the form it expects |
@@ -195,7 +195,7 @@ The macOS setup (`install/macos/all.sh`) runs these scripts in order:
 | Workspace | Purpose | Apps |
 |---|---|---|
 | 1 | Browse | Chrome |
-| 2 | Dev | Ghostty |
+| 2 | Dev | Rex |
 | 3 | Chat | Slack, WhatsApp, Discord |
 | 4 | Mail & calendar | Gmail, Google Calendar |
 | 5 | AI | Claude, ChatGPT, Grok |
@@ -285,7 +285,7 @@ Each opens in Raycast.
 | `Option + Enter` | Open or focus Rex |
 | `Option + Grave` | Quick terminal: Ghostty's drop-down console, under Esc (toggle). A fresh console starts the default agent (`dotfiles agent`) in `~/Work`, as Omarchy's Quake console does; when the agent exits the console closes, and the next toggle starts another |
 | `Option + Shift + Enter` | New Chrome window |
-| `Option + Shift + N` | Neovim in a new Ghostty window |
+| `Option + Shift + N` | Neovim in a new Rex tab |
 | `Option + Shift + C` | Open Google Calendar |
 | `Option + Shift + E` | Open Gmail |
 | `Option + Shift + G` | Open WhatsApp |
@@ -303,8 +303,8 @@ Each opens in Raycast.
 | `Option + Shift + Cmd + X` | New X post |
 | `Option + Shift + Cmd + A` | Open ChatGPT |
 | `Option + Shift + Cmd + B` | Chrome incognito |
-| `Option + Shift + Ctrl + A` | Default coding agent in a new Ghostty window, from `~/Work`; asks for one if none is set |
-| `Option + Cmd + Enter` | Ghostty + tmux session |
+| `Option + Shift + Ctrl + A` | Default coding agent in a new Rex tab, from `~/Work`; asks for one if none is set |
+| `Option + Cmd + Enter` | tmux session in a new Rex tab |
 
 ##### System controls
 
@@ -316,7 +316,7 @@ Each opens in Raycast.
 | `Option + Ctrl + N` | Wi-Fi preferences |
 | `Option + Ctrl + D` | Displays preferences |
 | `Option + Ctrl + P` | Battery preferences (Energy on a desktop Mac) |
-| `Option + Shift + T` | btop in Ghostty |
+| `Option + Shift + T` | btop in a new Rex tab |
 | `Option + Ctrl + S` | LocalSend: share files with Omarchy and phones |
 | `Option + Ctrl + V` | Clipboard history (Raycast) |
 | `Option + Ctrl + E` | Emoji picker (Raycast) |

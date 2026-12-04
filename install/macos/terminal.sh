@@ -6,8 +6,9 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/log.sh"
 # simply what runs a double-clicked script or executable, so Ghostty takes
 # those types over. Ghostty also declares the .sh family, but public.shell-script
 # stays with Neovim (neovim.sh), so a .sh opens for editing. Terminal.app keeps
-# the ssh:// and x-man-page:// links, which Ghostty doesn't declare. The
-# AeroSpace bindings already open Ghostty directly.
+# the ssh:// and x-man-page:// links, which Ghostty doesn't declare. Rex is the
+# terminal everything else opens (open-terminal.sh), but it opens a script it's
+# handed without running it, so double-clicked scripts stay with Ghostty.
 
 BUNDLE_ID="com.mitchellh.ghostty"
 UTIS=(

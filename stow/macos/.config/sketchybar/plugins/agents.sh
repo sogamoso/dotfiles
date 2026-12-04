@@ -168,7 +168,7 @@ case "${SENDER:-}" in
   mouse.clicked)
     case "${BUTTON:-}" in
       right)
-        "$HOME/.config/aerospace/launch-or-focus.sh" --new Ghostty --args --working-directory="$HOME/Work" -e claude --permission-mode auto
+        "$HOME/.config/dotfiles/open-terminal.sh" --cwd "$HOME/Work" -- claude --permission-mode auto
         ;;
       other)
         refresh 15 --force
