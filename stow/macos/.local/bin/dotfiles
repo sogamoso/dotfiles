@@ -950,6 +950,33 @@ print("none" if not found else all(b"Fliqlo.saver" in c for c in found))
     ok "All ${#PWAS[@]} installed"
   fi
 
+  echo "==> AeroSpace"
+  # It takes keys without Accessibility but moves windows only through it, so
+  # when it sees none, workspace keys switch the bar and move nothing. Seen
+  # after the WindowServer crashed and ended the session; restarting AeroSpace
+  # and granting Accessibility again didn't bring the windows back. The window
+  # server's own list needs no permission; borders draws a window per window.
+  if ! pgrep -xq AeroSpace; then
+    bad "AeroSpace isn't running" "open -a AeroSpace"
+  else
+    local aero_windows screen_windows
+    aero_windows=$(aerospace list-windows --all 2>/dev/null | wc -l | tr -d ' ')
+    screen_windows=$(osascript -l JavaScript -e 'ObjC.import("CoreGraphics")
+      const l = ObjC.castRefToObject($.CGWindowListCopyWindowInfo($.kCGWindowListOptionOnScreenOnly, 0))
+      let n = 0
+      for (let i = 0; i < l.count; i++) {
+        const w = l.objectAtIndex(i)
+        if (w.objectForKey("kCGWindowLayer").js === 0 && w.objectForKey("kCGWindowOwnerName").js !== "borders") n++
+      }
+      n' 2>/dev/null)
+    if [[ ${aero_windows:-0} == 0 && ${screen_windows:-0} =~ ^[1-9][0-9]*$ ]]; then
+      bad "AeroSpace sees none of the $screen_windows windows on screen, so workspace keys move nothing" \
+        "log out and back in, or restart the Mac if that doesn't bring them back"
+    else
+      ok "AeroSpace manages ${aero_windows:-0} window(s)"
+    fi
+  fi
+
   echo "==> App PATH"
   # Without it, apps and their extensions can't find Homebrew's tools by name
   source "$DOTFILES/install/lib/app-path.sh"
