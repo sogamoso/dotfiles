@@ -1,6 +1,6 @@
 -- Send every plain yank to the terminal's clipboard over OSC 52, so a `y` in
 -- Neovim on the Mac mini reaches the clipboard of the device connected over
--- SSH or mosh (Blink on the phone, Ghostty on the laptop).
+-- SSH or mosh, such as a terminal on the laptop.
 --
 -- LazyVim leaves 'clipboard' empty in SSH sessions so "+y goes out over OSC 52,
 -- but then a plain y never leaves Neovim. Omarchy fixed the same thing with a

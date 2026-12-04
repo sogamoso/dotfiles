@@ -497,36 +497,43 @@ replaced.
 
 ---
 
-## 15. Reach the Macs from the iPhone (Blink)
+## 15. Reach the Macs from the iPhone (Rex)
 
-Both Macs take SSH and mosh through Tailscale SSH: no keys, and nothing listens
-on the local network. The Mac side is automated (`tailscale.sh`, `firewall.sh`,
-and the `mac-mini`/`macbook` hosts in `~/.ssh/config`); the phone side lives in
-Blink and has to be set up by hand:
+The phone reaches each Mac through Rex: Rex for iOS connects to the Rex server
+that runs with the Mac app, over Rex's built-in Tailscale. The phone opens the
+Mac's own Rex sessions, so a tab started at the desk is there on the phone,
+still running. Nothing listens on the local network, and the Tailscale app
+isn't needed on either side for this. These steps are per device, since Rex
+keeps them in its own settings:
 
-1. Install Tailscale on the phone and sign in with `sebastian@sogamo.so`, the
-   same account as the Macs. The SSH rule only lets an account into its own
-   devices.
-2. In Blink → Settings → Hosts, add one host per Mac, matching the Mac-side names:
+1. On each Mac, in Rex → Settings → Server → Tailscale, sign in to Tailscale
+   with `sebastian@sogamo.so`, the account the Macs' own Tailscale uses, set
+   **Preferred Hostname** to `rex-mac-mini` or `rex-macbook`, keep **Limit
+   access to your Tailscale account** on, and turn on **Serve over Tailscale**.
+   The server joins the tailnet as a device of its own, beside the Mac's
+   Tailscale. Its HTTPS address needs MagicDNS and HTTPS certificates on in the
+   tailnet's DNS settings.
+2. On the phone, install Rex from the App Store (iOS 26 or later), then sign in
+   to its built-in Tailscale (Settings → Tailscale) with the same account.
+3. Pair each Mac: in Rex on the Mac, Settings → Server → Pair from Another
+   Device shows a QR code, as does `rex server tailscale pair` in a terminal.
+   Scan it with the phone's Rex. The code holds only the address; the tailnet
+   is what lets the phone in.
+4. To land in herdr, set the host's startup command on the phone (Settings →
+   Remote Hosts → the Mac) to `/bin/zsh -lc 'exec herdr'`. Without it the phone
+   opens a shell in the Mac's Rex session.
 
-   | Host | HostName | User |
-   | --- | --- | --- |
-   | `mac-mini` | `sogamoso-m4-mac-mini` | `sogamoso` |
-   | `macbook` | `sogamoso-m5-pro-macbook` | `sogamoso` |
+Rex starts at login (section 3), and its server with it, so a Mac is reachable
+once someone has logged in. It isn't before then, after a restart.
 
-   No key or password: Tailscale authenticates. In **Mosh → Command** put
-   `/bin/zsh -lc 'exec herdr'` so `mosh mac-mini` lands in herdr. If Blink asks
-   for the server path, it's `/opt/homebrew/bin/mosh-server`.
-3. To land in herdr over plain SSH too, add to the host's **SSH Config**:
-
-       RequestTTY yes
-       RemoteCommand /bin/zsh -lc 'exec herdr'
-
-The SSH rule in the tailnet policy is `accept`, not `check`: `autogroup:member`
-into `autogroup:self` as `autogroup:nonroot`, so an account reaches only its own
-devices, never as root, and with no browser check. Check mode asked again every
-12 hours, which herdr's background connection to the Mac mini (a saved machine,
-see the README's herdr plugins) can't answer. Homebrew upgrades re-block
+Both Macs also take SSH and mosh through Tailscale SSH, which herdr uses to reach
+the Mac mini as a saved machine (see the README's herdr plugins), and which is
+there as a fallback. That side is automated: `tailscale.sh`, `firewall.sh`, and
+the `mac-mini`/`macbook` hosts in `~/.ssh/config`. The SSH rule in the tailnet
+policy is `accept`, not `check`: `autogroup:member` into `autogroup:self` as
+`autogroup:nonroot`, so an account reaches only its own devices, never as root,
+and with no browser check. Check mode asked again every 12 hours, which herdr's
+background connection to the Mac mini can't answer. Homebrew upgrades re-block
 `mosh-server` in the firewall; a root daemon re-allows it on its own, and a
 daily check notifies if that ever fails.
 
