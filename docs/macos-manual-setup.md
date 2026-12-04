@@ -123,7 +123,7 @@ Remove any older entry for the same folder from a previous checkout path; it poi
 
 The `degr` cask in the Brewfile installs degr, a large clock with the local temperature. Then:
 
-1. System Settings → Wallpaper → Screen Saver → select **degr** (`dotfiles doctor` flags any display left on another one). It's under Other. If it's missing, System Settings was open while it installed: quit System Settings and open it again. Its options sheet can open taller than the screen, hiding Done; `osascript -e 'tell application "System Events" to tell process "System Settings" to click (first button of sheet 1 of sheet 1 of window 1 whose name is "Done")'` does
+1. System Settings → Wallpaper → Screen Saver → select **degr** (`dotfiles doctor` flags any display left on another one). It's under Other. If it's missing, System Settings was open while it installed: quit System Settings and open it again. Its options sheet can open taller than the screen, hiding Done; `osascript -e 'tell application "System Events" to tell process "System Settings" to click (first button of sheet 1 of sheet 1 of window 1 whose name is "Done")'` clicks it
 2. System Settings → Wallpaper → Clock Appearance → set **Show large clock** to **Never** (prevents the system clock from overlapping with degr's)
 
 degr replaced Fliqlo. On Sonoma and later the `fliqlo` cask installs Fliqlo 2, a menu bar app that draws its own clock window on its own timer rather than a `.saver`, so System Settings can't choose it, and macOS's screen saver, which locks the Mac, would cover it. degr is one of the few clocks Homebrew still ships as a `.saver`; Clock.saver (`clocksaver`), the other, hasn't had a release since 2023.
