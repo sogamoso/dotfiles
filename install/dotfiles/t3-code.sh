@@ -79,6 +79,13 @@ if [[ $(uname -s) == "Darwin" ]]; then
   fi
 fi
 
+# On macOS pgrep sees the app's whole executable path as its name, so -x on
+# "T3 Code (Beta)" never matches; the path does, and only the main process.
+t3_app_open() {
+  pgrep -f '/T3 Code \(Beta\)\.app/Contents/MacOS/T3 Code \(Beta\)$' >/dev/null 2>&1 ||
+    pgrep -x t3code >/dev/null 2>&1
+}
+
 # One server per T3 home: the app's own and the service would both claim
 # ~/.t3, and the app refuses to start ("This T3 home is unavailable"). As T3
 # recommends for an app beside a service, the app's local environment is off
@@ -92,7 +99,7 @@ if ! jq -e '.localEnvironmentEnabled == false' "$DESKTOP_SETTINGS" >/dev/null 2>
   jq '.localEnvironmentEnabled = false' "$DESKTOP_SETTINGS" >"$tmp" 2>/dev/null ||
     echo '{"localEnvironmentEnabled":false}' >"$tmp"
   mv "$tmp" "$DESKTOP_SETTINGS"
-  if pgrep -x "T3 Code (Beta)" >/dev/null 2>&1 || pgrep -x t3code >/dev/null 2>&1; then
+  if t3_app_open; then
     log_warn "T3 Code is open; quit and reopen it so it uses the background service"
   else
     log_item "T3 Code's app uses the background service instead of a server of its own"
@@ -108,7 +115,7 @@ if [[ -f $CLIENT_SETTINGS ]] && ! jq -e '.proactivePanelsEnabled == true' "$CLIE
   tmp=$(mktemp "$CLIENT_SETTINGS.XXXXXX")
   if jq '.proactivePanelsEnabled = true' "$CLIENT_SETTINGS" >"$tmp" 2>/dev/null; then
     mv "$tmp" "$CLIENT_SETTINGS"
-    if pgrep -x "T3 Code (Beta)" >/dev/null 2>&1 || pgrep -x t3code >/dev/null 2>&1; then
+    if t3_app_open; then
       log_warn "T3 Code is open; quit and reopen it to turn on proactive panels"
     else
       log_item "T3 Code opens panels proactively"
