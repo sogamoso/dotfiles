@@ -90,11 +90,15 @@ command = "\"$HOME/.config/herdr/scripts/pr-open.sh\" --browser"
 description = "open this branch's pull request in the browser"
 
 [theme]
-name = "tokyo-night"
+# Omarchy's: herdr draws in the terminal's own palette, the theme's colours
+# through Ghostty's and Rex's themes, as tmux does.
+name = "terminal"
 
-# Match the exact Tokyo Night blue used in the tmux status line.
 [theme.custom]
-accent = "#7aa2f7"
+# The tab bar sits on the terminal's background, like tmux's bg=default, and the
+# active tab's text is black on the accent, as tmux's status-left has it.
+panel_bg = "reset"
+surface_dim = "black"
 
 [ui]
 # The automatic rename plugin names tabs, and treats a name typed here as one
