@@ -174,6 +174,29 @@ def check_hotkeys_documented():
             fail(f"aerospace.toml: {binding} isn't in the README hotkey tables")
 
 
+
+# Files that draw Tokyo Night in this repo's palette. Every colour in them must
+# be one of themes/tokyo-night/colors.toml's, so a hand edit or a refresh from
+# upstream can't bring folke's shades back in. Alpha suffixes are ignored.
+PALETTE_FILES = [
+    "stow/nvim/.config/nvim/lua/plugins/theme.lua",
+    "stow/macos/.config/zed/themes/tokyo-night-omarchy.json",
+    "stow/macos/.config/ghostty/themes/omarchy",
+    "stow/macos/.config/tmux/tmux.local.conf",
+    "stow/macos/.config/sketchybar/lib/colors.sh",
+]
+
+
+def check_palette():
+    palette = {m.lower() for m in re.findall(r'"(#[0-9a-fA-F]{6})"', open("themes/tokyo-night/colors.toml").read())}
+    for path in PALETTE_FILES:
+        text = open(path).read()
+        found = re.findall(r"#([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?\b", text)
+        found += re.findall(r"\b0x[0-9a-fA-F]{2}([0-9a-fA-F]{6})\b", text)
+        stray = sorted({"#" + h.lower() for h in found} - palette)
+        if stray:
+            fail(f"{path}: colours not in themes/tokyo-night/colors.toml: {', '.join(stray)}")
+
 def main():
     files = tracked()
     check_scripts(files)
@@ -182,6 +205,7 @@ def main():
     check_launch_agents()
     check_brewfile()
     check_hotkeys_documented()
+    check_palette()
     if problems:
         print(f"{len(problems)} problem(s):\n")
         print("\n\n".join(f"✗ {p}" for p in problems))
