@@ -114,10 +114,12 @@ Browse the available wallpapers and choose one. Then in System Settings → Wall
 
 ### Screen Saver
 
-The `fliqlo` cask in the Brewfile installs it. Then:
+The `degr` cask in the Brewfile installs degr, a large clock with the local temperature. Then:
 
-1. System Settings → Wallpaper → Screen Saver → select **Fliqlo** (`dotfiles doctor` flags any display left on another one)
-2. System Settings → Wallpaper → Clock Appearance → set **Show large clock** to **Never** (prevents the system clock from overlapping with Fliqlo)
+1. System Settings → Wallpaper → Screen Saver → select **degr** (`dotfiles doctor` flags any display left on another one)
+2. System Settings → Wallpaper → Clock Appearance → set **Show large clock** to **Never** (prevents the system clock from overlapping with degr's)
+
+degr replaced Fliqlo. On Sonoma and later the `fliqlo` cask installs Fliqlo 2, a menu bar app that draws its own clock window on its own timer rather than a `.saver`, so System Settings can't choose it, and macOS's screen saver, which locks the Mac, would cover it. degr is one of the few clocks Homebrew still ships as a `.saver`; Clock.saver (`clocksaver`), the other, hasn't had a release since 2023.
 
 ### Slack
 
