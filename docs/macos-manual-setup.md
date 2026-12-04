@@ -106,7 +106,7 @@ gh auth login
 
 ### Wallpaper
 
-Add the backgrounds folder to the wallpaper list. macOS has no command for this, so it's done in System Settings:
+The backgrounds are Omarchy's Tokyo Night set, copied unchanged from [omacom/omarchy-themes-backgrounds](https://github.com/omacom/omarchy-themes-backgrounds), where Omarchy keeps its themes' wallpapers; compare against that repo, not the theme folder in Omarchy itself, when refreshing them. Add the backgrounds folder to the wallpaper list. macOS has no command for this, so it's done in System Settings:
 
 1. System Settings → Wallpaper → **Your Photos** → **Add Photo…** → **Choose Folder…**
 2. `Cmd + Shift + G`, paste the path below, then **Open**:
