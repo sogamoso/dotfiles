@@ -738,6 +738,21 @@ cmd_doctor() {
   if [[ -d "/Applications/Vicinae.app" ]]; then
     bad "Vicinae is still installed and takes Option+Space from Raycast" "brew uninstall --cask vicinae"
   fi
+  # Every launcher binding is a raycast:// link. The applet that passed them to
+  # Vicinae is no longer built but outlives it where it was, and macOS may hand
+  # it the links: it shows a Run/Quit prompt and drops them.
+  if [[ -d "$HOME/Applications/Raycast Links.app" ]]; then
+    bad "Vicinae's Raycast Links app is still installed and can take raycast:// links" \
+      "mv ~/Applications/Raycast\\ Links.app ~/.Trash/"
+  fi
+  local raycast_handler
+  raycast_handler=$(osascript -l JavaScript -e 'ObjC.import("AppKit"); var a = $.NSWorkspace.sharedWorkspace.URLForApplicationToOpenURL($.NSURL.URLWithString("raycast://")); a.isNil() ? "" : a.path.js' 2>/dev/null || true)
+  if [[ $raycast_handler == "/Applications/Raycast.app" ]]; then
+    ok "raycast:// links open Raycast"
+  elif [[ -n $raycast_handler ]]; then
+    bad "raycast:// links open $raycast_handler, not Raycast" \
+      "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/Raycast.app"
+  fi
 
   echo "==> Wabi"
   # No cask; install/macos/apps.sh installs it, then its own updater keeps it current
