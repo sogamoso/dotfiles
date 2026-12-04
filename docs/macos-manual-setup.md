@@ -178,14 +178,15 @@ App aliases, set on each app in Settings → Extensions → Applications, becaus
 
 | App | Alias |
 |---|---|
-| Neovim | `nvim` (also `neovim`, `vim`) |
-| Zed | `zed` |
+| Neovim | `nvim`, `vim` |
 | Claude | `cx` |
 | Codex | `cy` |
 | WhatsApp | `wa` |
 | Gmail web app | `mail` |
+| Google Calendar web app | `cal` |
 | Grok web app | `gork` |
 | Grok Bot | `bot` |
+| Fizzy web app | `f` |
 
 Store extensions are installed by hand from the store. Cloud Sync can carry them and the theme to the other Mac, but it has been unreliable, so check both after signing in. Where an extension asks for a terminal, choose Rex. The list, with the preferences that differ from the defaults:
 
