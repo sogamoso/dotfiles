@@ -44,10 +44,10 @@ for entry in "${DMG_APPS[@]}"; do
 done
 
 # Rex has no fixed download link, only its Sparkle feed, which lists builds
-# newest first. The preview channel ships the app as "Rex Beta"; if that name
+# newest first. The stable channel ships the app as "Rex"; if that name
 # changes the install is refused, and dotfiles doctor checks the same name.
-REX_APPCAST="https://blob.superlogical.com/public/rex-app/preview/appcast.xml"
-REX_APP="Rex Beta.app"
+REX_APPCAST="https://blob.superlogical.com/public/rex-app/stable/appcast.xml"
+REX_APP="Rex.app"
 # Superlogical, Inc.'s Developer ID. A DMG signed by anyone else is refused.
 REX_TEAM="AG92C3PT77"
 
