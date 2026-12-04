@@ -15,6 +15,7 @@ LOGIN_ITEMS=(
   "/Applications/Freedom.app"
   "/Applications/Google Drive.app"
   "/Applications/Granola.app"
+  "/Applications/Rex.app"
   "/Applications/Slack.app"
   "$HOME/Applications/Chrome Apps.localized/Gmail.app"
   "$HOME/Applications/Chrome Apps.localized/Google Calendar.app"

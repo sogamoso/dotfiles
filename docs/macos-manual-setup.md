@@ -55,6 +55,9 @@ Nothing to do. `install/macos/login-items.sh` adds the apps listed in
 names any that stop opening at login. It goes through System Events, so it
 needs the Automation grant in section 1.
 
+Raycast shows in the list too, but from its own Launch at login setting (section 7),
+not from the script: Raycast removes a login item anything else adds for it.
+
 ---
 
 ## 4. Menu Bar
