@@ -139,11 +139,68 @@ Raycast is kept minimal: the launcher, its built-in clipboard history and emoji 
 | Setting | Where | Value |
 |---|---|---|
 | Raycast Hotkey | Settings → General | `Option + Space` |
-| Script directory | Settings → Extensions → Script Commands → Add Directories | `~/.config/raycast/script-commands` |
 | Menu bar icon | Settings → General | Off (SketchyBar's Apple logo opens Raycast) |
-| Theme | Settings → Appearance | Tokyo Night, built in Theme Studio from `themes/tokyo-night/colors.toml` |
+| Theme | Settings → Appearance | Tokyo Night, built in Theme Studio from `themes/tokyo-night/colors.toml`; not following the system appearance |
+| Pop to root | Settings → Advanced → Pop to Root Search | Immediately, so the launcher reopens on an empty search |
+| Escape key | Settings → Advanced → Escape Key Behavior | Close the window |
+| Script directory | Settings → Extensions → Script Commands → Add Directories | `~/.config/raycast/script-commands` |
+| Clipboard history | Settings → Extensions → Clipboard History | Keep 7 days |
+| Fallback commands | The Manage Fallback Commands command | Google Search, then Search Files; nothing else, Raycast AI included |
+| Turned off | Settings → Extensions | Window Management (AeroSpace owns windows), Raycast AI, Dictation (Granola does it), Floating Notes |
 
-Every other launcher command is an AeroSpace binding to a Raycast deeplink, listed in the README. The first time each one runs, Raycast asks to confirm the deeplink: choose **Always Open Command**. Store extensions are installed by hand and aren't tracked here; Cloud Sync can carry them and the theme to the other Mac, but it has been unreliable, so check both after signing in.
+These match the Vicinae config this replaced: Vicinae closed on Esc and on losing focus, reopened at the root, kept clipboard history for a week, and searched Google and then files when nothing matched. Its AI fallback has no counterpart, since Raycast AI isn't used.
+
+Every other launcher command is an AeroSpace binding to a Raycast deeplink, listed in the README. The first time each one runs, Raycast asks to confirm the deeplink: choose **Always Open Command**.
+
+App aliases, set on each app in Settings → Extensions → Applications, because Raycast ranks by use and the cheatsheets would otherwise outrank the apps they're named after:
+
+| App | Alias |
+|---|---|
+| Neovim | `nvim` (also `neovim`, `vim`) |
+| Zed | `zed` |
+| Claude | `cx` |
+| Codex | `cy` |
+| WhatsApp | `wa` |
+| Gmail web app | `mail` |
+| Grok web app | `gork` |
+| Sand | `bot` |
+
+Store extensions are installed by hand from the store. Cloud Sync can carry them and the theme to the other Mac, but it has been unreliable, so check both after signing in. Where an extension asks for a terminal, choose Rex. The list, with the preferences that differ from the defaults:
+
+| Extension | Preferences |
+|---|---|
+| 1Password | 1Password 8; primary action opens in 1Password, secondary in the browser; close after copying |
+| AeroSpace (limonkufu) | Full bindings, menu bar extras and workspace names shown |
+| Audio Device (benvp) | System output |
+| Brew (nhojb) | Greedy upgrades, pinned first, close after an action |
+| Calendar (fuksman) | Alias `qc`; week numbers shown |
+| CleanShot X | Only Open Settings and View Uploads kept beside the capture commands; the desktop-icon and recording-preset commands off |
+| Color Picker | — |
+| Docker | — |
+| Downloads Manager | Sorted by date added, deletes to the Trash, hidden files and preview shown |
+| F1 Standings | — |
+| GIF Search | Medium grid, copies the file, 20 results |
+| GitHub | Default search `author:@me`; clone over SSH; open in the browser; include team review requests |
+| Gmail Accounts | — |
+| Google Calendar | — |
+| Google Chrome Profiles (frouo) | Focus an existing window rather than open a new one |
+| Google Search (mblode) | The first fallback command |
+| Granola | Notion batch size 20 |
+| herdr (vlades) | Alias `herdr`; Enter attaches; idle sessions in the menu bar |
+| Kill Process | Stands in for Vicinae's Process Manager |
+| Linear | Default team `TECH` for Create Issue for Myself |
+| Messages | — |
+| Notion | Opens pages in Chrome |
+| Slack (mommertf) | No AI signature; close the right sidebar |
+| Spotify Player | Close after an action; Like, Start DJ, Start Radio and Cycle Repeat on, Dislike off |
+| Tailscale | CLI at `/opt/homebrew/bin/tailscale`: these Macs run Homebrew's `tailscaled`, not the Tailscale app |
+| Tailwind CSS | — |
+| Timezone Converter | Sorted alphabetically, world map hidden |
+| Vercel | — |
+| WhatsApp | Default country PA |
+| zoxide (mrpunkin) | Fuzzy search; open in Finder, Rex or Neovim |
+
+Left out on purpose: Translate and Google Chrome, which went unused. Vicinae's Agenda and mise extensions have no Raycast counterpart set up.
 
 **Secure Input** deliberately gets no hotkey. It reports which app is holding macOS Secure Input, and Secure Input blocks the event tap AeroSpace reads keys through — a binding would be dead exactly when you need it. Open the launcher (still works: Raycast registers `Option + Space` itself) and run it by name, or run `~/.config/dotfiles/secure-input.sh` in a terminal.
 
