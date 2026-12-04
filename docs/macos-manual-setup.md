@@ -160,7 +160,7 @@ Raycast is kept minimal: the launcher, its built-in clipboard history and emoji 
 | Script directory | Settings → Extensions → Script Commands → Add Directories | `~/.config/raycast/script-commands` |
 | Clipboard history | Settings → Extensions → Clipboard History | Keep 7 days |
 | Fallback commands | Settings → Launcher → Fallback Commands | Google Search, then Search Files; nothing else, Raycast AI included |
-| Turned off | Settings → Extensions | Window Management (AeroSpace owns windows), Raycast AI, Dictation (Granola does it), Raycast Notes |
+| Turned off | Settings → Extensions | AI (Raycast AI isn't used), Calendar, Dictation (Granola does it), Raycast for Teams, Raycast Notes, Screenshots (CleanShot does it), Translator, Window Management (AeroSpace owns windows) |
 
 The theme is `themes/tokyo-night/colors.toml` in Raycast's twelve colours. Run this in Rex to install it, then pick it in Settings → General → Appearance:
 
