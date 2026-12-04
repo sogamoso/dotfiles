@@ -235,12 +235,12 @@ Follows [Omarchy](https://github.com/basecamp/omarchy)'s Hyprland keybinding mod
 
 ##### Cheatsheets
 
-Each opens in Raycast.
+Each opens in Raycast. tmux's has no hotkey, since Rex took its chord; run Cheatsheet - tmux from Raycast's search.
 
 | Hotkey | Cheatsheet |
 |---|---|
 | `Option + K` | Hotkeys |
-| `Option + Cmd + K` | tmux |
+| `Option + Cmd + K` | Rex |
 | `Option + Ctrl + K` | herdr |
 | `Option + Shift + K` | Neovim |
 | `Option + Ctrl + Shift + K` | Zed |
@@ -396,6 +396,66 @@ Ephemeral kitchen-timer-style reminders (die on logout/reboot).
 | `Ctrl + Shift + Left/Right` | Previous / next tab |
 | `Ctrl + Cmd + arrows` | Navigate tmux panes |
 | `Ctrl + Cmd + Shift + arrows` | Resize tmux panes |
+
+#### Rex
+
+The default terminal. These are Rex's own defaults, from its [Mac Actions reference](https://www.superlogical.com/rex/docs/reference/mac-actions); the repo keeps Rex's keymap as it ships, with no `init.lua`. Rex's `Option + Cmd + F` (focus the tab filter) and `Option + Cmd + Enter` (float a pane) never reach it, since AeroSpace takes both.
+
+##### Sessions and tabs
+
+| Hotkey | Action |
+|---|---|
+| `Cmd + Shift + P` | Command palette |
+| `Cmd + N` | New session |
+| `Option + Cmd + N` | New session on another host |
+| `Cmd + K` | Change session |
+| `Cmd + Shift + T` | Reopen what was just closed |
+| `Cmd + T` | New tab |
+| `Option + Cmd + W` | Close tab |
+| `Cmd + 1-9` | Go to tab |
+| `Cmd + Shift + [ / ]` | Previous / next tab |
+| `Ctrl + Shift + Up/Down` | Move tab backward / forward |
+| `Option + Cmd + U` | Mark tab as unread |
+| `Cmd + Shift + N` | New window |
+
+##### Panes
+
+| Hotkey | Action |
+|---|---|
+| `Cmd + D` | Split right |
+| `Cmd + Shift + D` | Split down |
+| `Cmd + Shift + arrows` | Split in that direction |
+| `Cmd + Enter` | Split where it fits best |
+| `Option + Cmd + arrows` | Focus pane left/right/up/down |
+| `Cmd + [ / ]` | Previous / next pane |
+| `Option + Cmd + [ / ]` | Navigate back / forward |
+| `Option + Cmd + Shift + arrows` | Move pane |
+| `Cmd + Shift + Enter` | Zoom pane |
+| `Cmd + W` | Close pane |
+| `Cmd + P` | Go to anything |
+| `Cmd + Shift + G` | Go to directory |
+| `Ctrl + Cmd + I` | Insert a path |
+| `Cmd + Y` | Quick Look |
+
+##### Scrollback and copy mode
+
+| Hotkey | Action |
+|---|---|
+| `Cmd + Up/Down` | Previous / next prompt |
+| `Cmd + Home/End` | Scroll to top / bottom |
+| `Cmd + F` | Find (`Cmd + G` next) |
+| `Cmd + Shift + C` | Copy mode (vim keys, `v` select, `y` copy, `/` search, `q` quit) |
+
+##### View
+
+| Hotkey | Action |
+|---|---|
+| `Cmd + /` | Toggle sidebar |
+| `Cmd + .` | Toggle activity |
+| `Cmd + = / - / 0` | Font size up / down / reset |
+| `Cmd + Shift + S` | Toggle toolbar layout |
+| `Ctrl + Cmd + F` | Full screen |
+| `Cmd + ,` | Settings |
 
 #### tmux
 

@@ -10,9 +10,10 @@
 # a section named after the heading above it; prose between tables is skipped,
 # and so is a heading with no table under it.
 #
-# Like Omarchy's SUPER+K, SUPER+ALT+K and SUPER+CTRL+K, tmux and herdr get
-# cheatsheets of their own, from the README's "tmux" and "herdr" sections:
-# tmux-cheatsheet.sh and herdr-cheatsheet.sh run this with CHEATSHEET set.
+# Like Omarchy's SUPER+K, SUPER+ALT+K and SUPER+CTRL+K, Rex, tmux and herdr
+# get cheatsheets of their own, from the README's "Rex", "tmux" and "herdr"
+# sections: rex-cheatsheet.sh, tmux-cheatsheet.sh and herdr-cheatsheet.sh run
+# this with CHEATSHEET set.
 set -euo pipefail
 source "$HOME/.config/dotfiles/lib/cheatsheet.sh"
 
