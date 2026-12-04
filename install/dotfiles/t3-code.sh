@@ -99,6 +99,26 @@ if ! jq -e '.localEnvironmentEnabled == false' "$DESKTOP_SETTINGS" >/dev/null 2>
   fi
 fi
 
+# Proactive panels open the right panel when it has something to show, such
+# as the diff once the agent edits files, instead of waiting for a toggle.
+# The app writes this file on first launch, so a machine without one is left
+# to it; like the desktop settings, a running app writes its copy back.
+CLIENT_SETTINGS="$T3CODE_HOME/userdata/client-settings.json"
+if [[ -f $CLIENT_SETTINGS ]] && ! jq -e '.proactivePanelsEnabled == true' "$CLIENT_SETTINGS" >/dev/null 2>&1; then
+  tmp=$(mktemp "$CLIENT_SETTINGS.XXXXXX")
+  if jq '.proactivePanelsEnabled = true' "$CLIENT_SETTINGS" >"$tmp" 2>/dev/null; then
+    mv "$tmp" "$CLIENT_SETTINGS"
+    if pgrep -x "T3 Code (Beta)" >/dev/null 2>&1 || pgrep -x t3code >/dev/null 2>&1; then
+      log_warn "T3 Code is open; quit and reopen it to turn on proactive panels"
+    else
+      log_item "T3 Code opens panels proactively"
+    fi
+  else
+    rm -f "$tmp"
+    log_warn "Could not read T3 Code's client settings; turn on proactive panels in its settings"
+  fi
+fi
+
 # Each machine is reachable both ways: over the tailnet, and through T3
 # Connect. The server listens on 127.0.0.1 only, where T3 Connect's tunnel
 # reaches it, and publishes itself to the tailnet through Tailscale Serve
