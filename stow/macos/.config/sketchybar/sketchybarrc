@@ -141,7 +141,7 @@ sketchybar --add item mic right \
     icon.font="$FONT:Bold:17.0" \
     label.drawing=off \
     drawing=off \
-    update_freq=5 \
+    update_freq=30 \
     click_script="$HOME/.config/dotfiles/mic-mute.sh" \
     script="$PLUGIN_DIR/mic.sh" \
   --subscribe mic dotfiles_mic_change
