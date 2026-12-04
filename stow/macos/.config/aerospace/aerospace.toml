@@ -133,7 +133,7 @@ alt-shift-minus = 'exec-and-forget $HOME/.config/aerospace/leave-native-fullscre
 alt-shift-equal = 'exec-and-forget $HOME/.config/aerospace/leave-native-fullscreen.sh aerospace resize height +50'
 
 # App launchers — see launch-or-focus.sh
-alt-enter       = 'exec-and-forget $HOME/.config/aerospace/launch-or-focus.sh --new Ghostty' # Omarchy: SUPER + RETURN
+alt-enter       = 'exec-and-forget $HOME/.config/aerospace/launch-or-focus.sh com.superlogical.rex' # Omarchy: SUPER + RETURN
 alt-shift-enter = 'exec-and-forget $HOME/.config/aerospace/launch-or-focus.sh --new "Google Chrome"' # Omarchy: SUPER + SHIFT + RETURN
 alt-shift-n     = 'exec-and-forget $HOME/.config/aerospace/launch-or-focus.sh --new Ghostty --args -e /bin/zsh -lc "exec nvim"' # Omarchy: SUPER + SHIFT + N → editor ($EDITOR in a terminal)
 alt-shift-c     = 'exec-and-forget $HOME/.config/aerospace/launch-or-focus.sh "Google Calendar"' # SUPER+SHIFT+C → Google Calendar
