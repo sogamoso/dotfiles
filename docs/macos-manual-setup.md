@@ -162,13 +162,13 @@ Raycast is kept minimal: the launcher, its built-in clipboard history and emoji 
 | Fallback commands | Settings → Launcher → Fallback Commands | Google Search, then Search Files; nothing else, Raycast AI included |
 | Turned off | Settings → Extensions | Window Management (AeroSpace owns windows), Raycast AI, Dictation (Granola does it), Floating Notes |
 
-The theme is `themes/tokyo-night/colors.toml` in Raycast's twelve colours. Paste this into a browser or run `open '<link>'` to install it, then pick it in Settings → Appearance:
+The theme is `themes/tokyo-night/colors.toml` in Raycast's twelve colours. Run this in Rex to install it, then pick it in Settings → General → Appearance:
 
-```
-raycast://theme?version=1&name=Tokyo%20Night%20(Omarchy)&author=sogamoso&appearance=dark&colors=%231a1b26,%231a1b26,%23c0caf5,%237aa2f7,%237aa2f7,%23f7768e,%23ff9e64,%23e0af68,%239ece6a,%237aa2f7,%23ad8ee6,%23bb9af7
+```sh
+open 'raycast://theme?version=1&name=Tokyo%20Night%20(Omarchy)&author=sogamoso&appearance=dark&colors=%231a1b26,%231a1b26,%23c0caf5,%237aa2f7,%237aa2f7,%23f7768e,%23ff9e64,%23e0af68,%239ece6a,%237aa2f7,%23ad8ee6,%23bb9af7'
 ```
 
-The colours go in the order ray.so's import link writes them (`app/(navigation)/themes/lib/url.ts` in `raycast/ray-so`): background and its gradient's second stop, both the terminal background so the window is flat like Ghostty's; text, the bright foreground; selection and loader, the accent; then red, orange, yellow, green, blue, purple (`color5`) and magenta (`color13`). folke's Tokyo Night in the ray.so gallery uses a lighter background (`#292e42`) and a pink magenta, so it doesn't match the terminal.
+The colours go in the order ray.so's import link writes them (`app/(navigation)/themes/lib/url.ts` in `raycast/ray-so`): background and its gradient's second stop, both the terminal background so the window is flat like Rex's; text, the bright foreground; selection and loader, the accent; then red, orange, yellow, green, blue, purple (`color5`) and magenta (`color13`). folke's Tokyo Night in the ray.so gallery uses a lighter background (`#292e42`) and a pink magenta, so it doesn't match the terminal.
 
 These match the Vicinae config this replaced: Vicinae closed on Esc and on losing focus, reopened at the root, kept clipboard history for a week, and searched Google and then files when nothing matched. Its AI fallback has no counterpart, since Raycast AI isn't used.
 
