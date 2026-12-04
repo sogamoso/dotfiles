@@ -47,8 +47,10 @@ case "$(uname -s)" in
     ;;
 esac
 
-# The installer's own link points into ~/.t3/runtime/versions
-if [[ $(readlink "$T3" 2>/dev/null || true) == "$T3CODE_HOME/runtime/versions/"* ]]; then
+# The installer's own launcher runs a binary in ~/.t3/runtime/versions: once a
+# link to it, now a script that execs it
+if [[ $(readlink "$T3" 2>/dev/null || true) == "$T3CODE_HOME/runtime/versions/"* ]] ||
+  grep -qF "exec '$T3CODE_HOME/runtime/versions/" "$T3" 2>/dev/null; then
   log_item "t3 CLI $("$T3" --version 2>/dev/null | awk '{print $2}') (it updates with the app's update button or t3 update)"
 else
   installer=$(mktemp "${TMPDIR:-/tmp}/dotfiles-t3-install.XXXXXX")
