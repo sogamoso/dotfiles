@@ -754,6 +754,29 @@ cmd_doctor() {
       "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/Raycast.app"
   fi
 
+  # Raycast's MCP server, for Claude Code and Codex. It's off until switched on in
+  # Raycast's settings, and each agent's token comes from Raycast's Connect App,
+  # so a Mac that missed the manual step only shows up here. Without its token
+  # the server answers 401, which still means it's up.
+  local raycast_mcp
+  raycast_mcp=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:8267/mcp 2>/dev/null || true)
+  if [[ $raycast_mcp =~ ^[0-9]+$ ]] && ((raycast_mcp != 0)); then
+    ok "Raycast MCP server is answering"
+  else
+    bad "Raycast MCP server isn't answering" \
+      "Raycast Settings → MCP → turn on Raycast MCP Server (docs/macos-manual-setup.md, Raycast MCP)"
+  fi
+  if grep -q '127.0.0.1:8267' "$HOME/.claude.json" 2>/dev/null; then
+    ok "Claude Code is connected to Raycast MCP"
+  else
+    bad "Claude Code isn't connected to Raycast MCP" "Raycast Settings → MCP → Connect App → Claude Code"
+  fi
+  if grep -q '127.0.0.1:8267' "$HOME/.codex/config.toml" 2>/dev/null; then
+    ok "Codex is connected to Raycast MCP"
+  else
+    bad "Codex isn't connected to Raycast MCP" "Raycast Settings → MCP → Connect App → Codex"
+  fi
+
   echo "==> Wabi"
   # No cask; install/macos/apps.sh installs it, then its own updater keeps it current
   if [[ -d "/Applications/Wabi.app" ]]; then

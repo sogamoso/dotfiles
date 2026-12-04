@@ -227,6 +227,16 @@ Left out on purpose: Translate and Google Chrome, which went unused. Vicinae's A
 
 **Secure Input** deliberately gets no hotkey. It reports which app is holding macOS Secure Input, and Secure Input blocks the event tap AeroSpace reads keys through — a binding would be dead exactly when you need it. Open the launcher (still works: Raycast registers `Option + Space` itself) and run it by name, or run `~/.config/dotfiles/secure-input.sh` in a terminal.
 
+### Raycast MCP
+
+Raycast's MCP server lets Claude Code and Codex use Raycast: its settings, clipboard history, snippets, quicklinks, browser tabs and Focus. It's off on each Mac, and each agent gets a token of its own on each Mac, so neither can come from this public repo:
+
+1. Settings → MCP → Raycast MCP Server: turn the switch on.
+2. Connect App → **Claude Code**, then Connect App → **Codex**. Each writes the server and its token into that agent's own config.
+3. Leave Automations unshared. Raycast doesn't ask before a connected agent calls a tool, so the agent's own approval prompts are the only check.
+
+Restart open agent sessions to pick the server up. `dotfiles doctor` warns when the server isn't answering or an agent isn't connected to it. It needs Raycast Pro.
+
 ### 1Password
 
 1Password → Settings → General → **Show Quick Access** shortcut → `Option + Shift + /` (Omarchy: SUPER + SHIFT + / → 1Password). It's 1Password's own shortcut rather than an AeroSpace binding, so it still works while Secure Input has AeroSpace's bindings dead — which is when a password field is focused. The full app opens from the menu bar icon (section 11).
