@@ -160,7 +160,7 @@ Raycast is kept minimal: the launcher, its built-in clipboard history and emoji 
 | Script directory | Settings → Extensions → Script Commands → Add Directories | `~/.config/raycast/script-commands` |
 | Clipboard history | Settings → Extensions → Clipboard History | Keep 7 days |
 | Fallback commands | Settings → Launcher → Fallback Commands | Google Search, then Search Files; nothing else, Raycast AI included |
-| Turned off | Settings → Extensions | AI (Raycast AI isn't used), Dictation (Granola does it), Raycast for Teams, Raycast Notes, Screenshots (CleanShot does it), Translator, Window Management (AeroSpace owns windows) |
+| Turned off | Settings → Extensions | Dictation (Granola does it), Raycast for Teams, Raycast Notes, Screenshots (CleanShot does it), Translator, Window Management (AeroSpace owns windows). AI stays on, though Raycast AI isn't used: with it off, the MCP server below offers no tools |
 
 The theme is `themes/tokyo-night/colors.toml` in Raycast's twelve colours. `install/macos/raycast.sh` opens its import link the first time it launches Raycast. To install it again, run this in Rex, then pick it in Settings → General → Appearance:
 
@@ -233,7 +233,7 @@ Raycast's MCP server lets Claude Code and Codex use Raycast: its settings, clipb
 
 1. Settings → MCP → Raycast MCP Server: turn the switch on.
 2. Connect App → **Claude Code**, then Connect App → **Codex**. Each writes the server and its token into that agent's own config.
-3. Leave Automations unshared. Raycast doesn't ask before a connected agent calls a tool, so the agent's own approval prompts are the only check.
+3. Under Shared Extensions, share Raycast Settings, Snippets, Quicklinks, Browser, Calculator, Manual and Changelog, and leave the rest off. Raycast doesn't ask before a connected agent calls a tool, so the agent's own approval prompts are the only check, and an agent reading a web page or an email could be steered into calling one. Clipboard History, Contacts, Calendar, File Search, Memory, Applications (it can move apps to the Trash), Store, Developer, Automations and Send Feedback would hand that agent private data or a way to act on the Mac. Settings changes are the exception: Raycast asks to confirm each one.
 
 Restart open agent sessions to pick the server up. `dotfiles doctor` warns when the server isn't answering or an agent isn't connected to it. It needs Raycast Pro.
 
