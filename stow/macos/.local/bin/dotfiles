@@ -770,7 +770,10 @@ cmd_doctor() {
     bad "T3 Code isn't installed" "dotfiles brew"
   else
     local t3="$HOME/.local/bin/t3" t3_status
-    if [[ $(readlink "$t3" 2>/dev/null || true) == "$HOME/.t3/runtime/versions/"* && -x $t3 ]]; then
+    # A link into ~/.t3/runtime/versions from older installers, a script that
+    # execs one from current ones
+    if [[ -x $t3 ]] && { [[ $(readlink "$t3" 2>/dev/null || true) == "$HOME/.t3/runtime/versions/"* ]] ||
+      grep -q "^exec '$HOME/.t3/runtime/versions/" "$t3" 2>/dev/null; }; then
       ok "t3 CLI $("$t3" --version 2>/dev/null | awk '{print $2}')"
       t3_status=$("$t3" service status 2>/dev/null || true)
       if [[ $t3_status != *"Status: installed"* ]]; then
