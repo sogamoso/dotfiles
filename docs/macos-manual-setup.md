@@ -154,7 +154,7 @@ Raycast is kept minimal: the launcher, its built-in clipboard history and emoji 
 | Raycast Hotkey | Settings → General | `Option + Space` |
 | Launch at login | Settings → General | On. Raycast removes a login item added for it, so this setting is the only way it opens at login |
 | Menu bar icon | Settings → General | Off (SketchyBar's Apple logo opens Raycast) |
-| Theme | Settings → General → Appearance | Tokyo Night (Omarchy), installed from the link below; not following the system appearance |
+| Theme | Settings → General → Appearance | Tokyo Night - Omarchy, installed from the link below; not following the system appearance |
 | Pop to root | Settings → Launcher → Pop to Root Search | Immediately, so the launcher reopens on an empty search |
 | Escape key | Settings → Keyboard → Escape Key Behavior | Close window and pop to root |
 | Script directory | Settings → Extensions → Script Commands → Add Directories | `~/.config/raycast/script-commands` |
@@ -165,7 +165,7 @@ Raycast is kept minimal: the launcher, its built-in clipboard history and emoji 
 The theme is `themes/tokyo-night/colors.toml` in Raycast's twelve colours. Run this in Rex to install it, then pick it in Settings → General → Appearance:
 
 ```sh
-open 'raycast-x://theme?version=1&name=Tokyo%20Night%20(Omarchy)&author=sogamoso&appearance=dark&colors=%231a1b26,%231a1b26,%23c0caf5,%237aa2f7,%237aa2f7,%23f7768e,%23eb927b,%23e0af68,%239ece6a,%237aa2f7,%23ad8ee6,%23bb9af7'
+open 'raycast-x://theme?version=1&name=Tokyo%20Night%20-%20Omarchy&author=sogamoso&appearance=dark&colors=%231a1b26,%231a1b26,%23c0caf5,%237aa2f7,%237aa2f7,%23f7768e,%23eb927b,%23e0af68,%239ece6a,%237aa2f7,%23ad8ee6,%23bb9af7'
 ```
 
 The colours go in the order ray.so's import link writes them (`app/(navigation)/themes/lib/url.ts` in `raycast/ray-so`): background and its gradient's second stop, both the terminal background so the window is flat like Rex's; text, the bright foreground; selection and loader, the accent; then red, orange, yellow, green, blue, magenta (Raycast's purple) and bright magenta (Raycast's magenta). Raycast 2 on macOS takes the link on `raycast-x://`, as the ray.so gallery's own Add to Raycast does; it ignores `raycast://theme`. folke's Tokyo Night in the ray.so gallery uses a lighter background (`#292e42`) and a pink magenta, so it doesn't match the terminal.
