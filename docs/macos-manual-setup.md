@@ -163,7 +163,7 @@ App aliases, set on each app in Settings → Extensions → Applications, becaus
 | WhatsApp | `wa` |
 | Gmail web app | `mail` |
 | Grok web app | `gork` |
-| Sand | `bot` |
+| Grok Bot | `bot` |
 
 Store extensions are installed by hand from the store. Cloud Sync can carry them and the theme to the other Mac, but it has been unreliable, so check both after signing in. Where an extension asks for a terminal, choose Rex. The list, with the preferences that differ from the defaults:
 
