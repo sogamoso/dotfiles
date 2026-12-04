@@ -3,7 +3,7 @@
 # Rex's init.lua only binds keys, so these live in its preferences, which Rex
 # writes from its Settings window. Nothing documents those keys, so this only
 # writes when they look the way it expects, and otherwise leaves them to the
-# Settings window: Settings > Theme > Import reads Ghostty's TokyoNight file.
+# Settings window: Settings > Theme > Import reads Ghostty's omarchy theme file.
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/log.sh"
 
