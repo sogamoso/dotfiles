@@ -1,0 +1,359 @@
+{
+  "about": "Raycast settings for every Mac, applied by an agent through Raycast's MCP server (update-setting), as docs/macos-manual-setup.md, Raycast settings, describes. A ~ in an id is the home folder. An entry with describe instead of value takes the setting's own format for what it says. Settings the server can't reach (fallback commands, the script directory) stay manual steps in that section.",
+  "settings": [
+    {
+      "id": "general:globalHotkey",
+      "doc": "Raycast Hotkey: Option + Space",
+      "describe": "Option + Space"
+    },
+    {
+      "id": "general:openAtLogin",
+      "doc": "Launch at login: On",
+      "value": true
+    },
+    {
+      "id": "general:showInMenuBar",
+      "doc": "Menu bar icon: Off",
+      "value": false
+    },
+    {
+      "id": "general:appearance",
+      "doc": "Theme: not following the system appearance",
+      "value": "dark"
+    },
+    {
+      "id": "general:themeDarkId",
+      "doc": "Theme: Tokyo Night - Omarchy",
+      "describe": "the option titled \"Tokyo Night - Omarchy\""
+    },
+    {
+      "id": "general:popToRootTimeout",
+      "doc": "Pop to root: Immediately",
+      "value": 0
+    },
+    {
+      "id": "general:escapeKeyBehavior",
+      "doc": "Escape key: Close window and pop to root",
+      "value": "close-and-pop-to-root"
+    },
+    {
+      "id": "ext-pref:e:r:clipboard-history:historyDuration",
+      "doc": "Clipboard history: Keep 7 days",
+      "value": "P1W"
+    },
+    {
+      "id": "ext:e:r:dictation:enabled",
+      "doc": "Turned off: Dictation",
+      "value": false
+    },
+    {
+      "id": "ext:e:r:organizations:enabled",
+      "doc": "Turned off: Raycast for Teams",
+      "value": false
+    },
+    {
+      "id": "ext:e:r:notes:enabled",
+      "doc": "Turned off: Raycast Notes",
+      "value": false
+    },
+    {
+      "id": "ext:e:r:screenshots:enabled",
+      "doc": "Turned off: Screenshots",
+      "value": false
+    },
+    {
+      "id": "ext:e:r:translator:enabled",
+      "doc": "Turned off: Translator",
+      "value": false
+    },
+    {
+      "id": "ext:e:r:window-management:enabled",
+      "doc": "Turned off: Window Management",
+      "value": false
+    },
+    {
+      "id": "ext:e:r:ai:enabled",
+      "doc": "AI stays on",
+      "value": true
+    },
+    {
+      "id": "cmd:c:r:applications::*::application::=::~/Applications/Neovim.app:alias",
+      "doc": "App alias: Neovim -> nvim, vim",
+      "value": "nvim,vim"
+    },
+    {
+      "id": "cmd:c:r:applications::*::application::=::/Applications/Claude.app:alias",
+      "doc": "App alias: Claude -> cx",
+      "value": "cx"
+    },
+    {
+      "id": "cmd:c:r:applications::*::application::=::/Applications/Codex.app:alias",
+      "doc": "App alias: Codex -> cy",
+      "value": "cy"
+    },
+    {
+      "id": "cmd:c:r:applications::*::application::=::/Applications/WhatsApp.app:alias",
+      "doc": "App alias: WhatsApp -> wa",
+      "value": "wa"
+    },
+    {
+      "id": "cmd:c:r:applications::*::application::=::~/Applications/Chrome Apps.localized/Gmail.app:alias",
+      "doc": "App alias: Gmail web app -> mail",
+      "value": "mail"
+    },
+    {
+      "id": "cmd:c:r:applications::*::application::=::~/Applications/Chrome Apps.localized/Google Calendar.app:alias",
+      "doc": "App alias: Google Calendar web app -> cal",
+      "value": "cal"
+    },
+    {
+      "id": "cmd:c:r:applications::*::application::=::~/Applications/Chrome Apps.localized/Grok.app:alias",
+      "doc": "App alias: Grok web app -> gork",
+      "value": "gork"
+    },
+    {
+      "id": "cmd:c:r:applications::*::application::=::/Applications/Grok Bot.app:alias",
+      "doc": "App alias: Grok Bot -> bot",
+      "value": "bot"
+    },
+    {
+      "id": "cmd:c:r:applications::*::application::=::~/Applications/Chrome Apps.localized/Fizzy.app:alias",
+      "doc": "App alias: Fizzy web app -> f",
+      "value": "f"
+    },
+    {
+      "id": "node-pref:e:n:ba9ecf89-7162-4f6a-a417-5087d8d48a98:version",
+      "doc": "1Password: 1Password 8",
+      "value": "v8"
+    },
+    {
+      "id": "node-pref:e:n:ba9ecf89-7162-4f6a-a417-5087d8d48a98:primaryAction",
+      "doc": "1Password: primary action opens in 1Password",
+      "value": "open-in-1password"
+    },
+    {
+      "id": "node-pref:e:n:ba9ecf89-7162-4f6a-a417-5087d8d48a98:secondaryAction",
+      "doc": "1Password: secondary action opens in the browser",
+      "value": "open-in-browser"
+    },
+    {
+      "id": "node-pref:e:n:ba9ecf89-7162-4f6a-a417-5087d8d48a98:closeWindowAfterCopying",
+      "doc": "1Password: close after copying",
+      "value": true
+    },
+    {
+      "id": "node-pref:e:n:94769c44-306f-4d2f-a6d4-9858a747b64e:showFullBindings",
+      "doc": "AeroSpace: full bindings shown",
+      "value": true
+    },
+    {
+      "id": "node-pref:e:n:94769c44-306f-4d2f-a6d4-9858a747b64e:showMenuBarExtras",
+      "doc": "AeroSpace: menu bar extras shown",
+      "value": true
+    },
+    {
+      "id": "node-pref:e:n:94769c44-306f-4d2f-a6d4-9858a747b64e:showWorkspaceName",
+      "doc": "AeroSpace: workspace names shown",
+      "value": true
+    },
+    {
+      "id": "node-pref:e:n:2158713f-4712-4862-ba9a-3bce3cd07e3a:systemOutput",
+      "doc": "Audio Device: System output",
+      "value": true
+    },
+    {
+      "id": "node-pref:e:n:9349c6b9-c442-4895-98e3-b3a926e74ed7:greedyUpgrades",
+      "doc": "Brew: greedy upgrades",
+      "value": true
+    },
+    {
+      "id": "node-pref:e:n:9349c6b9-c442-4895-98e3-b3a926e74ed7:pinnedFirst",
+      "doc": "Brew: pinned first",
+      "value": true
+    },
+    {
+      "id": "node-pref:e:n:9349c6b9-c442-4895-98e3-b3a926e74ed7:closeAfterAction",
+      "doc": "Brew: close after an action",
+      "value": true
+    },
+    {
+      "id": "cmd:c:n:e1220602-a471-440f-a89f-235b40ca10a4::-::open-settings:enabled",
+      "doc": "CleanShot X: Open Settings kept",
+      "value": true
+    },
+    {
+      "id": "cmd:c:n:e1220602-a471-440f-a89f-235b40ca10a4::-::view-uploads:enabled",
+      "doc": "CleanShot X: View Uploads kept",
+      "value": true
+    },
+    {
+      "id": "cmd:c:n:e1220602-a471-440f-a89f-235b40ca10a4::-::hide-desktop-icons:enabled",
+      "doc": "CleanShot X: desktop-icon commands off (Hide)",
+      "value": false
+    },
+    {
+      "id": "cmd:c:n:e1220602-a471-440f-a89f-235b40ca10a4::-::show-desktop-icons:enabled",
+      "doc": "CleanShot X: desktop-icon commands off (Show)",
+      "value": false
+    },
+    {
+      "id": "cmd:c:n:e1220602-a471-440f-a89f-235b40ca10a4::-::toggle-desktop-icons:enabled",
+      "doc": "CleanShot X: desktop-icon commands off (Toggle)",
+      "value": false
+    },
+    {
+      "id": "cmd:c:n:e1220602-a471-440f-a89f-235b40ca10a4::-::manage-recording-presets:enabled",
+      "doc": "CleanShot X: recording-preset commands off (Manage Recording Presets)",
+      "value": false
+    },
+    {
+      "id": "cmd:c:n:e1220602-a471-440f-a89f-235b40ca10a4::-::record-screen-preset:enabled",
+      "doc": "CleanShot X: recording-preset commands off (Record Screen at Preset)",
+      "value": false
+    },
+    {
+      "id": "node-pref:e:n:14db1a1e-3b60-415f-8e13-78b3dabde311:lastestDownloadOrder",
+      "doc": "Downloads Manager: sorted by date added",
+      "value": "addTime"
+    },
+    {
+      "id": "node-pref:e:n:14db1a1e-3b60-415f-8e13-78b3dabde311:deletionBehavior",
+      "doc": "Downloads Manager: deletes to the Trash",
+      "value": "trash"
+    },
+    {
+      "id": "node-pref:e:n:4d1a2bc7-9a6c-4e7c-be66-5b54b3787e61:gridItemSize",
+      "doc": "GIF Search: medium grid",
+      "value": "medium"
+    },
+    {
+      "id": "node-pref:e:n:4d1a2bc7-9a6c-4e7c-be66-5b54b3787e61:defaultAction",
+      "doc": "GIF Search: copies the file",
+      "value": "copyFile"
+    },
+    {
+      "id": "node-pref:e:n:4d1a2bc7-9a6c-4e7c-be66-5b54b3787e61:maxResults",
+      "doc": "GIF Search: 20 results",
+      "value": "20"
+    },
+    {
+      "id": "node-pref:e:n:89648e03-cceb-4205-9f40-75fcb039a4c6:defaultSearchTerms",
+      "doc": "GitHub: default search author:@me",
+      "value": "author:@me"
+    },
+    {
+      "id": "node-pref:e:n:89648e03-cceb-4205-9f40-75fcb039a4c6:repositoryCloneProtocol",
+      "doc": "GitHub: clone over SSH",
+      "value": "ssh"
+    },
+    {
+      "id": "node-pref:e:n:89648e03-cceb-4205-9f40-75fcb039a4c6:isOpenInBrowser",
+      "doc": "GitHub: open in the browser",
+      "value": true
+    },
+    {
+      "id": "node-pref:e:n:89648e03-cceb-4205-9f40-75fcb039a4c6:includeTeamReviewRequests",
+      "doc": "GitHub: include team review requests",
+      "value": true
+    },
+    {
+      "id": "node-pref:e:n:59250a66-a660-485a-8ebc-dba24ddbece4:focusWithoutNewWindow",
+      "doc": "Google Chrome Profiles: focus an existing window rather than open a new one",
+      "value": true
+    },
+    {
+      "id": "node-pref:e:n:b827eb4a-a2f2-4988-a7b4-c8713ebac833:sessionEnterAction",
+      "doc": "herdr: Enter attaches",
+      "value": "attach"
+    },
+    {
+      "id": "node-pref:e:n:b827eb4a-a2f2-4988-a7b4-c8713ebac833:showIdleInMenuBar",
+      "doc": "herdr: idle sessions in the menu bar",
+      "value": true
+    },
+    {
+      "id": "node-pref:e:n:5f2e08d5-fdf1-4171-b252-aa53065621b4:open_in",
+      "doc": "Notion: opens pages in Chrome",
+      "value": {
+        "bundleId": "com.google.Chrome",
+        "name": "Google Chrome",
+        "path": "/Applications/Google Chrome.app"
+      }
+    },
+    {
+      "id": "node-pref:e:n:d5d27df2-9818-41ea-b683-0e4af3f4be3d:showAiMessageSignature",
+      "doc": "Slack: no AI signature",
+      "value": false
+    },
+    {
+      "id": "node-pref:e:n:d5d27df2-9818-41ea-b683-0e4af3f4be3d:closeRightSidebar",
+      "doc": "Slack: close the right sidebar",
+      "value": true
+    },
+    {
+      "id": "node-pref:e:n:320f40ef-a633-415a-ab0e-1e99515478f7:closeWindowOnAction",
+      "doc": "Spotify Player: close after an action",
+      "value": true
+    },
+    {
+      "id": "cmd:c:n:320f40ef-a633-415a-ab0e-1e99515478f7::-::like:enabled",
+      "doc": "Spotify Player: Like on",
+      "value": true
+    },
+    {
+      "id": "cmd:c:n:320f40ef-a633-415a-ab0e-1e99515478f7::-::startDJ:enabled",
+      "doc": "Spotify Player: Start DJ on",
+      "value": true
+    },
+    {
+      "id": "cmd:c:n:320f40ef-a633-415a-ab0e-1e99515478f7::-::startRadio:enabled",
+      "doc": "Spotify Player: Start Radio on",
+      "value": true
+    },
+    {
+      "id": "cmd:c:n:320f40ef-a633-415a-ab0e-1e99515478f7::-::cycleRepeat:enabled",
+      "doc": "Spotify Player: Cycle Repeat on",
+      "value": true
+    },
+    {
+      "id": "cmd:c:n:320f40ef-a633-415a-ab0e-1e99515478f7::-::dislike:enabled",
+      "doc": "Spotify Player: Dislike off",
+      "value": false
+    },
+    {
+      "id": "node-pref:e:n:88224f81-2df0-4bf1-aa09-8857d5ba06bb:sortTimezones",
+      "doc": "Timezone Converter: sorted alphabetically",
+      "value": "alphabetically"
+    },
+    {
+      "id": "node-pref:e:n:88224f81-2df0-4bf1-aa09-8857d5ba06bb:hideWorldMap",
+      "doc": "Timezone Converter: world map hidden",
+      "value": true
+    },
+    {
+      "id": "node-pref:e:n:44fa96ff-cdcb-419d-9c8f-72e996cd1bef:defaultCountry",
+      "doc": "WhatsApp: default country PA",
+      "value": "PA"
+    },
+    {
+      "id": "node-pref:e:n:77794d46-0004-48ad-9d69-26edd2c778ac:search-mode",
+      "doc": "zoxide: fuzzy search",
+      "value": "fuzzy"
+    },
+    {
+      "id": "node-pref:e:n:77794d46-0004-48ad-9d69-26edd2c778ac:open-in",
+      "doc": "zoxide: open in Finder",
+      "value": "Finder"
+    },
+    {
+      "id": "node-pref:e:n:77794d46-0004-48ad-9d69-26edd2c778ac:open-in-terminal",
+      "doc": "zoxide: open in Rex",
+      "value": "Rex"
+    },
+    {
+      "id": "node-pref:e:n:77794d46-0004-48ad-9d69-26edd2c778ac:open-in-editor",
+      "doc": "zoxide: open in Neovim",
+      "value": "Neovim"
+    }
+  ]
+}

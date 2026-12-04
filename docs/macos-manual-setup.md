@@ -147,7 +147,11 @@ Hotkeys assigned inside specific apps (per-machine, not in dotfiles).
 
 ### Raycast
 
-Raycast is kept minimal: the launcher, its built-in clipboard history and emoji picker, the script commands in this repo, and as few store extensions as possible. The Pro plan is only for the Tokyo Night custom theme, which the free plan doesn't allow; Raycast AI and the other Pro features go unused. Its settings live in an encrypted database, so these are set by hand on each Mac:
+Raycast is kept minimal: the launcher, its built-in clipboard history and emoji picker, the script commands in this repo, and as few store extensions as possible. The Pro plan is for the Tokyo Night custom theme, which the free plan doesn't allow, and the MCP server below; Raycast AI and the other Pro features go unused. Its settings live in an encrypted database that nothing can write to directly, so they reach each Mac through an agent instead. `config/raycast/settings.json` lists them by setting id, and once the [Raycast MCP](#raycast-mcp) step is done, ask Claude Code or Codex from the dotfiles checkout:
+
+> Apply config/raycast/settings.json to Raycast through the raycast MCP server: read each setting with get-setting, change only the ones that differ with update-setting, then read them back and report any that didn't take.
+
+Raycast asks to confirm each change. Import the theme first (below), or its entry has nothing to pick. When a setting here changes, change it in both places. The tables below say what each setting is and why; the fallback commands and the script directory aren't reachable through the server, so those two stay by hand:
 
 | Setting | Where | Value |
 |---|---|---|
