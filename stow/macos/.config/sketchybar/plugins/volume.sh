@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 
 # Omarchy parity: left click opens the audio panel, right click mutes, scroll
-# changes the volume. Changing it fires volume_change, which redraws the icon.
+# changes the volume. A volume change fires volume_change, which redraws the
+# icon; muting may not, so a right click redraws it below.
 case "${SENDER:-}" in
   mouse.clicked)
-    if [[ ${BUTTON:-} == "right" ]]; then
-      osascript -e 'set volume output muted not (output muted of (get volume settings))'
-    else
+    if [[ ${BUTTON:-} != "right" ]]; then
       open "x-apple.systempreferences:com.apple.Sound-Settings.extension"
+      exit 0
     fi
-    exit 0
+    osascript -e 'set volume output muted not (output muted of (get volume settings))'
     ;;
   mouse.scrolled)
     # Caps the rate rather than collapsing the swipe, so a long swipe still
@@ -22,25 +22,19 @@ case "${SENDER:-}" in
     ;;
 esac
 
-# Get volume using osascript with robust error handling
-# Note: This is more stable than it appears - the API hasn't changed in years
-VOLUME=$(osascript -e 'try
-  output volume of (get volume settings)
+# Volume and mute in one osascript run: each run is a process the WindowServer
+# and loginwindow have to handle
+read -r VOLUME MUTED < <(osascript -e 'try
+  set s to get volume settings
+  return ((output volume of s) as text) & " " & ((output muted of s) as text)
 on error
-  0
+  return "0 false"
 end try' 2>/dev/null)
 
-MUTED=$(osascript -e 'try
-  output muted of (get volume settings)
-on error
-  false
-end try' 2>/dev/null)
-
-# Handle missing value or empty
-if [[ -z $VOLUME ]] || [[ $VOLUME == "missing value" ]]; then
+# With no output device the volume is "missing value", which the read splits
+# across both fields
+if [[ ! $VOLUME =~ ^[0-9]+$ ]]; then
   VOLUME=0
-fi
-if [[ -z $MUTED ]] || [[ $MUTED == "missing value" ]]; then
   MUTED=false
 fi
 

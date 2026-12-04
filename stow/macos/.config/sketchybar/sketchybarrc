@@ -123,11 +123,11 @@ sketchybar --add item cpu right \
     click_script="$PLUGIN_DIR/activity_monitor.sh" \
     script="$PLUGIN_DIR/cpu.sh"
 
-# Volume
+# Volume — volume_change redraws it; the poll only catches a mute made elsewhere
 sketchybar --add item volume right \
   --set volume \
     icon.font="$FONT:Bold:21.0" \
-    update_freq=5 \
+    update_freq=60 \
     script="$PLUGIN_DIR/volume.sh" \
   --subscribe volume volume_change mouse.clicked mouse.scrolled
 
