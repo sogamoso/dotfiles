@@ -106,11 +106,18 @@ gh auth login
 
 ### Wallpaper
 
-Browse the available wallpapers and choose one. Then in System Settings → Wallpaper → Add Folder → select:
+Add the backgrounds folder to the wallpaper list. macOS has no command for this, so it's done in System Settings:
 
-```
-~/Work/sogamoso/dotfiles/themes/tokyo-night/backgrounds/
-```
+1. System Settings → Wallpaper → **Your Photos** → **Add Photo…** → **Choose Folder…**
+2. `Cmd + Shift + G`, paste the path below, then **Open**:
+
+   ```
+   ~/Work/sogamoso/dotfiles/themes/tokyo-night/backgrounds/
+   ```
+
+3. The folder appears at the bottom of the wallpaper list. Adding it doesn't change the wallpaper, so pick one from it
+
+Remove any older entry for the same folder from a previous checkout path; it points at a folder that no longer exists.
 
 ### Screen Saver
 
