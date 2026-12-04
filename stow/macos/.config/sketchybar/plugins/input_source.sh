@@ -6,13 +6,13 @@ source "$CONFIG_DIR/lib/colors.sh"
 BIN="$CACHE_DIR/current_input_source"
 build_swift "$CONFIG_DIR/plugins/current_input_source.swift" "$BIN" -framework Carbon
 
+{ read -r COUNT; read -r SOURCE; } < <("$BIN" 2>/dev/null)
+
 # Omarchy parity: shown only when more than one layout is configured
-if (( $("$BIN" --count 2>/dev/null || echo 2) < 2 )); then
+if [[ $COUNT =~ ^[0-9]+$ ]] && (( COUNT < 2 )); then
   sketchybar --set "$NAME" drawing=off
   exit 0
 fi
-
-SOURCE=$("$BIN" 2>/dev/null)
 
 ACCENT=$TEXT   # pill accent for both fill and border
 

@@ -201,7 +201,7 @@ sketchybar --add item input_source right \
     background.drawing=on \
     padding_left=4 \
     padding_right=8 \
-    update_freq=3 \
+    update_freq=600 \
     click_script="$PLUGIN_DIR/switch_input_source.sh" \
     script="$PLUGIN_DIR/input_source.sh" \
   --subscribe input_source input_source_change
