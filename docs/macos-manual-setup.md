@@ -139,6 +139,7 @@ Raycast is kept minimal: the launcher, its built-in clipboard history and emoji 
 | Setting | Where | Value |
 |---|---|---|
 | Raycast Hotkey | Settings → General | `Option + Space` |
+| Launch at login | Settings → General | On. Raycast removes a login item added for it, so this setting is the only way it opens at login |
 | Menu bar icon | Settings → General | Off (SketchyBar's Apple logo opens Raycast) |
 | Theme | Settings → Appearance | Tokyo Night, built in Theme Studio from `themes/tokyo-night/colors.toml`; not following the system appearance |
 | Pop to root | Settings → Advanced → Pop to Root Search | Immediately, so the launcher reopens on an empty search |
