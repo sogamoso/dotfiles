@@ -30,6 +30,15 @@ exec-on-workspace-change = ['/bin/bash', '-c',
     'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE; $HOME/.config/dotfiles/window-pop.sh follow'
 ]
 
+# Homebrew on PATH for every command AeroSpace runs. Started at login,
+# AeroSpace gets only /usr/bin:/bin:/usr/sbin:/sbin, whatever app-path.sh sets
+# through launchctl, and then the scripts calling `aerospace`, borders and
+# sketchybar by name fail without a sound until it's relaunched from a shell.
+[exec]
+inherit-env-vars = true
+[exec.env-vars]
+PATH = '/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}'
+
 # Gaps — matches Omarchy (gaps_in=5, gaps_out=10)
 [gaps]
 inner.horizontal = 10
