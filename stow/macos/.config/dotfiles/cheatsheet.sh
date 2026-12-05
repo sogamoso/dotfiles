@@ -6,8 +6,19 @@
 # with gum, whose pager tells Esc from the arrow keys (less can't). The Raycast
 # script commands stay, for finding a cheatsheet by name.
 #
-# Usage: cheatsheet.sh NAME
+# --close, run from aerospace.toml's exec-on-workspace-change, closes any open
+# cheatsheet when you switch workspace. It ends the pager rather than closing
+# the window, which Ghostty would confirm with a running process in it.
+#
+# Usage: cheatsheet.sh NAME | --close
 set -euo pipefail
+
+pager=(gum pager --show-line-numbers=false --border=none)
+
+if [[ ${1:-} == "--close" ]]; then
+  pkill -f "^${pager[*]}\$" || true
+  exit 0
+fi
 
 name=${1:-}
 script="$HOME/.config/raycast/script-commands/$name-cheatsheet.sh"
@@ -24,5 +35,5 @@ fail() {
 # -n for a Ghostty of its own, which quits when the window closes
 # (quit-after-last-window-closed); the login shell puts gum on PATH
 open -na Ghostty --args --title=Cheatsheet --window-width=100 --window-height=42 \
-  -e /bin/zsh -lc "$(printf '%q' "$script") | gum pager --show-line-numbers=false --border=none" ||
+  -e /bin/zsh -lc "$(printf '%q' "$script") | ${pager[*]}" ||
   fail "Could not open Ghostty"

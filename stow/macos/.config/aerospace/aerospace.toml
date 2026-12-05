@@ -26,9 +26,10 @@ on-focus-changed = ['exec-and-forget $HOME/.config/aerospace/on-focus-changed.sh
 automatically-unhide-macos-hidden-apps = true
 
 # window-pop.sh follow carries popped-out windows (Option+O), and 1Password's,
-# Granola's and X's, to the new workspace
+# Granola's and X's, to the new workspace; cheatsheet.sh --close shuts an open
+# cheatsheet
 exec-on-workspace-change = ['/bin/bash', '-c',
-    'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE; $HOME/.config/dotfiles/window-pop.sh follow'
+    'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE; $HOME/.config/dotfiles/window-pop.sh follow; $HOME/.config/dotfiles/cheatsheet.sh --close'
 ]
 
 # Homebrew on PATH for every command AeroSpace runs. Started at login,
