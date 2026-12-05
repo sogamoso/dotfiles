@@ -1,5 +1,5 @@
 {
-  "about": "Raycast settings for every Mac, applied by an agent through Raycast's MCP server (update-setting), as docs/macos-manual-setup.md, Raycast settings, describes. A ~ in an id is the home folder. An entry with describe instead of value takes the setting's own format for what it says. Settings the server can't reach (fallback commands, the script directory) stay manual steps in that section.",
+  "about": "Raycast settings for every Mac, applied by an agent through Raycast's MCP server (update-setting), as docs/macos-manual-setup.md, Raycast settings, describes. A ~ in an id is the home folder. An entry with describe instead of value takes the setting's own format for what it says. Settings the server can't reach (fallback commands, the script directory) stay manual steps in that section. Text fields that hold only digits, such as GIF Search's result count, are left to that section too: the server turns the digits into a number, which it then rejects for a text field.",
   "settings": [
     {
       "id": "general:globalHotkey",
@@ -232,11 +232,6 @@
       "value": "copyFile"
     },
     {
-      "id": "node-pref:e:n:4d1a2bc7-9a6c-4e7c-be66-5b54b3787e61:maxResults",
-      "doc": "GIF Search: 20 results",
-      "value": "20"
-    },
-    {
       "id": "node-pref:e:n:89648e03-cceb-4205-9f40-75fcb039a4c6:defaultSearchTerms",
       "doc": "GitHub: default search author:@me",
       "value": "author:@me"
@@ -329,11 +324,6 @@
       "id": "node-pref:e:n:88224f81-2df0-4bf1-aa09-8857d5ba06bb:hideWorldMap",
       "doc": "Timezone Converter: world map hidden",
       "value": true
-    },
-    {
-      "id": "node-pref:e:n:44fa96ff-cdcb-419d-9c8f-72e996cd1bef:defaultCountry",
-      "doc": "WhatsApp: default country PA",
-      "value": "PA"
     },
     {
       "id": "node-pref:e:n:77794d46-0004-48ad-9d69-26edd2c778ac:search-mode",

@@ -206,7 +206,7 @@ Store extensions are installed by hand from the store. Cloud Sync can carry them
 | Docker | — |
 | Downloads Manager | Sorted by date added, deletes to the Trash, hidden files and preview shown |
 | F1 Standings | — |
-| GIF Search | Medium grid, copies the file, 20 results |
+| GIF Search | Medium grid, copies the file, 20 results (typed by hand: the MCP server can't set a text field that holds only digits) |
 | GitHub | Default search `author:@me`; clone over SSH; open in the browser; include team review requests |
 | Gmail Accounts | — |
 | Google Calendar | — |
@@ -224,7 +224,7 @@ Store extensions are installed by hand from the store. Cloud Sync can carry them
 | Tailwind CSS | — |
 | Timezone Converter | Sorted alphabetically, world map hidden |
 | Vercel | — |
-| WhatsApp | Default country PA |
+| WhatsApp | Default country set by hand, left out here as this repo is public |
 | zoxide (mrpunkin) | Fuzzy search; open in Finder, Rex or Neovim |
 
 Left out on purpose: Translate and Google Chrome, which went unused. Vicinae's Agenda and mise extensions have no Raycast counterpart set up.
