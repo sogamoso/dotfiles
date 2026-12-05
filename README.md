@@ -271,7 +271,7 @@ Each opens in Raycast. tmux's has no hotkey, since Rex took its chord; run Cheat
 | `Option + Cmd + F` | Full width: fill the workspace, keep the bar |
 | `Option + Ctrl + Cmd + F` | Full screen desktop: hide the bar and drop window gaps (toggle) |
 | `Option + T` | Toggle floating/tiling |
-| `Option + O` | Pop window out: float, centre and pin it to every workspace (toggle) |
+| `Option + O` | Pop window out: float, centre and pin it to every workspace (toggle). 1Password and Granola are always pinned |
 | `Option + J` | Toggle split direction |
 | `Option + L` | Toggle layout |
 | `Option + Cmd + L` | Toggle layout (Omarchy's reverse cycle; same toggle with two layouts) |

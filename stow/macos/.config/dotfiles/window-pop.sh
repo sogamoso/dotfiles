@@ -7,6 +7,8 @@
 # AeroSpace has no sticky windows, so pinning is done here: popped window ids
 # are kept in a state file, and `window-pop.sh follow`, run from AeroSpace's
 # exec-on-workspace-change, moves them to each workspace you switch to.
+# The apps in PINNED_APPS follow the same way without being popped: every
+# window they open, since aerospace.toml already floats them.
 #
 # Usage:
 #   window-pop.sh          toggle the focused window
@@ -14,6 +16,7 @@
 set -euo pipefail
 
 STATE="${TMPDIR:-/tmp}/dotfiles-pinned-windows"
+PINNED_APPS=(com.1password.1password com.granola.app)
 
 # Centre the focused window at Omarchy's pop size on the screen it's on.
 # AppKit counts y up from the bottom of the primary screen; window positions
@@ -55,9 +58,17 @@ toggle() {
 # Runs on every workspace change, so it drops windows that have since closed and
 # never fails the hook over one window it can't move.
 follow() {
-  [[ -s $STATE ]] || return 0
-  local workspace alive id
+  local workspace alive id app
   workspace="${AEROSPACE_FOCUSED_WORKSPACE:-$(aerospace list-workspaces --focused)}"
+
+  for app in "${PINNED_APPS[@]}"; do
+    aerospace list-windows --monitor all --app-bundle-id "$app" --format '%{window-id}' 2>/dev/null |
+      while read -r id; do
+        aerospace move-node-to-workspace --window-id "$id" "$workspace" 2>/dev/null || true
+      done
+  done
+
+  [[ -s $STATE ]] || return 0
   alive=$(aerospace list-windows --monitor all --format '%{window-id}')
   : >"$STATE.tmp"
   while read -r id; do

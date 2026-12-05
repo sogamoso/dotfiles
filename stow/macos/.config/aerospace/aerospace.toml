@@ -25,7 +25,8 @@ on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 on-focus-changed = ['exec-and-forget $HOME/.config/aerospace/on-focus-changed.sh']
 automatically-unhide-macos-hidden-apps = true
 
-# window-pop.sh follow carries popped-out windows (Option+O) to the new workspace
+# window-pop.sh follow carries popped-out windows (Option+O), and 1Password's and
+# Granola's, to the new workspace
 exec-on-workspace-change = ['/bin/bash', '-c',
     'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE; $HOME/.config/dotfiles/window-pop.sh follow'
 ]
@@ -227,10 +228,12 @@ check-further-callbacks = true
 run = ['split opposite']
 
 [[on-window-detected]]
+# Floating and pinned to every workspace (window-pop.sh's PINNED_APPS)
 if.app-id = 'com.1password.1password'
 run = ['layout floating']
 
 [[on-window-detected]]
+# Floating and pinned to every workspace (window-pop.sh's PINNED_APPS)
 if.app-id = 'com.granola.app'
 run = ['layout floating']
 
