@@ -235,7 +235,7 @@ Follows [Omarchy](https://github.com/basecamp/omarchy)'s Hyprland keybinding mod
 
 ##### Cheatsheets
 
-Each opens in a floating Rex pane over whatever Rex is showing: the arrows, Page Up/Down and `/` move through it, and `q` closes it. tmux's has no hotkey, since Rex took its chord; run Cheatsheet - tmux from Raycast's search. Every cheatsheet is also a Raycast script command, for finding one by name.
+Each opens in a window of its own over whatever is on screen, whatever app has focus: the arrows scroll it, `/` searches, and `Esc` closes it. It's a small Ghostty window, floated and centred by AeroSpace. tmux's has no hotkey, since Rex took its chord; run Cheatsheet - tmux from Raycast's search. Every cheatsheet is also a Raycast script command, for finding one by name.
 
 | Hotkey | Cheatsheet |
 |---|---|
@@ -409,13 +409,13 @@ The keys are herdr's: the same `Ctrl + Space` prefix and the same direct `Comman
 | `Ctrl + Cmd + arrows` | Focus pane |
 | `Ctrl + Cmd + Shift + arrows` | Resize pane |
 | `prefix + z / x` | Zoom / close pane |
-| `prefix + r` | Resize mode: arrows or `h j k l`, `Shift` for bigger steps, `=` balances, `Enter` or `Escape` leaves |
+| `prefix + r` | Resize mode: arrows or `h j k l`, `Enter` leaves |
 | `prefix + [` | Copy mode (`v` select, `y` copy) |
 | `prefix + c` | New tab |
 | `prefix + 1-9`, `Cmd + 1-9` | Switch tab |
 | `Cmd + Left/Right` | Previous / next tab (also `prefix + p / n`) |
 | `Cmd + Shift + Left/Right` | Move tab left / right |
-| `Cmd + Up/Down` | Previous / next session (also `prefix + Shift + P/N`) |
+| `Cmd + Up/Down` | Previous / next session (`prefix + Shift + P/N`) |
 | `prefix + Shift + 1-9` | Switch to session 1–9 |
 | `Option + Cmd + Up/Down` | Previous / next prompt |
 | `prefix + w / b` | Session picker / toggle sidebar |
@@ -468,7 +468,7 @@ The rest are Rex's own defaults, from its [Mac Actions reference](https://www.su
 |---|---|
 | `Cmd + Home/End` | Scroll to top / bottom |
 | `Cmd + F` | Find (`Cmd + G` next) |
-| `Cmd + Shift + C` | Copy mode (vim keys, `v` select, `y` copy, `/` search, `q` quit) |
+| `Cmd + Shift + C` | Copy mode (`v` select, `y` copy, `/` search, `q` quit) |
 
 ##### View
 
@@ -485,21 +485,23 @@ The rest are Rex's own defaults, from its [Mac Actions reference](https://www.su
 
 A thread is an agent in a session of its own, named after its branch. Rex shows each agent's state (working, blocked, done, failed) on its tab, in the activity view and in the Dock badge, and brings Claude Code and Codex conversations back after a restart through its own resume rules. Each thread's provider, branch, worktree and link are kept in `~/.local/state/dotfiles/rex/threads.json`. When a thread's agent exits cleanly, its tab closes, diff and terminal with it; a fork's or handoff's tab goes the same way. The thread's last tab keeps its diff and terminal instead, and the thread is settled, so Finish can still remove the worktree. An agent that exits with an error leaves its tab open on the message.
 
+In more detail: a new thread asks for the provider, model, effort and fast mode (the last choices first), an optional GitHub or Linear link and a task, then opens a new worktree off `origin/main`, or this checkout, in the review layout. From a link, a pull request keeps its own branch and an issue names one. Continuing forks the conversation (Claude Code, Codex) or hands its transcript to another provider, in a new tab beside it. Go to the agent waiting on you picks blocked agents first, then finished ones. Open finds the branch's own pull request when nothing is linked. Providers shows whether each is signed in and how much of its limits is used, and picking one opens a tab that signs it in. Settling puts a check in front of the session's name, moves it to the bottom and folds it. A snoozed agent is sent `continue` when its limit resets. Finish asks first, then deletes the branch, removes the worktree and closes the session. In resize mode, `Shift` takes bigger steps, `=` balances the panes, and `Escape` leaves too.
+
 | Hotkey | Action |
 |---|---|
-| `prefix + Shift + A` | New thread: pick the provider, model, effort and fast mode (the last choices first), an optional GitHub or Linear link and a task, then a new worktree off `origin/main` or this checkout, opened in the review layout |
-| `prefix + a` | New thread with the last choices on a fresh worktree, nothing asked (`hrw`) |
-| `prefix + u` | New thread from a pull request, issue or Linear link: a pull request's own branch, or a branch named after the issue |
-| `prefix + k` | Continue from a thread: fork its conversation (Claude Code, Codex), or hand its transcript to another provider, in a new tab beside it |
-| `prefix + m` | Switch provider: hand this agent's transcript to the provider you pick, in a new tab |
-| `prefix + l` | Link a GitHub or Linear issue or pull request to this thread |
-| `prefix + Shift + B` | Open the linked issue or pull request, or the branch's own pull request |
-| `prefix + g` | Go to an agent, picked from every session with its state |
-| `prefix + o` | Go to the agent waiting on you: blocked first, then finished |
-| `prefix + .` | Providers: whether each is signed in and how much of its limits is used; picking one opens a tab that signs it in |
-| `prefix + s` | Settle: a check in front of the session's name, moved to the bottom and folded |
-| `prefix + Shift + S` | Snooze until the provider's limit resets, then send the agent `continue` |
-| `prefix + f` | Finish: confirm, then delete the branch, remove the worktree and close the session (`hrd`) |
+| `prefix + Shift + A` | New thread: pick provider, model, link and task |
+| `prefix + a` | New thread, last choices, nothing asked (`hrw`) |
+| `prefix + u` | New thread from a pull request or issue link |
+| `prefix + k` | Continue a thread: fork it or hand it over |
+| `prefix + m` | Switch this agent's provider, in a new tab |
+| `prefix + l` | Link an issue or pull request to this thread |
+| `prefix + Shift + B` | Open the linked issue or pull request |
+| `prefix + g` | Go to an agent, from every session |
+| `prefix + o` | Go to the agent waiting on you |
+| `prefix + .` | Providers: sign-in, usage and limits |
+| `prefix + s` | Settle: mark done, move to the bottom, fold |
+| `prefix + Shift + S` | Snooze until the limit resets, then continue |
+| `prefix + f` | Finish: remove branch, worktree, session (`hrd`) |
 
 The questions are [gum](https://github.com/charmbracelet/gum) menus, the same prompts Omarchy's scripts use, in a floating pane over the tab the key was pressed in: [`bin/thread`](stow/macos/.config/rex/bin/thread) asks, then runs the action with the answers as arguments. `Escape` closes the menu at any question. The actions themselves ask nothing, so the same thing can be scripted without the menu, as in `rex do dotfiles_new_agent provider=claude model=sonnet effort=low dir=$PWD`; reached from a key or the palette without its answers, an action opens its menu instead. The result, such as the new thread's session, opens in the app whose key opened the menu, or in this Mac's app when a script ran the action.
 

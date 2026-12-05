@@ -228,6 +228,13 @@ check-further-callbacks = true
 run = ['split opposite']
 
 [[on-window-detected]]
+# The Option+K cheatsheets (cheatsheet.sh): a Ghostty window of their own,
+# floating and centred over whatever is on screen
+if.app-id = 'com.mitchellh.ghostty'
+if.window-title-regex-substring = '^Cheatsheet$'
+run = ['layout floating', 'exec-and-forget $HOME/.config/dotfiles/centre-window.sh']
+
+[[on-window-detected]]
 # Floating and pinned to every workspace (window-pop.sh's PINNED_APPS)
 if.app-id = 'com.1password.1password'
 run = ['layout floating']

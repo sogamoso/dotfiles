@@ -3,4 +3,3 @@
 require("keys")
 require("threads")
 require("look")
-require("cheatsheets")
