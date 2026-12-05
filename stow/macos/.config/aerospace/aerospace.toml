@@ -238,10 +238,10 @@ if.app-id = 'com.granola.app'
 run = ['layout floating']
 
 [[on-window-detected]]
-# X, opened like a popped-out window (Option+O): floating at the pop-out size,
-# centred and pinned to every workspace (window-pop.sh's PINNED_APPS)
+# X, opened like a popped-out window (Option+O): floating at the pop-out height
+# and a single column's width, centred and pinned to every workspace (window-pop.sh's PINNED_APPS)
 if.app-id = 'com.google.Chrome.app.lodlkdfmihgonocnmddehnfgiljnadcf'
-run = ['layout floating', 'exec-and-forget $HOME/.config/dotfiles/centre-window.sh --pop com.google.Chrome.app.lodlkdfmihgonocnmddehnfgiljnadcf']
+run = ['layout floating', 'exec-and-forget $HOME/.config/dotfiles/centre-window.sh --pop --width 672 com.google.Chrome.app.lodlkdfmihgonocnmddehnfgiljnadcf']
 
 [[on-window-detected]]
 if.app-id = 'com.superduper.superwhisper'

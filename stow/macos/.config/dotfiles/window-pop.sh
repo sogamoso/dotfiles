@@ -17,7 +17,7 @@ set -euo pipefail
 
 STATE="${TMPDIR:-/tmp}/dotfiles-pinned-windows"
 # X is a Chrome web app; Chrome derives its id from the URL, so it's the same on
-# every Mac. aerospace.toml floats it at the pop-out size.
+# every Mac. aerospace.toml floats it at the pop-out height, one column wide.
 PINNED_APPS=(com.1password.1password com.granola.app com.google.Chrome.app.lodlkdfmihgonocnmddehnfgiljnadcf)
 
 toggle() {
