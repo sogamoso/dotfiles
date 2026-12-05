@@ -19,11 +19,14 @@ BAR_HEIGHT=$("$MBHEIGHT_BIN" 2>/dev/null || echo 30)
 "$PLUGIN_DIR/sync_aerospace_gap.sh"
 HAS_EXTERNAL=$("$CACHE_DIR/has_external_display" 2>/dev/null || echo 0)
 
-# Bar
+# Bar. Topmost, above macOS's MenuBarAgent: since macOS 27 it keeps an unseen
+# window over the menu bar strip, at the same level, that swallows the first
+# click on any item. The system menu bar, revealed on hover, now slides down
+# behind the bar rather than over it; Option+Esc still opens the Apple menu.
 sketchybar --bar \
   height=$BAR_HEIGHT \
   position=top \
-  topmost=off \
+  topmost=on \
   padding_left=12 \
   padding_right=12 \
   color=$BG \
