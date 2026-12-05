@@ -725,6 +725,22 @@ cmd_doctor() {
   else
     bad "Rex isn't installed" "dotfiles reload"
   fi
+  [[ -d "/Applications/Rex Beta.app" ]] &&
+    bad "The preview's Rex Beta.app is still installed beside Rex.app" "rm -rf '/Applications/Rex Beta.app'"
+  # Only on the PATH of terminals Rex starts, so by the path the app keeps it at
+  local rex_cli="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+  if [[ -x $rex_cli ]]; then
+    # The config is stowed; check it loads, as the server would. Not whether the
+    # server loaded it: that waits for the next `rex config reload`.
+    local rex_check
+    if rex_check=$("$rex_cli" --autostart=false config check 2>&1); then
+      ok "Rex config loads ($(awk '/^bindings:/ {print $2}' <<<"$rex_check") bindings, $(awk '/^actions:/ {print $2}' <<<"$rex_check") actions)"
+    else
+      bad "Rex config has errors: $(grep -m1 -E '^error' <<<"$rex_check")" "rex config check"
+    fi
+  fi
+  # Exits whenever Rex is closed and launchd starts it again, so any exit is fine
+  doctor_agent_loaded com.sogamoso.rex-watch any
 
   echo "==> Raycast"
   # The launcher: Option+Space and the AeroSpace bindings to raycast:// links.

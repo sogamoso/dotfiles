@@ -1,0 +1,30 @@
+-- Rex's look, closer to herdr's on Omarchy: tabs down the left like herdr's
+-- sidebar, compact panes with headers only on hover, inactive panes dimmed,
+-- herdr's silence (its ui.sound is off) and a hint for the next key of the
+-- Ctrl+Space prefix. These are the app's settings, which init.lua can't set at
+-- load, so they're an action the app runs: install/macos/rex.sh runs it when Rex
+-- is open, and it's in the palette as Apply Dotfiles Look. The theme and font
+-- are set by rex.sh itself.
+
+local SETTINGS = {
+  { "client.setting.interface.toolbar.layout", { value = "left" } },
+  { "client.setting.interface.panes.density", { value = "compact" } },
+  { "client.setting.interface.panes.headers", { value = "on_hover" } },
+  -- Nothing says what scale the opacity takes, so it's Rex's default lowered
+  -- two steps of the Settings control
+  { "client.setting.interface.inactive_panes.content_opacity", { reset = true } },
+  { "client.setting.interface.inactive_panes.content_opacity", { decrease = 2 } },
+  { "client.setting.interface.active_panes.active_border", { value = true } },
+  { "client.setting.notifications.activity.tab_activity", { value = true } },
+  { "client.setting.notifications.activity.sounds", { value = false } },
+  { "client.setting.terminal.keyboard.sequence_hints", { value = true } },
+}
+
+rex.action{
+  name = "dotfiles_look", title = "Apply Dotfiles Look", category = "Appearance",
+  run = function()
+    for _, s in ipairs(SETTINGS) do
+      rex.client.queue(s[1], s[2])
+    end
+  end,
+}

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.sogamoso.rex-watch</string>
+
+  <!-- Resumes agents after usage limits and settles merged threads. A login
+       shell, for the PATH gh and the usage collectors need; rex itself is only
+       on the PATH of terminals Rex starts, so it's called by the path the app
+       keeps its CLI at. Rex's server isn't started for it: with Rex closed the
+       script exits and launchd retries. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>-lc</string>
+    <string>exec "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" --autostart=false do "$HOME/.config/rex/watch.lua"</string>
+  </array>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>60</integer>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/com.sogamoso.rex-watch.out</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/com.sogamoso.rex-watch.err</string>
+</dict>
+</plist>

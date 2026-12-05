@@ -186,7 +186,7 @@ The macOS setup (`install/macos/all.sh`) runs these scripts in order:
 | `terminal.sh` | Has Ghostty run double-clicked `.command` and `.tool` scripts and Unix executables, which open in Terminal.app otherwise (via `duti`). Rex is the default terminal, but it opens a script it's handed without running it, so this stays Ghostty's. `.sh` files stay with Neovim, and `ssh://` and `x-man-page://` links with Terminal.app, since Ghostty doesn't take them |
 | `herdr-app.sh` | Finishes the [Herdr app](#herdr-app) the Brewfile's cask installs: herdr-core through Herdr's own installer when there's none, the settings the terminal herdr and Ghostty already answer (telemetry off, sounds off, dark appearance, Ghostty's font), then the Tokyo Night theme picked through the running app, which bootstrap opens first |
 | `apps.sh` | Installs apps Homebrew has no cask for (Wabi, Hark, Rex, Cue), checking the download's Developer ID |
-| `rex.sh` | Gives Rex Ghostty's look: the Tokyo Night theme from `config/rex/tokyo-night.json` and JetBrains Mono Nerd Font, written to its preferences. Waits until Rex has been opened once, since `dotfiles reload` runs it again, and leaves Rex alone if its preferences aren't in the form it expects |
+| `rex.sh` | Gives Rex Ghostty's look: the Tokyo Night theme from `config/rex/tokyo-night.json` and JetBrains Mono Nerd Font, written to its preferences. Waits until Rex has been opened once, since `dotfiles reload` runs it again, and leaves Rex alone if its preferences aren't in the form it expects. With Rex open it also reloads the config, applies `look.lua`'s settings and loads the [Rex threads](#rex-threads) watcher |
 | `degr.sh` | Sets the degr screen saver's options (theme, colours, 24-hour clock, feels-like temperature, the two-display layout) in legacyScreenSaver's container, where screen savers keep their preferences. Leaves the weather city to degr's options, since this repo is public. Waits until a screen saver has run, since `dotfiles reload` runs it again |
 | `login-items.sh` | Adds the apps in `install/lib/login-items.sh` to the login items, leaving any others alone |
 | `manual_steps.sh` | Opens the manual setup guide, first run only |
@@ -399,7 +399,32 @@ Ephemeral kitchen-timer-style reminders (die on logout/reboot).
 
 #### Rex
 
-The default terminal. These are Rex's own defaults, from its [Mac Actions reference](https://www.superlogical.com/rex/docs/reference/mac-actions); the repo keeps Rex's keymap as it ships, with no `init.lua`. Rex's `Option + Cmd + F` (focus the tab filter) and `Option + Cmd + Enter` (float a pane) never reach it, since AeroSpace takes both.
+The default terminal: [Rex](https://www.superlogical.com/rex), Superlogical's terminal and session multiplexer, set up to work like herdr and to handle agent threads the way T3 Code does. The config is Lua, in [`stow/macos/.config/rex/`](stow/macos/.config/rex): `keys.lua` carries herdr's keymap, `threads.lua` the thread actions, `look.lua` the app settings and `watch.lua` the background watcher. Rex doesn't watch the file: `rex config reload` picks up a change, and `rex keymap` shows what each key does and which line bound it. Every action below is also in Rex's command palette (`Cmd + Shift + P`) under Agents or Layouts.
+
+The keys are herdr's: the same `Ctrl + Space` prefix and the same direct `Command` chords, so a key means the same in Rex as in herdr in Ghostty. Four of them replace Rex defaults. `Cmd + Left/Right` no longer go to the start and end of the line (`Ctrl + A / E` still do). `Cmd + Up/Down` no longer jump between prompts, which moves to `Option + Cmd + Up/Down`, so those two no longer focus the pane above or below (`Ctrl + Cmd + arrows` do). `Cmd + Shift + Left/Right` no longer split left and right (`Cmd + D` still splits right). AeroSpace takes two Rex defaults before Rex sees them, `Option + Cmd + Enter` (float pane) and `Option + Cmd + F` (tab filter), so both moved behind the prefix. `Cmd + 1-9` keep Rex's tabs, as in the Herdr app.
+
+| Hotkey | Action |
+|---|---|
+| `prefix + v / -` | Split pane right / down |
+| `Ctrl + Cmd + arrows` | Focus pane |
+| `Ctrl + Cmd + Shift + arrows` | Resize pane |
+| `prefix + z / x` | Zoom / close pane |
+| `prefix + r` | Resize mode: arrows or `h j k l`, `Shift` for bigger steps, `=` balances, `Enter` or `Escape` leaves |
+| `prefix + [` | Copy mode (`v` select, `y` copy) |
+| `prefix + c` | New tab |
+| `prefix + 1-9`, `Cmd + 1-9` | Switch tab |
+| `Cmd + Left/Right` | Previous / next tab (also `prefix + p / n`) |
+| `Cmd + Shift + Left/Right` | Move tab left / right |
+| `Cmd + Up/Down` | Previous / next session (also `prefix + Shift + P/N`) |
+| `prefix + Shift + 1-9` | Switch to session 1–9 |
+| `Option + Cmd + Up/Down` | Previous / next prompt |
+| `prefix + w / b` | Session picker / toggle sidebar |
+| `prefix + Shift + F` | Float pane |
+| `prefix + /` | Filter tabs |
+| `prefix + ?` | Command palette |
+| `prefix + Ctrl + Space` | Send `Ctrl + Space` to the terminal |
+
+The rest are Rex's own defaults, from its [Mac Actions reference](https://www.superlogical.com/rex/docs/reference/mac-actions).
 
 ##### Sessions and tabs
 
@@ -424,9 +449,9 @@ The default terminal. These are Rex's own defaults, from its [Mac Actions refere
 |---|---|
 | `Cmd + D` | Split right |
 | `Cmd + Shift + D` | Split down |
-| `Cmd + Shift + arrows` | Split in that direction |
+| `Cmd + Shift + Up/Down` | Split up / down |
 | `Cmd + Enter` | Split where it fits best |
-| `Option + Cmd + arrows` | Focus pane left/right/up/down |
+| `Option + Cmd + Left/Right` | Focus pane left / right |
 | `Cmd + [ / ]` | Previous / next pane |
 | `Option + Cmd + [ / ]` | Navigate back / forward |
 | `Option + Cmd + Shift + arrows` | Move pane |
@@ -441,7 +466,6 @@ The default terminal. These are Rex's own defaults, from its [Mac Actions refere
 
 | Hotkey | Action |
 |---|---|
-| `Cmd + Up/Down` | Previous / next prompt |
 | `Cmd + Home/End` | Scroll to top / bottom |
 | `Cmd + F` | Find (`Cmd + G` next) |
 | `Cmd + Shift + C` | Copy mode (vim keys, `v` select, `y` copy, `/` search, `q` quit) |
@@ -456,6 +480,34 @@ The default terminal. These are Rex's own defaults, from its [Mac Actions refere
 | `Cmd + Shift + S` | Toggle toolbar layout |
 | `Ctrl + Cmd + F` | Full screen |
 | `Cmd + ,` | Settings |
+
+##### Rex threads
+
+A thread is an agent in a session of its own, named after its branch. Rex shows each agent's state (working, blocked, done, failed) on its tab, in the activity view and in the Dock badge, and brings Claude Code and Codex conversations back after a restart through its own resume rules. Each thread's provider, branch, worktree and link are kept in `~/.local/state/dotfiles/rex/threads.json`.
+
+| Hotkey | Action |
+|---|---|
+| `prefix + Shift + A` | New thread: pick the provider, model, effort and fast mode (the last choices first), an optional GitHub or Linear link and a task, then a new worktree off `origin/main` or this checkout, opened in the review layout |
+| `prefix + a` | New thread with the last choices on a fresh worktree, nothing asked (`hrw`) |
+| `prefix + u` | New thread from a pull request, issue or Linear link: a pull request's own branch, or a branch named after the issue |
+| `prefix + k` | Continue from a thread: fork its conversation (Claude Code, Codex), or hand its transcript to another provider, in a new tab beside it |
+| `prefix + m` | Switch provider: hand this agent's transcript to the provider you pick, in a new tab |
+| `prefix + l` | Link a GitHub or Linear issue or pull request to this thread |
+| `prefix + Shift + B` | Open the linked issue or pull request, or the branch's own pull request |
+| `prefix + g` | Go to an agent, picked from every session with its state |
+| `prefix + o` | Go to the agent waiting on you: blocked first, then finished |
+| `prefix + .` | Providers: whether each is signed in and how much of its limits is used; picking one that isn't opens a tab that signs it in |
+| `prefix + s` | Settle: a check in front of the session's name, moved to the bottom and folded |
+| `prefix + Shift + S` | Snooze until the provider's limit resets, then send the agent `continue` |
+| `prefix + f` | Finish: confirm, then delete the branch, remove the worktree and close the session (`hrd`) |
+
+Model and effort are passed as each CLI takes them (`--model` and `--effort` for Claude Code, `-m` and `model_reasoning_effort` for Codex), and Codex's models come from its own cache, so the list stays current. Fast mode is `fastMode` in Claude Code's settings and the `priority` service tier in Codex. Claude Code's own suggested next prompt is its `promptSuggestionEnabled` setting. Worktrees go where herdr and tmux put theirs, under `~/.herdr/worktrees`, and get the herdr worktrees plugin's setup: mise trusted and the main checkout's env files copied in.
+
+The layouts herdr's shell functions build are actions here: Review Layout Here (`hrl`: agent in the left 60%, hunk in the top 60% of the right side, a terminal below) and Dev Layout Here (`hdl`: editor, agent in a 30% column, terminal strip along the bottom), each around the focused pane, from the palette or `rex do dotfiles_review_layout`.
+
+`watch.lua` runs from the `com.sogamoso.rex-watch` LaunchAgent and does what needs a clock. An agent stopped by a usage limit is snoozed: its tab shows `zz` and the time the limit resets, read from Omarchy's usage collectors, and at that time it's sent `continue`. Claude Code agents that say they'll continue on their own are left to it, and a woken agent is only snoozed again once it reports another stop. Every five minutes a thread whose branch's pull request has merged is settled. With Rex closed the watcher exits and launchd starts it again a minute later.
+
+`look.lua` sets the app's look closer to herdr's: tabs down the left like herdr's sidebar, compact panes with headers on hover, inactive panes dimmed, sounds off, and a hint for the key after the prefix. They're app settings rather than config, so `install/macos/rex.sh` applies them when Rex is open, and Apply Dotfiles Look does it from the palette.
 
 #### tmux
 

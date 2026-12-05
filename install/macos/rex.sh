@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Rex's theme and font, as Ghostty has them: Tokyo Night and JetBrains Mono.
-# Rex's init.lua only binds keys, so these live in its preferences, which Rex
-# writes from its Settings window. Nothing documents those keys, so this only
+# Rex's theme and font, as Ghostty has them: Tokyo Night and JetBrains Mono,
+# then the rest of the setup that needs Rex itself: the config reloaded, the
+# look in stow/macos/.config/rex/look.lua applied and the thread watcher loaded.
+# The theme and font live in Rex's preferences, which Rex writes from its
+# Settings window. Nothing documents those keys, so this only
 # writes when they look the way it expects, and otherwise leaves them to the
 # Settings window: Settings > Theme > Import reads Ghostty's omarchy theme file.
 set -euo pipefail
@@ -79,4 +81,31 @@ elif pgrep -xq Rex; then
   log_warn "Rex is open: quit and reopen it to pick up Tokyo Night and $FONT"
 else
   log_success "Rex will open with Tokyo Night and $FONT"
+fi
+
+# The thread watcher (stow/macos/.config/rex/watch.lua). Loaded once; it exits
+# whenever Rex is closed and launchd starts it again.
+WATCH_LABEL="com.sogamoso.rex-watch"
+if ! launchctl print "gui/$(id -u)/$WATCH_LABEL" >/dev/null 2>&1; then
+  launchctl enable "gui/$(id -u)/$WATCH_LABEL"
+  launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$WATCH_LABEL.plist" &&
+    log_success "Rex thread watcher loaded"
+fi
+
+# The server reads init.lua only when asked, and look.lua's settings belong to
+# the app, so both wait for a running Rex
+# rex is only on the PATH of terminals Rex starts, so it's called by the path
+# the app keeps its CLI at
+rex() { "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" "$@"; }
+if ! pgrep -xq Rex || [[ ! -x "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" ]]; then
+  log_info "Rex isn't running; its config loads and its look applies the next time this runs with Rex open"
+  exit 0
+fi
+rex --autostart=false config reload >/dev/null || log_warn "Rex's config didn't load: rex config check"
+app=$(rex --autostart=false client ls --json 2>/dev/null |
+  python3 -I -c 'import json, sys; print(next((c["client_id"] for c in json.load(sys.stdin).get("clients", []) if (c.get("info") or {}).get("kind") == "app"), ""))')
+if [[ -n $app ]] && rex --autostart=false -C "$app" "do" dotfiles_look >/dev/null 2>&1; then
+  log_success "Rex has the dotfiles look"
+else
+  log_warn "Couldn't apply Rex's look; run Apply Dotfiles Look from its command palette"
 fi

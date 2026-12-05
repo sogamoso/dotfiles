@@ -98,6 +98,9 @@ def check_launch_agents():
             fail(f"{rel}: Label {data.get('Label')!r} doesn't match the file name")
         for arg in data.get("ProgramArguments", []):
             for ref in re.findall(r"\$HOME/([^\"' ]+)", arg):
+                # An app's own files, such as Rex's CLI, are the app's to provide
+                if ref.startswith("Library/Application"):
+                    continue
                 if not any((root / ref).exists() for root in stow_roots):
                     fail(f"{rel}: runs $HOME/{ref}, which no stow package provides")
 
