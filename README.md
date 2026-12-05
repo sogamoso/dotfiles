@@ -235,7 +235,7 @@ Follows [Omarchy](https://github.com/basecamp/omarchy)'s Hyprland keybinding mod
 
 ##### Cheatsheets
 
-Each opens in Raycast. tmux's has no hotkey, since Rex took its chord; run Cheatsheet - tmux from Raycast's search.
+Each opens in a floating Rex pane over whatever Rex is showing: the arrows, Page Up/Down and `/` move through it, and `q` closes it. tmux's has no hotkey, since Rex took its chord; run Cheatsheet - tmux from Raycast's search. Every cheatsheet is also a Raycast script command, for finding one by name.
 
 | Hotkey | Cheatsheet |
 |---|---|

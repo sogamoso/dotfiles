@@ -188,11 +188,11 @@ f18          = 'exec-and-forget $HOME/.config/dotfiles/mic-mute.sh' # Omarchy: X
 # survives Secure Input; these don't. Script commands are the files in
 # ~/.config/raycast/script-commands, by name without the extension.
 alt-esc     = 'exec-and-forget $HOME/.config/dotfiles/apple-menu.sh' # Omarchy: SUPER+Escape → system menu
-alt-k       = 'exec-and-forget open "raycast://script-commands/hotkeys-cheatsheet"' # Omarchy: SUPER+K → keybindings
-alt-shift-k = 'exec-and-forget open "raycast://script-commands/nvim-cheatsheet"' # Neovim keybindings (no Omarchy equivalent; joins its SUPER+K family)
-alt-cmd-k   = 'exec-and-forget open "raycast://script-commands/rex-cheatsheet"' # Omarchy: SUPER+ALT+K → tmux keybindings; Rex's here, as Rex is the terminal (tmux's is left to Raycast's search)
-alt-ctrl-k  = 'exec-and-forget open "raycast://script-commands/herdr-cheatsheet"' # Omarchy: SUPER+CTRL+K → herdr keybindings
-alt-ctrl-shift-k = 'exec-and-forget open "raycast://script-commands/zed-cheatsheet"' # Zed keybindings (no Omarchy equivalent; joins its SUPER+K family)
+alt-k       = 'exec-and-forget $HOME/.config/dotfiles/cheatsheet.sh hotkeys' # Omarchy: SUPER+K → keybindings
+alt-shift-k = 'exec-and-forget $HOME/.config/dotfiles/cheatsheet.sh nvim' # Neovim keybindings (no Omarchy equivalent; joins its SUPER+K family)
+alt-cmd-k   = 'exec-and-forget $HOME/.config/dotfiles/cheatsheet.sh rex' # Omarchy: SUPER+ALT+K → tmux keybindings; Rex's here, as Rex is the terminal (tmux's is left to Raycast's search and the Rex command palette)
+alt-ctrl-k  = 'exec-and-forget $HOME/.config/dotfiles/cheatsheet.sh herdr' # Omarchy: SUPER+CTRL+K → herdr keybindings
+alt-ctrl-shift-k = 'exec-and-forget $HOME/.config/dotfiles/cheatsheet.sh zed' # Zed keybindings (no Omarchy equivalent; joins its SUPER+K family)
 alt-ctrl-e  = 'exec-and-forget open "raycast://extensions/raycast/emoji-symbols/search-emoji-symbols"' # Omarchy: SUPER+Ctrl+E → emoji picker
 alt-ctrl-v  = 'exec-and-forget open "raycast://extensions/raycast/clipboard-history/clipboard-history"' # Omarchy: SUPER+Ctrl+V → clipboard manager
 alt-ctrl-l  = 'exec-and-forget open "raycast://extensions/raycast/system/lock-screen"' # Omarchy: SUPER+Ctrl+L → lock screen
