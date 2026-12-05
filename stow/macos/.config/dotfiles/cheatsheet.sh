@@ -8,7 +8,10 @@
 #
 # --close, run from aerospace.toml's exec-on-workspace-change, closes any open
 # cheatsheet when you switch workspace. It ends the pager rather than closing
-# the window, which Ghostty would confirm with a running process in it.
+# the window, which Ghostty would confirm with a running process in it. When
+# its Ghostty quits, macOS activates the next app, often a window on the
+# workspace you left, and AeroSpace follows it there; so for a moment after,
+# a jump back to that workspace is undone.
 #
 # Usage: cheatsheet.sh NAME | --close
 set -euo pipefail
@@ -16,7 +19,18 @@ set -euo pipefail
 pager=(gum pager --show-line-numbers=false --border=none)
 
 if [[ ${1:-} == "--close" ]]; then
-  pkill -f "^${pager[*]}\$" || true
+  target=${AEROSPACE_FOCUSED_WORKSPACE:-}
+  left=$(aerospace list-windows --all --format '%{window-title}|%{workspace}' |
+    sed -n 's/^Cheatsheet|//p' | head -1)
+  pkill -f "^${pager[*]}\$" || exit 0
+  [[ -n $target && -n $left && $left != "$target" ]] || exit 0
+  for _ in {1..15}; do
+    sleep 0.1
+    if [[ $(aerospace list-workspaces --focused) == "$left" ]]; then
+      aerospace workspace "$target"
+      break
+    fi
+  done
   exit 0
 fi
 
