@@ -95,10 +95,12 @@ local function pane(cwd, line, label)
 end
 
 -- herdr's review layout: agent in the left 60%, hunk diff watch in the top 60%
--- of the right side, a terminal below it
+-- of the right side, a terminal below it. Only a thread's own tabs use it, so
+-- the agent ending cleanly closes the tab (dotfiles_agent_done); a failed one
+-- leaves it open on the error.
 local function review_layout(cwd, line)
   return rex.layout.horizontal(0.6,
-    pane(cwd, line, "agent"),
+    pane(cwd, line .. ' && rex do dotfiles_agent_done block="$REX_BLOCK"', "agent"),
     rex.layout.vertical(0.6, pane(cwd, "hunk diff --watch", "diff"), pane(cwd)))
 end
 
@@ -583,6 +585,34 @@ local function settle(session_id, client)
   rex.call("session.move", { session_id = session_id })
   u.app("session.collapse", { session_id = session_id }, client)
 end
+
+-- A thread's agent exited cleanly, so its tab closes. The thread's last tab
+-- keeps its diff and shell instead, with the thread settled: an empty session
+-- would leave nowhere to run Finish from, and the worktree behind.
+rex.action{
+  name = "dotfiles_agent_done", title = "Close a Finished Agent's Tab", category = "Agents",
+  args = { block = "string" },
+  run = function(ctx, args)
+    for _, s in ipairs((rex.call("session.list") or {}).sessions or {}) do
+      u.attach(s.session_id)
+      local blocks = rex.call("session.list_blocks", { session_id = s.session_id }) or {}
+      for _, b in ipairs(blocks.blocks or {}) do
+        if b.block_id == args.block then
+          local view = rex.call("session.view", { session_id = s.session_id }) or {}
+          if #(view.windows or {}) > 1 then
+            rex.call("session.close_window", { session_id = s.session_id, window_id = b.window_id })
+            return { closed = "tab" }
+          end
+          -- Closing the pane ends the `rex do` that called this, so it goes last
+          settle(s.session_id, ctx.client_id)
+          rex.call("block.close", { session_id = s.session_id, block_id = b.block_id })
+          return { closed = "pane", settled = true }
+        end
+      end
+    end
+    fail("No pane " .. tostring(args.block))
+  end,
+}
 
 rex.action{
   name = "dotfiles_settle", title = "Settle Thread", category = "Agents",

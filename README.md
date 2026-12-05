@@ -483,7 +483,7 @@ The rest are Rex's own defaults, from its [Mac Actions reference](https://www.su
 
 ##### Rex threads
 
-A thread is an agent in a session of its own, named after its branch. Rex shows each agent's state (working, blocked, done, failed) on its tab, in the activity view and in the Dock badge, and brings Claude Code and Codex conversations back after a restart through its own resume rules. Each thread's provider, branch, worktree and link are kept in `~/.local/state/dotfiles/rex/threads.json`.
+A thread is an agent in a session of its own, named after its branch. Rex shows each agent's state (working, blocked, done, failed) on its tab, in the activity view and in the Dock badge, and brings Claude Code and Codex conversations back after a restart through its own resume rules. Each thread's provider, branch, worktree and link are kept in `~/.local/state/dotfiles/rex/threads.json`. When a thread's agent exits cleanly, its tab closes, diff and terminal with it; a fork's or handoff's tab goes the same way. The thread's last tab keeps its diff and terminal instead, and the thread is settled, so Finish can still remove the worktree. An agent that exits with an error leaves its tab open on the message.
 
 | Hotkey | Action |
 |---|---|
