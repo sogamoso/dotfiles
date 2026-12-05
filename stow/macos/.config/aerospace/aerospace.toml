@@ -42,12 +42,12 @@ PATH = '/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}'
 
 # Gaps — matches Omarchy (gaps_in=5, gaps_out=10)
 [gaps]
-inner.horizontal = 10
-inner.vertical   = 10
-outer.left       = 10
-outer.bottom     = 10
-outer.top        = 38
-outer.right      = 10
+inner.horizontal =  10
+inner.vertical   =  10
+outer.left       =  10
+outer.bottom     =  10
+outer.top        =  38
+outer.right      =  10
 
 # -------------------------------------------------------
 # Main bindings

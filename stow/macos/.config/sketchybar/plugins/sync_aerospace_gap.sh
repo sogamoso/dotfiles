@@ -26,11 +26,15 @@ else
   AEROSPACE_TOP=$GAP
 fi
 
+# The git filter's smudge reads this to put the gap back after a pull
+echo "$AEROSPACE_TOP" >"$CACHE_DIR/aerospace-top"
+
 AEROSPACE_CFG="$HOME/.config/aerospace/aerospace.toml"
 # Resolve symlink so sed -i works (macOS sed refuses in-place edits on symlinks)
 AEROSPACE_CFG="$(readlink -f "$AEROSPACE_CFG")"
 OLD_TOP=$(grep "^outer\.top" "$AEROSPACE_CFG" | awk '{print $3}')
-sed -i '' "s/^outer\.top[[:space:]]*=.*/outer.top        = $AEROSPACE_TOP/" "$AEROSPACE_CFG"
+# Three wide, as install/lib/aerospace-gap-filter.sh explains
+sed -i '' "s/^outer\.top[[:space:]]*=.*/outer.top        = $(printf '%3d' "$AEROSPACE_TOP")/" "$AEROSPACE_CFG"
 if [[ $OLD_TOP != "$AEROSPACE_TOP" ]] && command -v aerospace &>/dev/null; then
   aerospace reload-config
 fi

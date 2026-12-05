@@ -14,10 +14,13 @@ STATE="${TMPDIR:-/tmp}/dotfiles-fullscreen-desktop"
 CFG="$(readlink -f "$HOME/.config/aerospace/aerospace.toml")"
 GAP=10  # matches [gaps] in aerospace.toml and the git filter
 
+# Three wide, as install/lib/aerospace-gap-filter.sh explains
 set_gaps() {
+  local gap
+  gap=$(printf '%3d' "$1")
   sed -i '' -E \
-    -e "s/^(inner\.(horizontal|vertical)[[:space:]]*=).*/\1 $1/" \
-    -e "s/^(outer\.(left|bottom|right)[[:space:]]*=).*/\1 $1/" \
+    -e "s/^(inner\.(horizontal|vertical)[[:space:]]*=).*/\1 $gap/" \
+    -e "s/^(outer\.(left|bottom|right)[[:space:]]*=).*/\1 $gap/" \
     "$CFG"
 }
 
@@ -30,7 +33,7 @@ if [[ -e $STATE ]]; then
 else
   touch "$STATE"
   set_gaps 0
-  sed -i '' -E "s/^(outer\.top[[:space:]]*=).*/\1 0/" "$CFG"
+  sed -i '' -E "s/^(outer\.top[[:space:]]*=).*/\1   0/" "$CFG"
   sketchybar --bar hidden=on
 fi
 aerospace reload-config
