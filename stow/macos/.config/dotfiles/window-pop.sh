@@ -16,28 +16,9 @@
 set -euo pipefail
 
 STATE="${TMPDIR:-/tmp}/dotfiles-pinned-windows"
-PINNED_APPS=(com.1password.1password com.granola.app)
-
-# Centre the focused window at Omarchy's pop size on the screen it's on.
-# AppKit counts y up from the bottom of the primary screen; window positions
-# count down from its top, hence the flip.
-centre_focused_window() {
-  osascript -l JavaScript -e '
-ObjC.import("AppKit")
-const screen = $.NSScreen.mainScreen
-const visible = screen.visibleFrame
-const primaryHeight = $.NSScreen.screens.objectAtIndex(0).frame.size.height
-const width = Math.min(1300, visible.size.width * 0.9)
-const height = Math.min(900, visible.size.height * 0.9)
-const top = primaryHeight - (visible.origin.y + visible.size.height)
-const proc = Application("System Events").processes.whose({ frontmost: true })[0]
-const win = proc.windows[0]
-win.size = [Math.round(width), Math.round(height)]
-win.position = [
-  Math.round(visible.origin.x + (visible.size.width - width) / 2),
-  Math.round(top + (visible.size.height - height) / 2),
-]' >/dev/null
-}
+# X is a Chrome web app; Chrome derives its id from the URL, so it's the same on
+# every Mac. aerospace.toml floats it at the pop-out size.
+PINNED_APPS=(com.1password.1password com.granola.app com.google.Chrome.app.lodlkdfmihgonocnmddehnfgiljnadcf)
 
 toggle() {
   local id
@@ -51,7 +32,7 @@ toggle() {
   else
     echo "$id" >>"$STATE"
     aerospace layout --window-id "$id" floating
-    centre_focused_window || true
+    "$(dirname "$0")/centre-window.sh" --pop || true
   fi
 }
 

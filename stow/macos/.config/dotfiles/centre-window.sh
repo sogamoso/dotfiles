@@ -1,17 +1,25 @@
 #!/usr/bin/env bash
 # Centre a window on the screen it's on, keeping its size, the way Omarchy
 # centres the floating windows it opens. AeroSpace floats a window where the app
-# put it and has no command to centre one, so its window rules run this.
+# put it and has no command to centre one, so its window rules run this. With
+# --pop it also takes Omarchy's pop-out size (SUPER+O): 1300x900, or 90% of a
+# smaller screen.
 #
 # Usage:
-#   centre-window.sh [bundle_id]   the app's front window, or the frontmost app's
+#   centre-window.sh [--pop] [bundle_id]   the app's front window, or the frontmost app's
 set -euo pipefail
+
+pop=""
+if [[ ${1:-} == "--pop" ]]; then
+  pop=1
+  shift
+fi
 
 # AppKit counts y up from the bottom of the primary screen; window positions
 # count down from its top, hence the flip.
-osascript -l JavaScript - "${1:-}" <<'EOF' >/dev/null
+osascript -l JavaScript - "${1:-}" "$pop" <<'EOF' >/dev/null
 ObjC.import("AppKit")
-function run([bundleId]) {
+function run([bundleId, pop]) {
   const events = Application("System Events")
   const procs = bundleId
     ? events.processes.whose({ bundleIdentifier: bundleId })
@@ -26,6 +34,12 @@ function run([bundleId]) {
   const visible = $.NSScreen.mainScreen.visibleFrame
   const primaryHeight = $.NSScreen.screens.objectAtIndex(0).frame.size.height
   const top = primaryHeight - (visible.origin.y + visible.size.height)
+  if (pop) {
+    win.size = [
+      Math.round(Math.min(1300, visible.size.width * 0.9)),
+      Math.round(Math.min(900, visible.size.height * 0.9)),
+    ]
+  }
   const [width, height] = win.size()
   win.position = [
     Math.round(visible.origin.x + (visible.size.width - width) / 2),

@@ -25,8 +25,8 @@ on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 on-focus-changed = ['exec-and-forget $HOME/.config/aerospace/on-focus-changed.sh']
 automatically-unhide-macos-hidden-apps = true
 
-# window-pop.sh follow carries popped-out windows (Option+O), and 1Password's and
-# Granola's, to the new workspace
+# window-pop.sh follow carries popped-out windows (Option+O), and 1Password's,
+# Granola's and X's, to the new workspace
 exec-on-workspace-change = ['/bin/bash', '-c',
     'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE; $HOME/.config/dotfiles/window-pop.sh follow'
 ]
@@ -236,6 +236,12 @@ run = ['layout floating']
 # Floating and pinned to every workspace (window-pop.sh's PINNED_APPS)
 if.app-id = 'com.granola.app'
 run = ['layout floating']
+
+[[on-window-detected]]
+# X, opened like a popped-out window (Option+O): floating at the pop-out size,
+# centred and pinned to every workspace (window-pop.sh's PINNED_APPS)
+if.app-id = 'com.google.Chrome.app.lodlkdfmihgonocnmddehnfgiljnadcf'
+run = ['layout floating', 'exec-and-forget $HOME/.config/dotfiles/centre-window.sh --pop com.google.Chrome.app.lodlkdfmihgonocnmddehnfgiljnadcf']
 
 [[on-window-detected]]
 if.app-id = 'com.superduper.superwhisper'
