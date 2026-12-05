@@ -20,11 +20,15 @@ local SETTINGS = {
   { "client.setting.terminal.keyboard.sequence_hints", { value = true } },
 }
 
+-- Through util's app(), which reaches the app from rex.sh's CLI call too: a
+-- queued client action goes back to whoever ran the action
+local u = require("util")
+
 rex.action{
   name = "dotfiles_look", title = "Apply Dotfiles Look", category = "Appearance",
-  run = function()
+  run = function(ctx)
     for _, s in ipairs(SETTINGS) do
-      rex.client.queue(s[1], s[2])
+      u.app(s[1], s[2], ctx.client_id)
     end
   end,
 }

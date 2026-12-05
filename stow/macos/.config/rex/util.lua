@@ -100,6 +100,29 @@ function M.agents()
   return list
 end
 
+-- The Rex app to show results in: `client` when it names one, else the app on
+-- this Mac, which reaches the server over its local socket rather than from
+-- another machine. An action run from a menu's pane is the CLI's, not the
+-- app's, so it can't queue client actions of its own.
+function M.app_client(client)
+  local list = rex.call("client.list") or {}
+  local found
+  for _, c in ipairs(list.clients or {}) do
+    if c.info and c.info.kind == "app" then
+      if c.client_id == client then return client end
+      if found == nil or (c.principal and c.principal.transport == "unix") then found = c.client_id end
+    end
+  end
+  return found
+end
+
+-- Asks the app to perform one of its actions, such as showing a session. Does
+-- nothing with the app closed.
+function M.app(action, args, client)
+  local id = M.app_client(client)
+  if id then pcall(rex.call, "client.perform", { client_id = id, action = action, args = args }) end
+end
+
 -- Which tab of its session a window is, counting from 1
 function M.window_index(session_id, window_id)
   M.attach(session_id)

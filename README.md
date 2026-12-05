@@ -496,10 +496,12 @@ A thread is an agent in a session of its own, named after its branch. Rex shows 
 | `prefix + Shift + B` | Open the linked issue or pull request, or the branch's own pull request |
 | `prefix + g` | Go to an agent, picked from every session with its state |
 | `prefix + o` | Go to the agent waiting on you: blocked first, then finished |
-| `prefix + .` | Providers: whether each is signed in and how much of its limits is used; picking one that isn't opens a tab that signs it in |
+| `prefix + .` | Providers: whether each is signed in and how much of its limits is used; picking one opens a tab that signs it in |
 | `prefix + s` | Settle: a check in front of the session's name, moved to the bottom and folded |
 | `prefix + Shift + S` | Snooze until the provider's limit resets, then send the agent `continue` |
 | `prefix + f` | Finish: confirm, then delete the branch, remove the worktree and close the session (`hrd`) |
+
+The questions are [gum](https://github.com/charmbracelet/gum) menus, the same prompts Omarchy's scripts use, in a floating pane over the tab the key was pressed in: [`bin/thread`](stow/macos/.config/rex/bin/thread) asks, then runs the action with the answers as arguments. `Escape` closes the menu at any question. The actions themselves ask nothing, so the same thing can be scripted without the menu, as in `rex do dotfiles_new_agent provider=claude model=sonnet effort=low dir=$PWD`; reached from a key or the palette without its answers, an action opens its menu instead. The result, such as the new thread's session, opens in the app whose key opened the menu, or in this Mac's app when a script ran the action.
 
 Model and effort are passed as each CLI takes them (`--model` and `--effort` for Claude Code, `-m` and `model_reasoning_effort` for Codex), and Codex's models come from its own cache, so the list stays current. Fast mode is `fastMode` in Claude Code's settings and the `priority` service tier in Codex. Claude Code's own suggested next prompt is its `promptSuggestionEnabled` setting. Worktrees go where herdr and tmux put theirs, under `~/.herdr/worktrees`, and get the herdr worktrees plugin's setup: mise trusted and the main checkout's env files copied in.
 

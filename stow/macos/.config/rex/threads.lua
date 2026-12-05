@@ -3,6 +3,8 @@
 -- own worktree off origin/main and a session named after its branch, and opens
 -- in the review layout. Threads can be continued in a fork or handed to another
 -- provider, carry a GitHub or Linear link, and get settled when done.
+-- The questions are bin/thread's gum menus; the actions here ask nothing and
+-- take the answers as arguments, so a script can run them the same way.
 -- watch.lua does what needs a clock: resuming after usage limits and settling
 -- merged threads.
 
@@ -102,18 +104,33 @@ end
 
 local function fail(msg) error(msg, 0) end
 
-local function pick(title, items, extra)
-  local opts = extra or {}
-  opts.title, opts.items = title, items
-  local id, why = rex.ui.pick(opts)
-  if id == nil then fail(why == "cancelled" and "Cancelled" or ("No answer: " .. tostring(why))) end
-  return id
+-- "" and "default" leave a choice to the provider
+local function chosen(v)
+  if v == nil or v == "" or v == "default" then return nil end
+  return v
 end
 
-local function input(title, placeholder, value)
-  local text, why = rex.ui.input{ title = title, placeholder = placeholder, value = value }
-  if text == nil then fail(why == "cancelled" and "Cancelled" or ("No answer: " .. tostring(why))) end
-  return text
+-- The menus are gum, in a floating pane of the window the key was pressed in:
+-- bin/thread asks, then runs the same action with its answers as arguments.
+-- An action reached without them, from a key or the palette, opens its menu.
+local MENU = u.home .. "/.config/rex/bin/thread"
+
+local function open_menu(ctx, flow)
+  if not ctx.session_id then fail("Open it from a Rex pane") end
+  local cwd = ctx.block_id and u.pwd(ctx.session_id, ctx.block_id) or u.home
+  u.attach(ctx.session_id)
+  local r, err = rex.call("session.new_layer", {
+    session_id = ctx.session_id, bounds = { 0.15, 0.12, 0.7, 0.66 }, focus = true,
+    layout = { block = { flavor = u.shell, label = "thread", options = {
+      command = { MENU, flow }, cwd = cwd,
+      env = {
+        REX_THREAD_SESSION = ctx.session_id,
+        REX_THREAD_BLOCK = ctx.block_id or false,
+        REX_THREAD_CLIENT = ctx.client_id or false,
+      },
+    } } },
+  })
+  if not r then fail("Couldn't open the menu: " .. tostring(err)) end
 end
 
 -- The repo the focused pane is in: its main checkout, even from a worktree
@@ -168,14 +185,14 @@ local function make_worktree(repo, branch, link)
   return dir
 end
 
--- Opens a session for a thread and shows it
-local function open_session(label, window_label, layout)
+-- Opens a session for a thread and shows it in the app
+local function open_session(label, window_label, layout, client)
   local s, err = rex.call("session.create", {
     label = label,
     initial_windows = { { window_label = window_label, layout = layout } },
   })
   if not s then fail("Couldn't create the session: " .. tostring(err)) end
-  rex.client.queue("session.select", { session_id = s.session_id })
+  u.app("session.select", { session_id = s.session_id }, client)
   return s.session_id
 end
 
@@ -185,120 +202,170 @@ local function remember(session_id, info)
   u.write_state("threads", threads)
 end
 
--- Every choice a new thread asks for, the previous answers first
-local function choose_agent(defaults)
-  local last = u.read_state("last")
-  local items = {}
-  for _, p in ipairs(PROVIDERS) do
-    if u.has(p.bin) then
-      local item = { id = p.id, title = p.title, subtitle = p.cmd }
-      if p.id == (defaults.provider or last.provider) then table.insert(items, 1, item) else items[#items + 1] = item end
-    end
-  end
-  local p = provider(pick("Provider", items))
-
-  local o = { provider = p.id }
-  local models = p.models
-  if p.id == "codex" then models = codex_models() end
-  if models and #models > 0 then
-    local mi = { { id = "default", title = "Default", subtitle = "The provider's own setting" } }
-    for _, m in ipairs(models) do
-      local item = { id = m, title = m }
-      if last.provider == p.id and last.model == m then table.insert(mi, 1, item) else mi[#mi + 1] = item end
-    end
-    local m = pick("Model", mi)
-    if m ~= "default" then o.model = m end
-  end
-  if p.efforts then
-    local ei = { { id = "default", title = "Default", subtitle = "The provider's own setting" } }
-    for _, e in ipairs(p.efforts) do
-      local item = { id = e, title = e }
-      if last.provider == p.id and last.effort == e then table.insert(ei, 1, item) else ei[#ei + 1] = item end
-    end
-    local e = pick("Effort", ei)
-    if e ~= "default" then o.effort = e end
-  end
-  if p.fast then
-    local fi = { { id = "off", title = "Standard speed" }, { id = "on", title = "Fast mode" } }
-    if last.provider == p.id and last.fast then fi = { fi[2], fi[1] } end
-    o.fast = pick("Fast mode", fi) == "on"
-  end
-  u.write_state("last", o)
+-- The provider, model, effort and fast mode in `args`, remembered for the
+-- next thread, which lists them first and prefix+a reuses
+local function choices(args)
+  local p = provider(args.provider)
+  if not p then fail("Unknown provider: " .. tostring(args.provider)) end
+  local o = {
+    provider = p.id, model = chosen(args.model), effort = chosen(args.effort),
+    fast = (p.fast and args.fast == true) or nil,
+  }
+  u.write_state("last", { provider = o.provider, model = o.model, effort = o.effort, fast = o.fast })
   return p, o
 end
 
--- A new thread, the way T3 Code starts one. With `quick`, the default agent
--- on a fresh worktree with nothing asked, like herdr's prefix+a.
-local function new_thread(ctx, args)
-  args = args or {}
-  local here = ctx.session_id and ctx.block_id and u.pwd(ctx.session_id, ctx.block_id) or u.home
-  local repo = repo_of(here)
-  local p, o
-  local link = parse_link(args.link)
+-- The installed providers, one login shell for all of them
+local function installed()
+  local bins = {}
+  for _, p in ipairs(PROVIDERS) do bins[#bins + 1] = u.quote(p.bin) end
+  local r = u.sh("for b in " .. table.concat(bins, " ") .. "; do command -v \"$b\" >/dev/null && echo \"$b\"; done")
+  local have = {}
+  for b in (r.stdout or ""):gmatch("[^\n]+") do have[b] = true end
+  local out = {}
+  for _, p in ipairs(PROVIDERS) do
+    if have[p.bin] then out[#out + 1] = p end
+  end
+  return out
+end
 
+-- A new thread, the way T3 Code starts one, from the answers the menu gave.
+-- With `quick`, the last choices on a fresh worktree, like herdr's prefix+a.
+local function new_thread(ctx, args)
+  local here = args.dir or (ctx.session_id and ctx.block_id and u.pwd(ctx.session_id, ctx.block_id)) or u.home
+  local repo = repo_of(here)
+  local link = parse_link(chosen(args.link))
+  local p, o
   if args.quick then
     local last = u.read_state("last")
-    p = provider(last.provider or "claude")
-    o = last
+    p = provider(last.provider) or provider("claude")
+    o = { model = last.model, effort = last.effort, fast = last.fast }
   else
-    p, o = choose_agent({})
-    if not args.link then
-      link = parse_link(input("Link", "A GitHub or Linear issue or pull request (optional)"))
-    end
-    local task = input("Task", "The agent's first prompt (blank to start without one)",
-      link and ("Work on " .. link.url) or nil)
-    if task ~= "" then o.task = task end
+    p, o = choices(args)
+    o.task = chosen(args.task)
   end
 
   local branch, dir = nil, here
-  if repo then
-    local where = args.quick and "worktree" or pick("Where", {
-      { id = "worktree", title = "New worktree off origin/main", subtitle = repo },
-      { id = "here", title = "This checkout", subtitle = here },
-    })
-    if where == "worktree" then
-      branch = (link and link.branch) or nil
-      if link and link.kind == "pr" then branch = "pr-" .. link.number end
-      if not args.quick and not (link and link.kind == "pr") then
-        local typed = input("Branch", "Blank for " .. (branch or (p.id .. "-<n>")))
-        if typed ~= "" then branch = typed end
-      end
-      branch = branch or free_branch(repo, p.id)
-      dir = make_worktree(repo, branch, link)
-    end
+  local where = args.where or (repo and "worktree" or "here")
+  if repo and where == "worktree" then
+    branch = chosen(args.branch) or (link and link.branch)
+    if link and link.kind == "pr" then branch = "pr-" .. link.number end
+    branch = branch or free_branch(repo, p.id)
+    dir = make_worktree(repo, branch, link)
   end
 
   local label = branch or (dir:match("([^/]+)$") or "agent")
   o.name = label
-  local sid = open_session(label, label, review_layout(dir, agent_line(p, o)))
+  local line = agent_line(p, o)
+  local sid = open_session(label, label, review_layout(dir, line), args.client)
   remember(sid, {
     provider = p.id, model = o.model, effort = o.effort, fast = o.fast,
     repo = repo, branch = branch, worktree = branch and dir or nil,
     link = link and link.url or nil, created = os.time(),
   })
-  return { session_id = sid, branch = branch }
+  return { session_id = sid, branch = branch, dir = dir, command = line }
 end
+
+local THREAD_ARGS = {
+  provider = "string?", model = "string?", effort = "string?", fast = "boolean?",
+  link = "string?", task = "string?", where = "string?", branch = "string?",
+  dir = "string?", client = "string?",
+}
 
 rex.action{
   name = "dotfiles_new_agent", title = "New Agent Thread…", category = "Agents",
   keywords = "thread provider model effort fast worktree t3",
-  args = { link = "string?" },
-  run = function(ctx, args) return new_thread(ctx, args) end,
+  args = THREAD_ARGS,
+  run = function(ctx, args)
+    if not args.provider then return open_menu(ctx, "new") end
+    return new_thread(ctx, args)
+  end,
 }
 
 rex.action{
   name = "dotfiles_quick_agent", title = "New Agent on a Worktree", category = "Agents",
   description = "The last provider and model used, on a fresh worktree off origin/main, nothing asked (hrw)",
-  run = function(ctx) return new_thread(ctx, { quick = true }) end,
+  args = { dir = "string?", client = "string?" },
+  run = function(ctx, args) return new_thread(ctx, { quick = true, dir = args.dir, client = args.client }) end,
 }
 
 rex.action{
   name = "dotfiles_agent_from_link", title = "New Agent from a Link…", category = "Agents",
   keywords = "pull request issue linear github",
-  run = function(ctx)
-    local link = input("Link", "A GitHub pull request or issue, or a Linear issue")
-    if link == "" then fail("No link") end
-    return new_thread(ctx, { link = link })
+  args = THREAD_ARGS,
+  run = function(ctx, args)
+    if not (args.provider and chosen(args.link)) then return open_menu(ctx, "link") end
+    return new_thread(ctx, args)
+  end,
+}
+
+-- What the menus list: the providers with the last choices, the running
+-- agents, each provider's sign-in and usage, or a thread's own record
+rex.action{
+  name = "dotfiles_thread_data", title = "Thread Menu Data", category = "Agents",
+  args = { what = "string", session = "string?" },
+  run = function(_, args)
+    if args.what == "providers" then
+      local out = {}
+      for _, p in ipairs(installed()) do
+        local models = p.models
+        if p.id == "codex" then models = codex_models() end
+        out[#out + 1] = {
+          id = p.id, title = p.title, cmd = p.cmd, models = models or {},
+          efforts = p.efforts or {}, fast = p.fast or false,
+        }
+      end
+      return { last = u.read_state("last"), providers = out }
+    elseif args.what == "agents" then
+      local out, tabs = {}, {}
+      for _, a in ipairs(u.agents()) do
+        local p = provider_of(a)
+        if not tabs[a.session_id] then
+          tabs[a.session_id] = {}
+          local view = rex.call("session.view", { session_id = a.session_id }) or {}
+          for _, w in ipairs(view.windows or {}) do tabs[a.session_id][w.window_id] = w.label end
+        end
+        out[#out + 1] = {
+          session_id = a.session_id, session_label = a.session_label, window_id = a.window_id,
+          window_label = tabs[a.session_id][a.window_id],
+          block_id = a.block_id, app = a.app, state = a.state,
+          cwd = a.resume and a.resume.cwd or nil,
+          can_fork = (a.resume and a.resume.command and p and (p.id == "claude" or p.id == "codex")) and true or false,
+        }
+      end
+      return { agents = out }
+    elseif args.what == "status" then
+      local out = {}
+      for _, p in ipairs(installed()) do
+        local signed_in, check
+        if p.status then
+          local r = u.sh(p.status, { timeout = 15 })
+          local text = (r.stdout .. " " .. (r.stderr or "")):lower()
+          if r.ok == nil then
+            check = "status check didn't answer"
+          elseif r.ok and not text:find("not logged in", 1, true) and not text:find('"loggedin": false', 1, true) then
+            signed_in = true
+          else
+            signed_in = false
+          end
+        end
+        local usage = u.sh("OMARCHY_PATH=$HOME/.local/share/omarchy /opt/homebrew/bin/python3 " ..
+          "$HOME/.local/share/omarchy/bin/omarchy-agent-usage-" .. p.id, { timeout = 20 })
+        local data = usage.ok and rex.json.decode(usage.stdout)
+        local bits = {}
+        for _, l in ipairs(data and data.limits or {}) do
+          bits[#bits + 1] = l.label .. " " .. math.floor((l.percent or 0) * 100 + 0.5) .. "%"
+        end
+        out[#out + 1] = {
+          id = p.id, title = p.title, signed_in = signed_in, check = check, can_login = p.login ~= nil,
+          usage = table.concat(bits, " · "),
+        }
+      end
+      return { providers = out }
+    elseif args.what == "thread" then
+      return u.read_state("threads")[args.session or ""] or {}
+    end
+    fail("Unknown: " .. tostring(args.what))
   end,
 }
 
@@ -309,7 +376,7 @@ rex.action{
   run = function(ctx, args)
     local cwd = u.pwd(ctx.session_id, ctx.block_id)
     local last = u.read_state("last")
-    local line = args.agent or agent_line(provider(last.provider or "claude"), last)
+    local line = args.agent or agent_line(provider(last.provider) or provider("claude"), last)
     rex.session.new_split{
       anchor_id = ctx.block_id, direction = "horizontal", side = "after", ratio = 0.6,
       layout = rex.layout.vertical(0.6, pane(cwd, "hunk diff --watch", "diff"), pane(cwd)),
@@ -326,7 +393,7 @@ rex.action{
   run = function(ctx, args)
     local cwd = u.pwd(ctx.session_id, ctx.block_id)
     local last = u.read_state("last")
-    local line = args.agent or agent_line(provider(last.provider or "claude"), last)
+    local line = args.agent or agent_line(provider(last.provider) or provider("claude"), last)
     rex.session.new_split{
       anchor_id = ctx.block_id, direction = "vertical", side = "after", ratio = 0.85, layout = pane(cwd),
     }
@@ -338,33 +405,31 @@ rex.action{
   end,
 }
 
--- Pick an agent pane from every session, by state and where it is
-local function pick_agent(title)
-  local agents = u.agents()
-  if #agents == 0 then fail("No agents running") end
-  local items = {}
-  for i, a in ipairs(agents) do
-    items[#items + 1] = {
-      id = tostring(i), title = (a.session_label or "?") .. " · " .. (a.app or "agent"),
-      subtitle = a.resume and a.resume.cwd or nil, detail = a.state,
-    }
+local function find_agent(block_id)
+  for _, a in ipairs(u.agents()) do
+    if a.block_id == block_id then return a end
   end
-  return agents[tonumber(pick(title, items))]
 end
 
-local function go_to(a)
-  rex.client.queue("session.select", { session_id = a.session_id, window_id = a.window_id })
+local function go_to(a, client)
+  u.attach(a.session_id)
+  if a.block_id then rex.call("session.focus_block", { session_id = a.session_id, block_id = a.block_id }) end
+  u.app("session.select", { session_id = a.session_id, window_id = a.window_id }, client)
 end
 
 rex.action{
   name = "dotfiles_go_to_agent", title = "Go to Agent…", category = "Agents",
-  run = function() go_to(pick_agent("Agent")) end,
+  args = { session = "string?", window = "string?", block = "string?", client = "string?" },
+  run = function(ctx, args)
+    if not args.session then return open_menu(ctx, "go") end
+    go_to({ session_id = args.session, window_id = args.window, block_id = args.block }, args.client)
+  end,
 }
 
 -- The agent waiting on you longest: blocked first, then finished
 rex.action{
   name = "dotfiles_latest_attention", title = "Go to Agent Needing Attention", category = "Agents",
-  run = function()
+  run = function(ctx)
     local rank = { blocked = 1, error = 2, done = 3 }
     local best
     for _, a in ipairs(u.agents()) do
@@ -374,89 +439,100 @@ rex.action{
       end
     end
     if not best then fail("No agent is waiting on you") end
-    go_to(best)
+    go_to(best, ctx.client_id)
   end,
 }
 
--- Continue from an existing thread: a fork of the same conversation, or a
--- hand-off of its transcript to another provider, in a new tab beside it
-local function handoff(source, target_provider_id)
-  local transcript = u.block_call(source.session_id, source.block_id, "format", { format = "text", trim = true, unwrap = true })
+-- Continue from an existing thread in a new tab beside it: a fork of the same
+-- conversation, or a hand-off of its transcript to the provider in `args`
+local function continue_in_tab(source, line, label, client)
+  local cwd = (source.resume and source.resume.cwd) or u.pwd(source.session_id, source.block_id)
+  u.attach(source.session_id)
+  local w = rex.call("session.new_window", {
+    session_id = source.session_id, window_label = label, layout = review_layout(cwd, line),
+  })
+  u.app("session.select", { session_id = source.session_id, window_id = w and w.window_id }, client)
+end
+
+local function continue_from(args)
+  local a = find_agent(args.block)
+  if not a then fail("No agent in that pane") end
+  if args.mode == "fork" then
+    local p = provider_of(a)
+    local cmd = a.resume and a.resume.command
+    if not (p and cmd) then fail("This agent has no conversation to fork") end
+    local argv = {}
+    for i, w in ipairs(cmd) do argv[i] = w end
+    if p.id == "claude" then
+      argv[#argv + 1] = "--fork-session"
+    elseif p.id == "codex" and argv[2] == "resume" then
+      argv[2] = "fork"
+    else
+      fail("Forking works for Claude Code and Codex")
+    end
+    local q = {}
+    for i, w in ipairs(argv) do q[i] = u.quote(w) end
+    local line = table.concat(q, " ")
+    continue_in_tab(a, line, "fork", args.client)
+    return { command = line }
+  end
+  local transcript = u.block_call(a.session_id, a.block_id, "format", { format = "text", trim = true, unwrap = true })
   u.sh("mkdir -p " .. u.quote(u.state_dir .. "/handoffs"))
   local path = u.state_dir .. "/handoffs/" .. os.date("%Y%m%d-%H%M%S") .. ".txt"
   local f = io.open(path, "w")
   f:write(transcript and transcript.content or "")
   f:close()
-  local p, o = choose_agent({ provider = target_provider_id })
+  local p, o = choices(args)
   o.task = "Continue the work in the conversation transcript at " .. path ..
     ". Read it first, then pick up where it left off."
-  return p, o
+  local line = agent_line(p, o)
+  continue_in_tab(a, line, p.id, args.client)
+  return { command = line, transcript = path }
 end
 
-local function continue_in_tab(source, line, label)
-  local cwd = (source.resume and source.resume.cwd) or u.pwd(source.session_id, source.block_id)
-  u.attach(source.session_id)
-  rex.call("session.new_window", {
-    session_id = source.session_id, window_label = label, layout = review_layout(cwd, line),
-  })
-  go_to(source)
-end
+local CONTINUE_ARGS = {
+  session = "string?", block = "string?", mode = "string?", provider = "string?",
+  model = "string?", effort = "string?", fast = "boolean?", client = "string?",
+}
 
 rex.action{
   name = "dotfiles_continue_from", title = "Continue from Thread…", category = "Agents",
   keywords = "fork handoff resume link",
-  run = function()
-    local a = pick_agent("Continue from")
-    local p = provider_of(a)
-    local cmd = a.resume and a.resume.command
-    local how = pick("How", {
-      { id = "fork", title = "Fork the conversation", subtitle = "Same provider, its full history" },
-      { id = "handoff", title = "Hand off to a provider", subtitle = "A new agent reads its transcript" },
-    })
-    if how == "fork" then
-      if not (p and cmd) then fail("This agent has no conversation to fork") end
-      local argv = {}
-      for i, w in ipairs(cmd) do argv[i] = w end
-      if p.id == "claude" then
-        argv[#argv + 1] = "--fork-session"
-      elseif p.id == "codex" and argv[2] == "resume" then
-        argv[2] = "fork"
-      else
-        fail("Forking works for Claude Code and Codex")
-      end
-      local q = {}
-      for i, w in ipairs(argv) do q[i] = u.quote(w) end
-      continue_in_tab(a, table.concat(q, " "), "fork")
-    else
-      local tp, o = handoff(a, nil)
-      continue_in_tab(a, agent_line(tp, o), tp.id)
+  args = CONTINUE_ARGS,
+  run = function(ctx, args)
+    if not (args.block and args.mode) or (args.mode == "handoff" and not args.provider) then
+      return open_menu(ctx, "continue")
     end
+    return continue_from(args)
   end,
 }
 
 -- Switch provider mid thread: the focused agent's transcript goes to the one
--- you pick, in a new tab of the same session
+-- picked, in a new tab of the same session
 rex.action{
   name = "dotfiles_switch_provider", title = "Switch Provider…", category = "Agents",
-  run = function(ctx)
-    local here
-    for _, a in ipairs(u.agents()) do
-      if a.block_id == ctx.block_id then here = a end
+  args = CONTINUE_ARGS,
+  run = function(ctx, args)
+    if not (args.block and args.provider) then
+      if not find_agent(ctx.block_id) then fail("Focus an agent's pane first") end
+      return open_menu(ctx, "switch")
     end
-    if not here then fail("Focus an agent's pane first") end
-    local tp, o = handoff(here, nil)
-    continue_in_tab(here, agent_line(tp, o), tp.id)
+    args.mode = "handoff"
+    return continue_from(args)
   end,
 }
 
 -- A thread's GitHub or Linear link
 rex.action{
   name = "dotfiles_link", title = "Link Issue or Pull Request…", category = "Agents",
-  run = function(ctx)
+  args = { session = "string?", link = "string?" },
+  run = function(ctx, args)
+    if args.link == nil then return open_menu(ctx, "attach-link") end
+    local sid = args.session or ctx.session_id
     local threads = u.read_state("threads")
-    local t = threads[ctx.session_id] or {}
-    t.link = input("Link", "A GitHub or Linear issue or pull request", t.link)
-    threads[ctx.session_id] = t
+    local t = threads[sid] or {}
+    t.link = chosen(args.link)
+    threads[sid] = t
     u.write_state("threads", threads)
   end,
 }
@@ -473,69 +549,44 @@ rex.action{
       url = r and r.ok and r.stdout ~= "" and r.stdout or nil
     end
     if not url then fail("No link, and this branch has no pull request") end
-    rex.client.queue("client.url.open", { url = url })
+    u.app("client.url.open", { url = url }, ctx.client_id)
   end,
 }
 
 -- Every provider, whether it's signed in, and its usage from Omarchy's
--- collectors; picking one that isn't opens a tab that signs it in
+-- collectors; with `provider`, a tab that signs it in
 rex.action{
   name = "dotfiles_providers", title = "Providers…", category = "Agents",
   keywords = "login auth sign in usage limits",
-  run = function()
-    local items = {}
-    for _, p in ipairs(PROVIDERS) do
-      if u.has(p.bin) then
-        local detail = "unknown"
-        if p.status then
-          local r = u.sh(p.status, { timeout = 15 })
-          local out = (r.stdout .. " " .. (r.stderr or "")):lower()
-          if not r.ok or out:find("not logged in") or out:find('"loggedin": false') then
-            detail = "sign in"
-          else
-            detail = "signed in"
-          end
-        end
-        local usage = u.sh("OMARCHY_PATH=$HOME/.local/share/omarchy /opt/homebrew/bin/python3 " ..
-          "$HOME/.local/share/omarchy/bin/omarchy-agent-usage-" .. p.id, { timeout = 20 })
-        local sub
-        local data = usage.ok and rex.json.decode(usage.stdout)
-        if data and data.limits then
-          local bits = {}
-          for _, l in ipairs(data.limits) do
-            bits[#bits + 1] = l.label .. " " .. math.floor((l.percent or 0) * 100 + 0.5) .. "%"
-          end
-          sub = table.concat(bits, " · ")
-        end
-        items[#items + 1] = { id = p.id, title = p.title, subtitle = sub, detail = detail }
-      end
-    end
-    local p = provider(pick("Providers", items))
-    if p.login then
-      rex.session.new_window{ window_label = "login", layout = pane(u.home, p.login) }
-    end
+  args = { provider = "string?", session = "string?", client = "string?" },
+  run = function(ctx, args)
+    if not args.provider then return open_menu(ctx, "providers") end
+    local p = provider(args.provider)
+    if not (p and p.login) then fail("No sign-in command for " .. tostring(args.provider)) end
+    local sid = args.session or ctx.session_id
+    u.attach(sid)
+    local w = rex.call("session.new_window", { session_id = sid, window_label = "login", layout = pane(u.home, p.login) })
+    u.app("session.select", { session_id = sid, window_id = w and w.window_id }, args.client)
   end,
 }
 
 -- Settled: renamed with a check, moved to the bottom and folded, the way T3
 -- Code archives a thread. The worktree stays until the thread is finished.
-local function settle(session_id)
+local function settle(session_id, client)
+  u.attach(session_id)
   local list = rex.call("session.list") or { sessions = {} }
   for _, s in ipairs(list.sessions or {}) do
     if s.session_id == session_id and not (s.label or ""):find("^✓ ") then
-      u.attach(session_id)
       rex.call("session.set_label", { session_id = session_id, label = "✓ " .. (s.label or "") })
     end
   end
   rex.call("session.move", { session_id = session_id })
+  u.app("session.collapse", { session_id = session_id }, client)
 end
 
 rex.action{
   name = "dotfiles_settle", title = "Settle Thread", category = "Agents",
-  run = function(ctx)
-    settle(ctx.session_id)
-    rex.client.queue("session.collapse", { session_id = ctx.session_id })
-  end,
+  run = function(ctx) settle(ctx.session_id, ctx.client_id) end,
 }
 
 -- Snooze the focused agent until its provider's limit resets; watch.lua sends
@@ -549,24 +600,26 @@ rex.action{
   end,
 }
 
--- Finish a thread: remove its worktree and branch and close its session (hrd)
+-- Finish a thread: remove its worktree and branch and close its session (hrd).
+-- Only with `confirm`, which the menu's question sets.
 rex.action{
   name = "dotfiles_finish_agent", title = "Finish Thread…", category = "Agents",
-  run = function(ctx)
+  args = { session = "string?", confirm = "boolean?" },
+  run = function(ctx, args)
+    local sid = args.session or ctx.session_id
     local threads = u.read_state("threads")
-    local t = threads[ctx.session_id]
+    local t = threads[sid]
     if not (t and t.worktree) then fail("This session isn't a thread with a worktree") end
-    local ok = pick("Remove the " .. (t.branch or "detached") .. " worktree and delete its branch?", {
-      { id = "no", title = "Keep it" }, { id = "yes", title = "Remove and close the session" },
-    })
-    if ok ~= "yes" then return end
+    if args.confirm ~= true then return open_menu(ctx, "finish") end
     local q = u.quote
     u.sh("git -C " .. q(t.worktree) .. " checkout --quiet --detach && " ..
       "git -C " .. q(t.repo) .. " branch --quiet -D " .. q(t.branch) .. "; " ..
       "git -C " .. q(t.repo) .. " worktree remove --force " .. q(t.worktree))
-    threads[ctx.session_id] = nil
+    threads[sid] = nil
     u.write_state("threads", threads)
-    rex.call("session.destroy", { session_id = ctx.session_id })
+    u.attach(sid)
+    rex.call("session.destroy", { session_id = sid })
+    return { removed = t.worktree, branch = t.branch }
   end,
 }
 
@@ -574,10 +627,10 @@ rex.action{
 rex.action{
   name = "dotfiles_go_to_session", title = "Go to Session", category = "Agents",
   args = { index = "integer" },
-  run = function(_, args)
+  run = function(ctx, args)
     local list = rex.call("session.list") or { sessions = {} }
     local s = (list.sessions or {})[args.index]
-    if s then rex.client.queue("session.select", { session_id = s.session_id }) end
+    if s then u.app("session.select", { session_id = s.session_id }, ctx.client_id) end
   end,
 }
 

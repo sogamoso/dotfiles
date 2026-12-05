@@ -1,0 +1,203 @@
+#!/usr/bin/env bash
+
+# The menus behind Rex's thread keys, in gum. threads.lua opens this in a
+# floating pane over the window the key was pressed in, with that pane's
+# directory and REX_THREAD_SESSION, REX_THREAD_BLOCK and REX_THREAD_CLIENT
+# naming where it came from. Each menu asks what its action needs, then runs
+# the action with the answers as arguments. Escape at any question closes it.
+# The helpers set REPLY rather than print, so Escape and errors end the script
+# itself rather than a subshell.
+# Usage: thread <new|link|continue|switch|go|attach-link|providers|finish>
+set -euo pipefail
+
+REX_CLI=$(command -v rex ||
+  echo "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex")
+
+# The terminal's palette, so the menus take the theme's colours
+export GUM_CHOOSE_HEADER_FOREGROUND=4 GUM_CHOOSE_CURSOR_FOREGROUND=5 GUM_CHOOSE_SELECTED_FOREGROUND=5
+export GUM_INPUT_HEADER_FOREGROUND=4 GUM_INPUT_CURSOR_FOREGROUND=5 GUM_INPUT_PROMPT_FOREGROUND=5
+export GUM_CONFIRM_PROMPT_FOREGROUND=4 GUM_CONFIRM_SELECTED_BACKGROUND=5
+export GUM_SPIN_SPINNER_FOREGROUND=5
+
+die() {
+  gum style --foreground 1 "$*" >&2
+  read -rsn1 -p "Press any key to close" || true
+  exit 0
+}
+
+# One of the label:value lines on stdin
+choose() {
+  REPLY=$(gum choose --header "$1" --label-delimiter ":") || exit 0
+  [[ -n $REPLY ]] || exit 0
+}
+
+# Typed text, which may be blank
+ask() {
+  REPLY=$(gum input --header "$1" --placeholder "$2" --value "${3:-}" --char-limit 0) || exit 0
+}
+
+# Runs an action with a JSON object of arguments, behind a spinner; its JSON
+# result goes in REPLY
+run() {
+  REPLY=$(gum spin --show-output --title "$1" -- "$REX_CLI" "do" "$2" --json --args "$3") ||
+    die "${REPLY:-$2 failed}"
+}
+
+# The options for a list, the last choice for this provider first, then
+# Default, then the rest. $1 is the provider's field (models, efforts), $2 the
+# last choice's (model, effort).
+options() {
+  jq -r --arg p "$PROVIDER" --arg field "$1" --arg lastfield "$2" '
+    .last as $l | .providers[] | select(.id == $p) | .[$field] as $all
+    | ($l[$lastfield] // "") as $last
+    | if ($all | length) == 0 then empty
+      elif $l.provider == $p and $last != "" then ([$last, "default"] + ($all - [$last]))[]
+      else (["default"] + $all)[] end
+    | if . == "default" then "Default:default" else "\(.):\(.)" end
+  ' <<<"$PROVIDERS"
+}
+
+# Sets PROVIDER, MODEL, EFFORT and FAST, offering the last choices first
+choose_agent() {
+  run "Reading the providers" dotfiles_thread_data '{"what":"providers"}'
+  PROVIDERS=$REPLY
+  local first list
+  first=$(jq -r '.last.provider // "claude"' <<<"$PROVIDERS")
+  choose "Provider" < <(jq -r --arg first "$first" '
+    .providers | (map(select(.id == $first)) + map(select(.id != $first)))[] | "\(.title):\(.id)"
+  ' <<<"$PROVIDERS")
+  PROVIDER=$REPLY
+
+  MODEL=default EFFORT=default FAST=false
+  list=$(options models model)
+  if [[ -n $list ]]; then
+    choose "Model" <<<"$list"
+    MODEL=$REPLY
+  fi
+  list=$(options efforts effort)
+  if [[ -n $list ]]; then
+    choose "Effort" <<<"$list"
+    EFFORT=$REPLY
+  fi
+  if [[ $(jq -r --arg p "$PROVIDER" '.providers[] | select(.id == $p) | .fast' <<<"$PROVIDERS") == "true" ]]; then
+    list=$'Standard speed:false\nFast mode:true'
+    [[ $(jq -r --arg p "$PROVIDER" '.last | .provider == $p and .fast == true' <<<"$PROVIDERS") == "true" ]] &&
+      list=$'Fast mode:true\nStandard speed:false'
+    choose "Speed" <<<"$list"
+    FAST=$REPLY
+  fi
+}
+
+# Asks for the rest of a new thread and starts it. $1 is a link, if one is
+# already known.
+new_thread() {
+  local link=${1:-} task where=here branch="" placeholder
+  choose_agent
+  if [[ -z $link ]]; then
+    ask "Link" "A GitHub or Linear issue or pull request (optional)"
+    link=$REPLY
+  fi
+  ask "Task" "The agent's first prompt (blank to start without one)" "${link:+Work on $link}"
+  task=$REPLY
+
+  if git -C "$PWD" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    choose "Where" <<<$'New worktree off origin/main:worktree\nThis checkout:here'
+    where=$REPLY
+    if [[ $where == "worktree" && ! $link =~ github\.com/[^/]+/[^/]+/pull/ ]]; then
+      placeholder="Blank for $PROVIDER-<n>"
+      [[ $link =~ /issues/([0-9]+) ]] && placeholder="Blank for issue-${BASH_REMATCH[1]}"
+      [[ $link =~ linear\.app/[^/]+/issue/([A-Z]+-[0-9]+) ]] &&
+        placeholder="Blank for $(tr '[:upper:]' '[:lower:]' <<<"${BASH_REMATCH[1]}")"
+      ask "Branch" "$placeholder"
+      branch=$REPLY
+    fi
+  fi
+
+  run "Starting the thread" dotfiles_new_agent "$(jq -nc --arg provider "$PROVIDER" \
+    --arg model "$MODEL" --arg effort "$EFFORT" --argjson fast "$FAST" --arg link "$link" \
+    --arg task "$task" --arg where "$where" --arg branch "$branch" --arg dir "$PWD" \
+    --arg client "${REX_THREAD_CLIENT:-}" '
+    {provider: $provider, model: $model, effort: $effort, fast: $fast, link: $link,
+     task: $task, where: $where, branch: $branch, dir: $dir, client: $client}
+    | with_entries(select(.value != ""))')"
+}
+
+# Sets AGENT to the JSON of the agent picked from every session
+pick_agent() {
+  run "Finding agents" dotfiles_thread_data '{"what":"agents"}'
+  local data=$REPLY
+  [[ $(jq '.agents | length' <<<"$data") -gt 0 ]] || die "No agents running"
+  choose "$1" < <(jq -r '.agents | to_entries[]
+    | "\(.value.session_label // "?")\(if .value.window_label and .value.window_label != .value.session_label
+        then " › " + .value.window_label else "" end) · \(.value.app // "agent") · \(.value.state):\(.key)"' <<<"$data")
+  AGENT=$(jq -c --argjson i "$REPLY" '.agents[$i]' <<<"$data")
+}
+
+# $1 is fork or handoff, $2 and $3 the source agent's session and pane
+continue_from() {
+  PROVIDER="" MODEL="" EFFORT="" FAST=false
+  [[ $1 == "handoff" ]] && choose_agent
+  run "Opening the new tab" dotfiles_continue_from "$(jq -nc --arg mode "$1" --arg session "$2" \
+    --arg block "$3" --arg provider "$PROVIDER" --arg model "$MODEL" --arg effort "$EFFORT" \
+    --argjson fast "$FAST" --arg client "${REX_THREAD_CLIENT:-}" '
+    {mode: $mode, session: $session, block: $block, provider: $provider, model: $model,
+     effort: $effort, fast: $fast, client: $client} | with_entries(select(.value != ""))')"
+}
+
+case ${1:-} in
+  new)
+    new_thread
+    ;;
+  link)
+    ask "Link" "A GitHub pull request or issue, or a Linear issue"
+    [[ -n $REPLY ]] || exit 0
+    new_thread "$REPLY"
+    ;;
+  continue)
+    pick_agent "Continue from"
+    how="Hand off to a provider:handoff"
+    [[ $(jq -r .can_fork <<<"$AGENT") == "true" ]] && how=$'Fork the conversation:fork\n'"$how"
+    choose "How" <<<"$how"
+    continue_from "$REPLY" "$(jq -r .session_id <<<"$AGENT")" "$(jq -r .block_id <<<"$AGENT")"
+    ;;
+  switch)
+    continue_from handoff "${REX_THREAD_SESSION:?}" "${REX_THREAD_BLOCK:?}"
+    ;;
+  go)
+    pick_agent "Go to agent"
+    run "Going there" dotfiles_go_to_agent "$(jq -c --arg client "${REX_THREAD_CLIENT:-}" '
+      {session: .session_id, window: .window_id, block: .block_id, client: $client}
+      | with_entries(select(.value != null and .value != ""))' <<<"$AGENT")"
+    ;;
+  attach-link)
+    run "Reading the thread" dotfiles_thread_data \
+      "$(jq -nc --arg s "${REX_THREAD_SESSION:?}" '{what: "thread", session: $s}')"
+    ask "Link" "A GitHub or Linear issue or pull request (blank removes it)" "$(jq -r '.link // ""' <<<"$REPLY")"
+    run "Linking" dotfiles_link "$(jq -nc --arg s "$REX_THREAD_SESSION" --arg l "$REPLY" '{session: $s, link: $l}')"
+    ;;
+  providers)
+    run "Checking each provider" dotfiles_thread_data '{"what":"status"}'
+    data=$REPLY
+    choose "Providers: pick one to sign it in" < <(jq -r '.providers[]
+      | "\(.title) · \(if .signed_in == true then "signed in" elif .signed_in == false then "needs sign-in"
+        elif .check then .check else "no sign-in check" end)\(if .usage != "" then " · " + .usage else "" end):\(.id)"' <<<"$data")
+    id=$REPLY
+    [[ $(jq -r --arg id "$id" '.providers[] | select(.id == $id) | .can_login' <<<"$data") == "true" ]] ||
+      die "$id has no sign-in command here"
+    run "Opening the sign-in tab" dotfiles_providers "$(jq -nc --arg p "$id" --arg s "${REX_THREAD_SESSION:?}" \
+      --arg client "${REX_THREAD_CLIENT:-}" '{provider: $p, session: $s, client: $client}
+      | with_entries(select(.value != ""))')"
+    ;;
+  finish)
+    run "Reading the thread" dotfiles_thread_data \
+      "$(jq -nc --arg s "${REX_THREAD_SESSION:?}" '{what: "thread", session: $s}')"
+    branch=$(jq -r '.branch // "detached"' <<<"$REPLY")
+    gum confirm "Remove the $branch worktree, delete its branch and close the session?" \
+      --affirmative "Remove" --negative "Keep" --default=false || exit 0
+    run "Removing the worktree" dotfiles_finish_agent \
+      "$(jq -nc --arg s "$REX_THREAD_SESSION" '{session: $s, confirm: true}')"
+    ;;
+  *)
+    die "Usage: thread <new|link|continue|switch|go|attach-link|providers|finish>"
+    ;;
+esac
