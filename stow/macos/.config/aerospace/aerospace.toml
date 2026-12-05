@@ -205,10 +205,12 @@ alt-ctrl-d  = 'exec-and-forget open "x-apple.systempreferences:com.apple.Display
 alt-ctrl-p  = 'exec-and-forget open "x-apple.systempreferences:com.apple.Battery-Settings.extension"' # Omarchy: SUPER+Ctrl+P → power panel
 
 # Reminders — Omarchy: SUPER+Ctrl+R set, SUPER+Ctrl+ALT+R show, SUPER+SHIFT+Ctrl+R clear.
-# Set opens the Raycast script command with no arguments, so Raycast asks for them
-alt-ctrl-r       = 'exec-and-forget open "raycast://script-commands/reminder-set"'
-alt-ctrl-cmd-r   = 'exec-and-forget $HOME/.config/dotfiles/reminder.sh show'
-alt-ctrl-shift-r = 'exec-and-forget $HOME/.config/dotfiles/reminder.sh clear'
+# Raycast's Timers extension (ThatNerd) in their place: start asks for the
+# duration and a name, manage lists and stops them, and the third silences a
+# ringing timer, which rings until dismissed
+alt-ctrl-r       = 'exec-and-forget open "raycast://extensions/ThatNerd/timers/startCustomTimer"'
+alt-ctrl-cmd-r   = 'exec-and-forget open "raycast://extensions/ThatNerd/timers/manageTimers"'
+alt-ctrl-shift-r = 'exec-and-forget open "raycast://extensions/ThatNerd/timers/dismissTimerAlert"'
 
 # Status notifications — Omarchy: SUPER+CTRL+ALT+{T,B,W}
 alt-ctrl-cmd-t = 'exec-and-forget $HOME/.config/dotfiles/status.sh time'

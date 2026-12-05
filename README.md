@@ -219,7 +219,7 @@ SketchyBar, configured in [`stow/macos/.config/sketchybar/`](stow/macos/.config/
 | Volume | Output volume; click opens Sound settings, right-click mutes, scroll changes it | Always |
 | Battery | Charge, plus time remaining under 20%; click opens Battery settings, right-click toggles the percentage | While discharging or charging |
 | Mic | Microphone is muted; click toggles | While muted |
-| Reminder | A reminder is queued, with the count when there are several; click lists them | While queued |
+| Timers | A Raycast timer is running or ringing, with the count when there are several; click opens Manage Timers | While one runs |
 | Stay awake | A caffeinate assertion is held (workhours or manual) | While held |
 | Agents | Usage for every agent Omarchy's own collectors cover, run from a pinned Omarchy checkout (Claude Code, Codex, Cursor and Grok here), plus Gemini CLI (signed in with Google; an API key shows with no meters); the icon turns red once any limit reaches 90%. Click shows what today's and the week's tokens add up to, then each agent's plan, limits, balance and time until reset; right-click starts Claude Code in `~/Work` with auto-approval, middle-click checks again | Always |
 | Dotfiles update | Commits behind origin; click runs `dotfiles update` | While behind |
@@ -368,13 +368,13 @@ itself rather than through AeroSpace.
 
 ##### Reminders
 
-Ephemeral kitchen-timer-style reminders (die on logout/reboot).
+Omarchy's reminders, as timers from Raycast's Timers extension (ThatNerd). A timer rings until dismissed.
 
 | Hotkey | Action |
 |---|---|
-| `Option + Ctrl + R` | Set Reminder (prompts for minutes + message in Raycast) |
-| `Option + Ctrl + Cmd + R` | Show Reminders |
-| `Option + Ctrl + Shift + R` | Clear Reminders |
+| `Option + Ctrl + R` | Start a timer (asks for the duration and a name) |
+| `Option + Ctrl + Cmd + R` | Manage timers: list, rename, stop |
+| `Option + Ctrl + Shift + R` | Dismiss a ringing timer |
 
 ##### Notifications
 

@@ -26,8 +26,8 @@ OMARCHY_STATE_FILE="${OMARCHY_STATE_FILE:-$DOTFILES/.omarchy-reviewed}"
 # keymap, the coding agents (which mise installs, how omarchy-agent launches
 # each, the default agent), mise itself, hooks, launchers and webapps, capture,
 # the bar widgets SketchyBar ports, toggles, updates, the CLI tools Omarchy
-# installs, and the utilities status.sh, reminder.sh and mic-mute.sh are ported
-# from.
+# installs, and the utilities status.sh and mic-mute.sh are ported from, and
+# omarchy-reminder, which Raycast's Timers extension stands in for.
 OMARCHY_PARITY_PATHS=(
   default/hypr/bindings.lua
   default/hypr/bindings

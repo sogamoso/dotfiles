@@ -222,6 +222,7 @@ Store extensions are installed by hand from the store. Cloud Sync can carry them
 | Spotify Player | Close after an action; Like, Start DJ, Start Radio and Cycle Repeat on, Dislike off |
 | Tailscale | CLI at `/opt/homebrew/bin/tailscale`: these Macs run Homebrew's `tailscaled`, not the Tailscale app |
 | Tailwind CSS | — |
+| Timers (ThatNerd) | — (it rings until dismissed by default; its menu bar item stays hidden with the menu bar, so SketchyBar shows running timers) |
 | Timezone Converter | Sorted alphabetically, world map hidden |
 | Vercel | — |
 | WhatsApp | Default country set by hand |
@@ -421,7 +422,7 @@ System Settings → Sound → set **Play sound effects through** to **Selected s
 
 ## 10. Allow terminal-notifier Notifications
 
-`reminder.sh` (and any future script that uses `terminal-notifier`) needs notification permission. On first invocation macOS pops a permission prompt — accept it. If you missed the prompt:
+`status.sh`, `mic-mute.sh` and the other scripts that notify through `terminal-notifier` need notification permission. On first invocation macOS pops a permission prompt — accept it. If you missed the prompt:
 
 System Settings → Notifications → **terminal-notifier** → enable **Allow Notifications**.
 
@@ -634,7 +635,7 @@ What is left worth tracking:
 | Agents widget | ✅ Agents item running Omarchy's own usage collectors (`bin/omarchy-agent-usage-*`) from a sparse checkout of Omarchy pinned in `install/lib/omarchy-agents.sh`, so every agent Omarchy covers gets the same record here: plan, limits, balance and local stats (tokens, prompts, sessions). Cursor's collector is handed the keychain token it can't find on macOS, and Claude Code's is handed the sign-in the CLI keeps in the login keychain (`lib/claude-collector.py`), since the `~/.claude/.credentials.json` it reads is left stale there; Gemini CLI, which Omarchy doesn't cover, has a fetcher of its own in the same record shape. An agent that isn't used or signed in is left out, as in Omarchy, and `sketchybar/agents.json` hides the rest in the shape of Omarchy's `providers.<id>.enabled` setting (Antigravity, Cursor and Gemini). It stays macOS-only: Omarchy keeps that setting in its own shell settings, which these dotfiles don't override. Not ported: multi-account switching and its notifications, the starter-prompt tiles, sign-in from the panel, cross-machine sync and drag to reorder. The hero line's rotating figures are two fixed rows (today, this week). SketchyBar rows have no hover tooltips, so the percentage is always shown. Right-click starts `claude --permission-mode auto` in `~/Work`, as Omarchy launches agents |
 | Microphone state indicator | ✅ Mic item, visible while muted |
 | Stay-awake indicator | ✅ Stay awake item, tracks caffeinate |
-| Queued reminder indicator | ✅ Reminder item, with the count when there are several |
+| Queued reminder indicator | ✅ Timers item, for Raycast's Timers extension, which replaced the reminder script; with the count when there are several |
 | Weather beside the clock | ✅ Weather item, via wttr.in; click opens the forecast in a Rex tab rather than a popup |
 | Bar clicks and scrolling on workspaces, audio, clock, power and agents | ✅ Ported. The clock's middle-click timezone picker and the agents widget's subscription switch have no counterpart |
 | Microphone widget: scroll for input volume | Not ported. The mic item shows only while muted, and muting here sets input volume to 0, so the first scroll tick would unmute it and hide the item under the cursor. It also bypasses the level `mic-mute.sh` restores |
