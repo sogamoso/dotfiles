@@ -29,6 +29,16 @@ sketchybar --bar \
   color=$BG \
   border_width=0
 
+# Since macOS 27, MenuBarAgent keeps an unseen window over the menu bar strip,
+# above a bar that isn't topmost, and it swallows the first click on any item.
+# A topmost bar would hide the system menu bar revealed on hover, so the watcher
+# raises the bar only while that menu bar is hidden. Without it (no Swift
+# toolchain) the bar stays below: menus by mouse, double clicks on the bar.
+MBWATCH_BIN="$CACHE_DIR/menu_bar_watch"
+pkill -f "^$MBWATCH_BIN" 2>/dev/null
+build_swift "$PLUGIN_DIR/menu_bar_watch.swift" "$MBWATCH_BIN" &&
+  "$MBWATCH_BIN" "$(command -v sketchybar)" >/dev/null 2>&1 &
+
 # Stay hidden across reloads while the full screen desktop toggle is on
 [[ -e ${TMPDIR:-/tmp}/dotfiles-fullscreen-desktop ]] && sketchybar --bar hidden=on
 

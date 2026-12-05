@@ -84,7 +84,7 @@ Brain.fm needs one more step. By default it runs as a menu bar app and positions
 
 ### Opaque menu bar
 
-The menu bar is set to auto-hide, so SketchyBar owns the top strip and the system bar only slides down on hover. macOS draws that reveal as translucent glass, which lets SketchyBar show through and puts two overlapping sets of items on screen.
+The menu bar is set to auto-hide, so SketchyBar owns the top strip and the system bar only slides down on hover. SketchyBar sits above it except while it is revealed: macOS 27's MenuBarAgent keeps an unseen window over the strip that swallows the first click on any bar item below it, so `plugins/menu_bar_watch.swift`, started by `sketchybarrc`, raises the bar while the system menu bar is hidden and lowers it the moment it slides out. macOS draws that reveal as translucent glass, which lets SketchyBar show through and puts two overlapping sets of items on screen.
 
 `install/macos/preferences.sh` turns off transparency to prevent this, given Full Disk Access (section 1), but WindowServer only reads the setting at login — it is not enough to write it. If the revealed menu bar looks transparent, log out and back in, or toggle **System Settings → Accessibility → Display → Reduce transparency** off and on.
 
