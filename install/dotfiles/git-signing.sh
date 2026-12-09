@@ -55,13 +55,13 @@ if command -v gh >/dev/null 2>&1; then
   if (( gh_status_rc != 0 )) && [[ $gh_status == *"not logged into"* ]]; then
     if (( interactive )); then
       log_heading "Signing in to GitHub CLI to register the signing key..."
-      if gh auth login --hostname github.com --git-protocol https --scopes admin:ssh_signing_key; then
+      if gh auth login --hostname github.com --git-protocol https --insecure-storage --scopes admin:ssh_signing_key; then
         gh_status_rc=0
       else
         log_warn "GitHub CLI login skipped; rerun dotfiles reload once signed in to register $PUB"
       fi
     else
-      log_warn "GitHub CLI isn't signed in; run gh auth login --git-protocol https -s admin:ssh_signing_key && dotfiles reload to register $PUB"
+      log_warn "GitHub CLI isn't signed in; run gh auth login --git-protocol https --insecure-storage -s admin:ssh_signing_key && dotfiles reload to register $PUB"
     fi
   fi
 

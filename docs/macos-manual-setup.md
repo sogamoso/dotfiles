@@ -95,11 +95,11 @@ The menu bar is set to auto-hide, so SketchyBar owns the top strip and the syste
 `install/dotfiles/git-signing.sh` prompts for `gh auth login` (with the `admin:ssh_signing_key` scope so it can register this machine's Git signing key on GitHub) when run interactively during bootstrap. If you skipped it or need to sign in again, run:
 
 ```
-gh auth login --git-protocol https --scopes admin:ssh_signing_key
+gh auth login --git-protocol https --insecure-storage --scopes admin:ssh_signing_key
 dotfiles reload
 ```
 
-`dotfiles doctor` reports it if the CLI is ever signed out or missing the signing-key scope.
+`--insecure-storage` keeps the token in `~/.config/gh/hosts.yml` (readable only by you) rather than the login keychain. An SSH session, which is how herdr and `dotfiles update` reach a Mac from another one, can't open the keychain, so gh there reads a keychain token as invalid and the private repos stop updating. `dotfiles doctor` reports it if the CLI is ever signed out, missing the signing-key scope, or keeping its token in the keychain, and gives the command that moves it.
 
 ---
 

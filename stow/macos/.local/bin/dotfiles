@@ -1167,14 +1167,26 @@ print("none" if not found else all(b"degr.saver" in c for c in found))
   if gh_out=$(gh auth status --hostname github.com 2>&1); then
     ok "Signed in"
   elif [[ $gh_out == *"not logged into"* ]]; then
-    bad "Not signed in" "gh auth login --git-protocol https -s admin:ssh_signing_key"
+    bad "Not signed in" "gh auth login --git-protocol https --insecure-storage -s admin:ssh_signing_key"
   elif [[ $gh_out == *" is invalid"* ]] && [[ -n $(gh auth token --hostname github.com 2>/dev/null) ]]; then
     bad "GitHub rejects gh's token, so private repos and gh can't reach GitHub" \
-      "gh auth login --git-protocol https -s admin:ssh_signing_key"
+      "gh auth login --git-protocol https --insecure-storage -s admin:ssh_signing_key"
   elif [[ $gh_out == *" is invalid"* ]]; then
     ok "Not checked: gh can't read its token from the keychain here"
   else
     ok "Not checked: $(grep -m1 -E '^ *X ' <<<"$gh_out" | sed 's/^ *X *//' || head -1 <<<"$gh_out")"
+  fi
+  # The token goes in hosts.yml (0600), not the keychain: an SSH session, as
+  # herdr and dotfiles update run from another Mac, can't open the keychain, and
+  # gh then reads its token as invalid and private repos stop updating. gh uses
+  # the token under github.com itself, and the keychain only without one; the
+  # copy under users doesn't count. Signing in again with --insecure-storage
+  # writes it there only once the keychain copy is gone, so the fix deletes that
+  if grep -q '^    oauth_token:' "$HOME/.config/gh/hosts.yml" 2>/dev/null; then
+    ok "gh's token is in hosts.yml"
+  elif security find-generic-password -s gh:github.com >/dev/null 2>&1; then
+    bad "gh's token is in the keychain, which SSH sessions can't read" \
+      "t=\$(gh auth token) && security delete-generic-password -s gh:github.com >/dev/null && printf %s \"\$t\" | gh auth login --git-protocol https --insecure-storage --with-token"
   fi
   gh_proto=$(gh config get -h github.com git_protocol 2>/dev/null || true)
   if [[ $gh_proto == "https" ]]; then
