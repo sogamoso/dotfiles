@@ -470,6 +470,18 @@ cmd_doctor() {
   else
     bad "Firewall off" "sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on"
   fi
+  # The disk's encryption is what protects tokens kept in files rather than the
+  # keychain, gh's hosts.yml among them, on a Mac that's lost or taken
+  local filevault
+  filevault=$(fdesetup status 2>/dev/null | head -1)
+  if [[ $filevault == "FileVault is On." ]]; then
+    ok "FileVault on"
+  elif [[ $filevault == *"in progress"* ]]; then
+    ok "FileVault turning on: $filevault"
+  else
+    bad "FileVault off, so files such as gh's token are readable from the disk" \
+      "System Settings → Privacy & Security → FileVault → Turn On"
+  fi
   local fw sync_code
   if fw=$("$HOME/.config/dotfiles/firewall.sh" --check --quiet 2>&1); then ok "$fw"; else bad "$fw" "dotfiles brew"; fi
   # The root daemon that re-allows them after brew autoupdate upgrades
