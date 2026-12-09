@@ -580,16 +580,18 @@ cmd_doctor() {
       bad "$agent integration is ${status:-missing}" "dotfiles reload"
     fi
   done
-  # Long-running agents go on the mini, which every other host reaches from
-  # its own herdr window
-  if ! on_herdr_machine_host; then
-    if herdr machine list --json 2>/dev/null |
-      jq -e --arg host "$HERDR_MACHINE" '.[] | select(.label == $host or .target == $host or .ssh_target == $host)' >/dev/null 2>&1; then
-      ok "$HERDR_MACHINE saved as a herdr machine"
+  # Every Mac reaches the others from its own herdr window, the mini's
+  # long-running agents included
+  local machine machines
+  machines=$(herdr machine list --json 2>/dev/null || true)
+  while IFS= read -r machine; do
+    if jq -e --arg host "$machine" '.[] | select(.label == $host or .target == $host or .ssh_target == $host)' \
+      <<<"$machines" >/dev/null 2>&1; then
+      ok "$machine saved as a herdr machine"
     else
-      bad "$HERDR_MACHINE isn't saved as a herdr machine" "herdr machine add $HERDR_MACHINE"
+      bad "$machine isn't saved as a herdr machine" "herdr machine add $machine"
     fi
-  fi
+  done < <(herdr_other_machines)
   # The brew service herdr's formula used to ship, under either of Homebrew's
   # labels, which preferences.sh removes. Left loaded, it keeps restarting a
   # server the agent then waits on
@@ -687,15 +689,19 @@ cmd_doctor() {
     else
       ok "herdr-core started from this Mac's login session"
     fi
-    # The laptops show the mini in the app's sidebar, as they do in the terminal herdr
-    if (( ! desktop )) && command -v hc >/dev/null 2>&1; then
+    # The app's sidebar shows the other Macs, as the terminal herdr does
+    if command -v hc >/dev/null 2>&1; then
       source "$DOTFILES/install/lib/herdr-plugins.sh"
-      if hc machine ls --json 2>/dev/null |
-        jq -e --arg host "$HERDR_MACHINE" '.machines[] | select((.name // .target // "" | tostring) == $host)' >/dev/null 2>&1; then
-        ok "$HERDR_MACHINE saved in herdr-core"
-      else
-        bad "$HERDR_MACHINE isn't saved in herdr-core, so the Herdr app doesn't show it" "hc machine add $HERDR_MACHINE"
-      fi
+      local core_machine core_machines
+      core_machines=$(hc machine ls --json 2>/dev/null || true)
+      while IFS= read -r core_machine; do
+        if jq -e --arg host "$core_machine" '.machines[] | select((.name // .target // "" | tostring) == $host)' \
+          <<<"$core_machines" >/dev/null 2>&1; then
+          ok "$core_machine saved in herdr-core"
+        else
+          bad "$core_machine isn't saved in herdr-core, so the Herdr app doesn't show it" "hc machine add $core_machine"
+        fi
+      done < <(herdr_other_machines)
     fi
     # app.theme sets the dark half of the shown layout's theme, which Herdr keeps in the layout's state
     app_theme=$(jq -r '.theme | if type == "object" then .dark else . end // empty' \

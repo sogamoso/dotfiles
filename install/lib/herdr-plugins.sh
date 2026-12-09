@@ -25,14 +25,22 @@ herdr_integration_for_tool() {
   esac
 }
 
-# The machine every other host saves in herdr, by its ~/.ssh/config host, and
-# its Tailscale name, which tells install/dotfiles/herdr-machines.sh it's on it
-HERDR_MACHINE="mac-mini"
-HERDR_MACHINE_HOST="sogamoso-m4-mac-mini"
+# The Macs every host saves in herdr, but itself: its ~/.ssh/config host, then
+# its Tailscale name, which tells install/dotfiles/herdr-machines.sh which one
+# it's on
+HERDR_MACHINES=(
+  "mac-mini sogamoso-m4-mac-mini"
+  "macbook-m5 sogamoso-m5-pro-macbook"
+  "macbook-m3 sogamoso-m3-pro-macbook"
+)
 
-# True on the mini itself, by its Tailscale name
-on_herdr_machine_host() {
-  local self
+# The ssh hosts of the machines this host saves, one per line: every one but
+# itself, by its Tailscale name
+herdr_other_machines() {
+  local self entry
   self=$(tailscale status --self --json 2>/dev/null | jq -r '.Self.DNSName // empty' 2>/dev/null || true)
-  [[ ${self%%.*} == "$HERDR_MACHINE_HOST" ]]
+  self=${self%%.*}
+  for entry in "${HERDR_MACHINES[@]}"; do
+    [[ ${entry#* } == "$self" ]] || echo "${entry%% *}"
+  done
 }

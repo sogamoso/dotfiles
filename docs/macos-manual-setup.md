@@ -543,10 +543,11 @@ keeps them in its own settings:
 Rex starts at login (section 3), and its server with it, so a Mac is reachable
 once someone has logged in. It isn't before then, after a restart.
 
-Both Macs also take SSH and mosh through Tailscale SSH, which herdr uses to reach
-the Mac mini as a saved machine (see the README's herdr plugins), and which is
-there as a fallback. That side is automated: `tailscale.sh`, `firewall.sh`, and
-the `mac-mini`, `macbook` and `m3` hosts in `~/.ssh/config`. The SSH rule in the tailnet
+Every Mac also takes SSH and mosh through Tailscale SSH, which herdr uses to
+reach the other Macs as saved machines (see the README's herdr plugins), and
+which is there as a fallback. That side is automated: `tailscale.sh`,
+`firewall.sh`, and the `mac-mini`, `macbook-m5` (or `macbook`) and `macbook-m3`
+(or `m3`) hosts in `~/.ssh/config`. The SSH rule in the tailnet
 policy is `accept`, not `check`: `autogroup:member` into `autogroup:self` as
 `autogroup:nonroot`, so an account reaches only its own devices, never as root,
 and with no browser check. Check mode asked again every 12 hours, which herdr's
