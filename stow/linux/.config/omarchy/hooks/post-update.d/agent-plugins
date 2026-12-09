@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Keep Claude Code and Codex plugins current from the trusted allowlists after
+# `omarchy-update` (which already updates the agent binaries via mise). Held
+# updates from untrusted marketplaces are printed for manual review.
+
+updater="$HOME/.config/agents/update-plugins.sh"
+[[ -x $updater ]] || exit 0
+exec "$updater"
