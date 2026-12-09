@@ -399,6 +399,13 @@ cmd_doctor() {
   [[ $model == *"Mac mini"* ]] && desktop=1
   echo "==> $model ($( (( desktop )) && echo "desktop" || echo "laptop"))"
 
+  echo "==> Resend CLI"
+  if command -v resend >/dev/null 2>&1; then
+    ok "Resend CLI is installed"
+  else
+    bad "Resend CLI isn't installed" "dotfiles brew"
+  fi
+
   echo "==> Tailscale"
   if ! command -v tailscale >/dev/null 2>&1; then
     bad "tailscale isn't installed" "dotfiles brew"

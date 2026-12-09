@@ -1,6 +1,7 @@
 tap "domt4/autoupdate", trusted: true
 tap "FelixKratz/formulae", trusted: true
 tap "nikitabobko/tap", trusted: true
+tap "resend/cli", trusted: true
 
 brew "bat"
 brew "btop"
@@ -25,6 +26,7 @@ brew "mpv"
 brew "neovim"
 brew "pinentry-mac"
 brew "python"
+brew "resend/cli/resend"
 brew "ripgrep"
 brew "starship"
 brew "stow"
