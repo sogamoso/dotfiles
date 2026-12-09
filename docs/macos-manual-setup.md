@@ -546,7 +546,7 @@ once someone has logged in. It isn't before then, after a restart.
 Both Macs also take SSH and mosh through Tailscale SSH, which herdr uses to reach
 the Mac mini as a saved machine (see the README's herdr plugins), and which is
 there as a fallback. That side is automated: `tailscale.sh`, `firewall.sh`, and
-the `mac-mini`/`macbook` hosts in `~/.ssh/config`. The SSH rule in the tailnet
+the `mac-mini`, `macbook` and `m3` hosts in `~/.ssh/config`. The SSH rule in the tailnet
 policy is `accept`, not `check`: `autogroup:member` into `autogroup:self` as
 `autogroup:nonroot`, so an account reaches only its own devices, never as root,
 and with no browser check. Check mode asked again every 12 hours, which herdr's
