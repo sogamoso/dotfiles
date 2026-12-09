@@ -26,15 +26,31 @@ if [[ ! -d "$CONTAINER/Data/Library/Preferences" ]]; then
   exit 0
 fi
 
-defaults write "$DOMAIN" selectedTheme -string "Classic"
-defaults write "$DOMAIN" bgColor -string "#FF000000"
-defaults write "$DOMAIN" fontColor -string "#FFFFFFFF"
-defaults write "$DOMAIN" colorByTemperature -bool false
-defaults write "$DOMAIN" ambientMode -bool false
-defaults write "$DOMAIN" displayMode -string "dualmonitor"
-defaults write "$DOMAIN" dualMonitorSwap -bool true
-defaults write "$DOMAIN" use24HourClock -bool true
-defaults write "$DOMAIN" showFeelsLike -bool true
-defaults write "$DOMAIN" useIpLocationFallback -bool true
+write_preference() {
+  local error
+  if error=$(LC_ALL=C defaults write "$DOMAIN" "$@" 2>&1); then
+    return 0
+  fi
+  printf '%s\n' "$error" >&2
+  # macOS can deny access to the screen saver container even when it exists.
+  case "$error" in
+    *"Could not write domain"*|*"Operation not permitted"*|*"Permission denied"*)
+      log_warn "Skipping the remaining degr settings. Use System Settings → Wallpaper → Screen Saver → degr → Options."
+      exit 0
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+write_preference selectedTheme -string "Classic"
+write_preference bgColor -string "#FF000000"
+write_preference fontColor -string "#FFFFFFFF"
+write_preference colorByTemperature -bool false
+write_preference ambientMode -bool false
+write_preference displayMode -string "dualmonitor"
+write_preference dualMonitorSwap -bool true
+write_preference use24HourClock -bool true
+write_preference showFeelsLike -bool true
+write_preference useIpLocationFallback -bool true
 
 log_success "degr: Classic theme, 24-hour clock, feels-like temperature, clock and temperature swapped across two displays"
