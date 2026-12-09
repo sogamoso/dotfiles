@@ -697,15 +697,18 @@ cmd_doctor() {
     fi
     # A core started over SSH, as the first connection from another Mac starts
     # one when none is running, has no login keychain (herdr#966 for the
-    # terminal herdr); the herdr-core LaunchAgent keeps one ahead. hc server
-    # restart starts it again from the login session and keeps its programs.
+    # terminal herdr); the herdr-core LaunchAgent keeps one ahead. The fix
+    # stops the core and starts the agent in one line: the other Macs reconnect
+    # within seconds and would start it over SSH again, as would any hc call
+    # in between. hc server restart and hc update keep the core's environment,
+    # SSH's included, so neither fixes it.
     local core_pid
     core_pid=$(hc server status --json 2>/dev/null | jq -r '.pid // empty' 2>/dev/null || true)
     if [[ -z $core_pid ]]; then
       ok "Not checked: herdr-core isn't running; the Herdr app or its LaunchAgent starts it"
     elif ps -Eww -o command= -p "$core_pid" 2>/dev/null | grep -q ' SSH_CONNECTION='; then
       bad "herdr-core was started over SSH, so the app's terminals can't reach the login keychain" \
-        "hc server restart"
+        "hc server stop && launchctl kickstart -k gui/$(id -u)/com.sogamoso.herdr-core"
     else
       ok "herdr-core started from this Mac's login session"
     fi
