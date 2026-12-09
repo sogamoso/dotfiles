@@ -54,9 +54,8 @@ package: stow lands a package in one place, and these need two.
 | [sogamoso/skills](https://github.com/sogamoso/skills) | Personal skills | plugin, in Codex only: Claude Code syncs it from the claude.ai account |
 | [sendasorg/cheque](https://github.com/sendasorg/cheque) | cheque: delivering approved Linear issues through Pstack | plugin, for the user in both agents |
 
-All three are cloned over SSH, since they get pushed to (the two sogamoso repos
-are private, cheque is public), so a locked 1Password agent will skip them with a
-warning rather than fail the run.
+All three are cloned over HTTPS (authenticated through `gh`), so an
+unsigned-in GitHub CLI skips them with a warning rather than failing the run.
 A plugin source is registered from its repo's https URL, not its checkout, so
 each agent fetches its own copy and the skills land on a machine that cloned
 nothing. Reading them needs no SSH agent. The clone is there because it's a repo to
@@ -137,7 +136,7 @@ The dotfiles setup (`install/dotfiles/all.sh`) runs these scripts in order:
 | Script | What it does |
 |--------|-------------|
 | `hushlogin.sh` | Suppresses "Last login" terminal message |
-| `git-signing.sh` | Generates a per-machine passphrase-less SSH signing key (`~/.ssh/id_ed25519_git_signing`), registers it on GitHub via `gh` (requesting `admin:ssh_signing_key` when run interactively), and builds `~/.local/state/dotfiles/allowed_signers` from historical keys plus every GitHub signing key |
+| `git-signing.sh` | Generates a per-machine passphrase-less SSH signing key (`~/.ssh/id_ed25519_git_signing`), sets `gh` `git_protocol` to `https`, registers the signing key on GitHub via `gh` (requesting `admin:ssh_signing_key` when run interactively), and builds `~/.local/state/dotfiles/allowed_signers` from historical keys plus every GitHub signing key |
 | `coderabbit.sh` | Configures git filter to strip Coderabbit config from `.gitconfig` |
 | `aerospace-gap.sh` | Configures git filter to pin the sketchybar-rewritten `outer.top` gap |
 | `claude-code.sh` | Installs Claude Code marketplaces, plugins, and configures claude-hud |
