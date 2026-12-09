@@ -1236,6 +1236,24 @@ sys.exit(0 if (s["carbonKeyCode"], s["carbonModifiers"]) == (int(sys.argv[1]), i
   else
     bad "SketchyBar service isn't running" "brew services restart sketchybar"
   fi
+  # An interrupted cask upgrade empties /Applications/<App>.app while holding
+  # the backup in Caskroom (Ventura+ leaves the outer directory to keep app
+  # data). Catch any empty or broken bundle so it doesn't sit unnoticed.
+  local app_bundle broken_apps=()
+  for app_bundle in /Applications/*.app; do
+    [[ -e $app_bundle || -L $app_bundle ]] || continue
+    if [[ -L $app_bundle ]]; then
+      [[ -e $app_bundle ]] || broken_apps+=("$(basename "$app_bundle")")
+    elif [[ ! -f "$app_bundle/Contents/Info.plist" ]]; then
+      broken_apps+=("$(basename "$app_bundle")")
+    fi
+  done
+  if (( ${#broken_apps[@]} )); then
+    bad "Empty or broken app bundle(s) in /Applications: $(printf '%s, ' "${broken_apps[@]}" | sed 's/, $//')" \
+      "dotfiles brew (restores from Caskroom), or brew reinstall --cask --force <cask>"
+  else
+    ok "All /Applications/*.app bundles intact"
+  fi
 
   if (( DOCTOR_FAILED )); then
     echo "==> Problems found; run the → commands above"
