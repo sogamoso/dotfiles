@@ -99,7 +99,7 @@ gh auth login --git-protocol https --insecure-storage --scopes admin:ssh_signing
 dotfiles reload
 ```
 
-`--insecure-storage` keeps the token in `~/.config/gh/hosts.yml` (readable only by you) rather than the login keychain. An SSH session, which is how herdr and `dotfiles update` reach a Mac from another one, can't open the keychain, so gh there reads a keychain token as invalid and the private repos stop updating. `dotfiles doctor` reports it if the CLI is ever signed out, missing the signing-key scope, or keeping its token in the keychain, and gives the command that moves it.
+`--insecure-storage` keeps the token in `~/.config/gh/hosts.yml` (readable only by you) rather than the login keychain. An SSH session, which is how herdr and `dotfiles update` reach a Mac from another one, can't open the keychain, so gh there reads a keychain token as invalid and the private repos stop updating. `dotfiles doctor` reports it if the CLI is ever signed out, missing the signing-key scope, or keeping its token in the keychain, and gives the command that moves it. The file stays on each machine: nothing stows `~/.config/gh`, and `.gitignore` keeps any `gh/hosts.yml` out of the repo should a copy land there.
 
 ---
 

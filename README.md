@@ -136,7 +136,7 @@ The dotfiles setup (`install/dotfiles/all.sh`) runs these scripts in order:
 | Script | What it does |
 |--------|-------------|
 | `hushlogin.sh` | Suppresses "Last login" terminal message |
-| `git-signing.sh` | Generates a per-machine passphrase-less SSH signing key (`~/.ssh/id_ed25519_git_signing`), sets `gh` `git_protocol` to `https`, registers the signing key on GitHub via `gh` (requesting `admin:ssh_signing_key` when run interactively), and builds `~/.local/state/dotfiles/allowed_signers` from historical keys plus every GitHub signing key |
+| `git-signing.sh` | Generates a per-machine passphrase-less SSH signing key (`~/.ssh/id_ed25519_git_signing`), sets `gh` `git_protocol` to `https`, registers the signing key on GitHub via `gh` (signing in when run interactively, with `admin:ssh_signing_key` and the token kept in `~/.config/gh/hosts.yml` rather than the keychain, which SSH sessions can't open), and builds `~/.local/state/dotfiles/allowed_signers` from historical keys plus every GitHub signing key |
 | `coderabbit.sh` | Configures git filter to strip Coderabbit config from `.gitconfig` |
 | `aerospace-gap.sh` | Configures git filter to pin the sketchybar-rewritten `outer.top` gap |
 | `claude-code.sh` | Installs Claude Code marketplaces, plugins, and configures claude-hud |
