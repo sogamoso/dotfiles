@@ -35,6 +35,17 @@ update=$?
 failure=$(grep -E '^==> .*(failed|in the way|No upstream|rewritten|not on |not ahead)' "$LOG" | tail -1 | sed 's/^==> //; s/:$//')
 after=$(git -C "$DOTFILES" rev-parse HEAD 2>/dev/null)
 
+# Every upgrade, from mise up here and from agents-update.sh every four hours,
+# leaves the previous version installed: a month of them came to 17 copies of
+# Claude Code. prune keeps any version a running process or a project's config
+# still uses, so an open session never loses its binary. A failed prune only
+# leaves old copies behind, so it doesn't count against the run.
+{
+  echo
+  echo "=== $(date '+%F %T') mise prune"
+  mise prune --yes
+} >>"$LOG" 2>&1
+
 {
   echo
   echo "=== $(date '+%F %T') dotfiles doctor"
