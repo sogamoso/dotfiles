@@ -1,13 +1,18 @@
 [user]
   name = Sebastian Sogamoso
   email = sebastian@sogamo.so
-  signingkey = ~/.ssh/id_ed25519_git_signing.pub
+  # Private key path (no .pub) so ssh-keygen reads it directly and bypasses
+  # ssh-agent / 1Password — otherwise remote SSH and agent commits block on a
+  # GUI prompt. install/dotfiles/git-signing.sh generates a key per machine.
+  signingkey = ~/.ssh/id_ed25519_git_signing
 
 [gpg]
   format = ssh
 
 [gpg "ssh"]
-  allowedSignersFile = ~/.config/git/allowed_signers
+  # Merged from stowed ~/.config/git/allowed_signers (historical keys) plus
+  # this machine's public signing key by install/dotfiles/git-signing.sh.
+  allowedSignersFile = ~/.local/state/dotfiles/allowed_signers
 
 [commit]
   gpgsign = true

@@ -10,6 +10,7 @@ if [[ -d $HOME/.local/share/mise/shims ]]; then
 fi
 
 bash "$DIR/hushlogin.sh"
+bash "$DIR/git-signing.sh"
 bash "$DIR/coderabbit.sh"
 bash "$DIR/aerospace-gap.sh"
 bash "$DIR/claude-code.sh"
