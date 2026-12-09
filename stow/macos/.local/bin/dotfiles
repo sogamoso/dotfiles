@@ -130,6 +130,9 @@ cmd_stow() {
 
 cmd_reload() {
   cmd_stow
+  # Ensure this machine has its own passphrase-less SSH signing key and an
+  # up-to-date merged allowed_signers file. Instant and idempotent.
+  run "$DOTFILES/install/dotfiles/git-signing.sh"
   # Git filters live in .git/config, which no pull updates, so a changed filter
   # would otherwise only reach this checkout on the next bootstrap. Both scripts
   # just run `git config`, so rerunning them is instant and idempotent.
@@ -924,7 +927,7 @@ cmd_doctor() {
   else
     bad "Not kept in the menu bar: closing its window quits it" "1Password → Settings → General → Keep 1Password in the menu bar"
   fi
-  # git over SSH and commit signing both go through this agent
+  # git over SSH goes through this agent; commit signing uses a per-machine key
   local agent_keys agent_status=0
   agent_keys=$(SSH_AUTH_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ssh-add -l 2>&1) || agent_status=$?
   if (( agent_status == 0 )); then
@@ -1086,6 +1089,60 @@ print("none" if not found else all(b"degr.saver" in c for c in found))
     else
       ok "All ${#LOGIN_ITEMS[@]} open at login"
     fi
+  fi
+
+  echo "==> Git signing"
+  local sign_key="$HOME/.ssh/id_ed25519_git_signing"
+  local sign_pub="$sign_key.pub"
+  local sign_program sign_cfg_key sign_perms
+  sign_program=$(git config --get gpg.ssh.program 2>/dev/null || true)
+  if [[ -z $sign_program ]]; then
+    ok "Uses ssh-keygen directly (not op-ssh-sign)"
+  else
+    bad "gpg.ssh.program is set to $sign_program, which overrides direct ssh-keygen signing" "dotfiles stow"
+  fi
+  sign_cfg_key=$(git config --get user.signingkey 2>/dev/null || true)
+  if [[ $sign_cfg_key == "~/.ssh/id_ed25519_git_signing" || $sign_cfg_key == "$sign_key" ]]; then
+    ok "user.signingkey points to ~/.ssh/id_ed25519_git_signing"
+  else
+    bad "user.signingkey is ${sign_cfg_key:-unset}, not ~/.ssh/id_ed25519_git_signing" "dotfiles stow"
+  fi
+  if [[ ! -f $sign_key || -L $sign_key ]]; then
+    bad "Per-machine signing key $sign_key is missing" "dotfiles reload"
+  else
+    sign_perms=$(stat -f %Lp "$sign_key" 2>/dev/null || true)
+    if [[ $sign_perms == "600" ]]; then
+      ok "Signing key present (0600)"
+    else
+      bad "$sign_key permissions are ${sign_perms:-unknown}, expected 600" "chmod 600 $sign_key"
+    fi
+  fi
+  if [[ -f $sign_pub && ! -L $sign_pub ]]; then
+    local sign_spec sign_allowed="$HOME/.local/state/dotfiles/allowed_signers"
+    sign_spec=$(awk '{print $1 " " $2}' "$sign_pub")
+    if [[ -f $sign_allowed ]] && grep -Fq "$sign_spec" "$sign_allowed"; then
+      ok "allowed_signers includes this machine's key"
+    else
+      bad "allowed_signers is missing this machine's key" "dotfiles reload"
+    fi
+    local gh_signing_keys gh_signing_rc=0
+    gh_signing_keys=$(gh api --paginate user/ssh_signing_keys --jq '.[].key' 2>&1) || gh_signing_rc=$?
+    if (( gh_signing_rc == 0 )); then
+      if grep -Fxq "$sign_spec" <<<"$gh_signing_keys"; then
+        ok "Registered as a GitHub signing key"
+      else
+        bad "This machine's signing key isn't registered on GitHub" "dotfiles reload"
+      fi
+    elif [[ $gh_signing_keys == *"admin:ssh_signing_key"* ]]; then
+      bad "gh lacks admin:ssh_signing_key, so GitHub signing keys can't be checked or uploaded" \
+        "gh auth refresh -h github.com -s admin:ssh_signing_key && dotfiles reload"
+    else
+      local gh_err
+      gh_err=$(grep -m1 '^gh:' <<<"$gh_signing_keys" || head -1 <<<"$gh_signing_keys" | sed 's/^ *//')
+      ok "GitHub signing key registration not checked: ${gh_err:-unavailable}"
+    fi
+  else
+    bad "Public signing key $sign_pub is missing or still a stow symlink" "dotfiles reload"
   fi
 
   echo "==> GitHub CLI"
