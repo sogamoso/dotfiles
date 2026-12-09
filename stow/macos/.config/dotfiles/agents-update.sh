@@ -10,8 +10,9 @@
 # reach it unattended. Plugins from any other marketplace are held: the job
 # refreshes their catalogs (a fetch, which installs and runs nothing) and
 # notifies once per new version, so I can read the change and run
-# `claude plugin update <id>` myself. settings.json turns Claude's own
-# autoUpdate on for the same allowlist only. Failures notify and open the log.
+# `claude plugin update <id>` myself. settings.json omits autoUpdate so Claude
+# leaves third-party marketplaces off by default and this allowlist stays the
+# single source of truth. Failures notify and open the log.
 set -uo pipefail
 
 GROUP_ID="dotfiles-agents-update"

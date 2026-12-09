@@ -60,22 +60,19 @@
       "source": {
         "source": "github",
         "repo": "cursor/plugins"
-      },
-      "autoUpdate": true
+      }
     },
     "claude-hud": {
       "source": {
         "source": "github",
         "repo": "jarrodwatts/claude-hud"
-      },
-      "autoUpdate": false
+      }
     },
     "sendas": {
       "source": {
         "source": "github",
         "repo": "sendasorg/cheque"
-      },
-      "autoUpdate": true
+      }
     }
   },
   "tui": "fullscreen",
