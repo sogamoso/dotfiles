@@ -941,7 +941,7 @@ cmd_doctor() {
   else
     bad "Not kept in the menu bar: closing its window quits it" "1Password → Settings → General → Keep 1Password in the menu bar"
   fi
-  # git over SSH goes through this agent; commit signing uses a per-machine key
+  # Serves non-GitHub SSH hosts; GitHub Git auth uses gh over HTTPS and commit signing uses a per-machine key
   local agent_keys agent_status=0
   agent_keys=$(SSH_AUTH_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ssh-add -l 2>&1) || agent_status=$?
   if (( agent_status == 0 )); then
@@ -1162,13 +1162,24 @@ print("none" if not found else all(b"degr.saver" in c for c in found))
   echo "==> GitHub CLI"
   # Only a missing login fails: an expired token or no network reads the same as
   # a keychain the daily agent can't open
-  local gh_out
+  local gh_out gh_proto
   if gh_out=$(gh auth status --hostname github.com 2>&1); then
     ok "Signed in"
   elif [[ $gh_out == *"not logged into"* ]]; then
-    bad "Not signed in" "gh auth login"
+    bad "Not signed in" "gh auth login --git-protocol https -s admin:ssh_signing_key"
   else
     ok "Not checked: $(head -1 <<<"$gh_out" | sed 's/^ *//')"
+  fi
+  gh_proto=$(gh config get -h github.com git_protocol 2>/dev/null || true)
+  if [[ $gh_proto == "https" ]]; then
+    ok "git_protocol is https"
+  else
+    bad "git_protocol is ${gh_proto:-unset}, not https" "dotfiles reload"
+  fi
+  if git config --get-all 'url.https://github.com/.insteadOf' 2>/dev/null | grep -Fxq 'git@github.com:'; then
+    ok "GitHub SSH URLs rewrite to HTTPS"
+  else
+    bad "GitHub SSH URLs aren't rewritten to HTTPS" "dotfiles stow"
   fi
 
   echo "==> Mail"
