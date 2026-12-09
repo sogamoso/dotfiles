@@ -591,10 +591,14 @@ steps need a person, once per machine:
    t3 pair
    ```
 
-   Open the `t3code://` link it prints (or `open` it). T3 Code's own triage
-   does the same if the app reports it can't reach a server. The pairing
-   comes with a 30-day expiry; `dotfiles doctor` warns three days before it,
-   and the same command pairs the app again.
+   Open the `t3code://` link it prints (or `open` it, in single quotes, since
+   zsh reads its `?` as a wildcard). T3 Code's own triage does the same if
+   the app reports it can't reach a server. The pairing comes with a 30-day
+   expiry, and `dotfiles doctor` warns three days before it. To renew, run
+   `t3 pair` again, but don't open its link: the app already has this Mac
+   saved and refuses to add it twice. Instead, in Settings → Environments →
+   this Mac, add a route with the `http://127.0.0.1:…/pair#token=…` pairing
+   URL it prints. Either link lasts 5 minutes.
 
 The same two steps apply on Omarchy, after running `install/dotfiles/t3-code.sh`
 there.

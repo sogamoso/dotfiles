@@ -860,7 +860,8 @@ cmd_doctor() {
       else
         t3_app_left=$(( ($(date -j -u -f "%Y-%m-%dT%H:%M:%S" "${t3_app_expiry%%.*}" +%s 2>/dev/null || echo 0) - $(date +%s)) / 86400 ))
         if (( t3_app_left < 3 )); then
-          bad "T3 Code's app pairing with this Mac expires in under 3 days" "t3 pair, then open its t3code:// link with T3 Code open"
+          bad "T3 Code's app pairing with this Mac expires in under 3 days" \
+            "t3 pair, then add its http://127.0.0.1 pairing URL as a route in T3 Code → Settings → Environments → this Mac"
         else
           ok "T3 Code's app paired with this Mac's service ($t3_app_left days left)"
         fi
