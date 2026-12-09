@@ -92,13 +92,14 @@ The menu bar is set to auto-hide, so SketchyBar owns the top strip and the syste
 
 ## 5. Authenticate GitHub CLI
 
-Open a terminal and run:
+`install/dotfiles/git-signing.sh` prompts for `gh auth login` (with the `admin:ssh_signing_key` scope so it can register this machine's Git signing key on GitHub) when run interactively during bootstrap. If you skipped it or need to sign in again, run:
 
 ```
-gh auth login
+gh auth login --git-protocol ssh --scopes admin:ssh_signing_key --skip-ssh-key
+dotfiles reload
 ```
 
-`dotfiles doctor` reports it if the CLI is ever signed out.
+`dotfiles doctor` reports it if the CLI is ever signed out or missing the signing-key scope.
 
 ---
 
@@ -436,13 +437,13 @@ System Settings → Notifications → **terminal-notifier** → enable **Allow N
 2. **SSH Agent** → enable **Use the SSH Agent** (or click **Set up the SSH Agent** on a fresh install). If it offers to edit `~/.ssh/config`, skip that — the stowed config already points `IdentityAgent` at 1Password's socket and includes its bookmarks file. Then under **Advanced**:
    - **Ask approval for each new** → application
    - **Remember key approval** → until 1Password quits
-   - **Display key names when authorizing connections** → on. Only item titles are stored unencrypted, and seeing which key a prompt is for (e.g. the signing key during a plain `git fetch`) is what makes an unexpected request stand out.
+   - **Display key names when authorizing connections** → on. Only item titles are stored unencrypted, and seeing which key a prompt is for makes an unexpected request stand out.
    - **Generate SSH config file with bookmarked hosts** → on. 1Password writes `~/.ssh/1Password/config`, which the stowed `~/.ssh/config` includes.
    - **Open SSH URLs with** → Ghostty
 3. **Developer Integrations** → enable **Integrate with 1Password CLI** and **Integrate with MCP clients**. Leave **Integrate with 1Password SDKs** and **Provision OpenShell providers** off.
 4. **Watchtower** → enable **SSH keys** and **.env files**
 
-The SSH agent serves the keys behind `git` over SSH and commit signing (`~/.ssh/id_ed25519_git_signing.pub`). The CLI integration is what lets bootstrap read the ui.sh token; if it was off during bootstrap, rerun `bash install/dotfiles/uidotsh.sh`.
+The SSH agent serves the SSH authentication keys behind `git` over SSH. Commit signing does not go through 1Password: `install/dotfiles/git-signing.sh` generates a per-machine, passphrase-less signing-only key (`~/.ssh/id_ed25519_git_signing`) and registers it on GitHub via `gh` (requesting the `admin:ssh_signing_key` scope if needed) so remote SSH and agent commits never block on a 1Password prompt. The CLI integration is what lets bootstrap read the ui.sh token; if it was off during bootstrap, rerun `bash install/dotfiles/uidotsh.sh`.
 
 1Password → Settings → General → enable **Keep 1Password in the menu bar** (1Password needs it for Touch ID, Quick Access and the SSH agent too), and set **Click the icon to** → **Show the main window**. With it off, closing the main window (the red button, or Option + W) quits 1Password outright, and the next launch asks for the password again. With it on, closing only hides the window and 1Password keeps running: the menu bar icon brings the window back, and Option + Shift + / opens Quick Access (section 7).
 

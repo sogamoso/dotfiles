@@ -26,7 +26,7 @@ stow/
   mise/                    # mise config (node + ruby via latest); the macOS agents and tools are in macos/.config/mise/conf.d
   nvim/                    # Neovim plugin overrides
   ruby/                    # .gemrc, .irbrc, .default-gems
-  ssh/                     # SSH client config + signing key
+  ssh/                     # SSH client config
   zsh/                     # .zshrc, .zprofile, the zsh port of Omarchy's shell, supplement + per-tool aliases (macOS; bash twin lives in linux/)
 ```
 
@@ -120,9 +120,9 @@ A `dotfiles` command is installed to `~/.local/bin/dotfiles` for day-to-day main
 | `dotfiles pull` | Fetch and fast-forward only (`git merge --ff-only`, never `git pull`'s rebase), refusing when local commits or a rewritten upstream are in the way |
 | `dotfiles brew` | Sync Brewfile via `brew bundle`, keep brew autoupdate current |
 | `dotfiles stow` | Re-stow all packages |
-| `dotfiles reload` | Re-stow, reapply the git filters and Grok's theme and auto mode, relink skills, move Omarchy's agent usage collectors to their pinned commit, reload SketchyBar, sync the AeroSpace gap and reload AeroSpace, restart a stale herdr server, relink the herdr plugins and integrations, save the Mac mini as a herdr machine, pick T3 Code's theme, pick the Herdr app's theme if it's open, rebuild Neovim.app, install any missing app Homebrew has no cask for |
+| `dotfiles reload` | Re-stow, ensure the per-machine git signing key and `allowed_signers`, reapply the git filters and Grok's theme and auto mode, relink skills, move Omarchy's agent usage collectors to their pinned commit, reload SketchyBar, sync the AeroSpace gap and reload AeroSpace, restart a stale herdr server, relink the herdr plugins and integrations, save the Mac mini as a herdr machine, pick T3 Code's theme, pick the Herdr app's theme if it's open, rebuild Neovim.app, install any missing app Homebrew has no cask for |
 | `dotfiles status` | Branch, ahead/behind, dirty files |
-| `dotfiles doctor` | Check this Mac's setup (Tailscale, SSH, firewall, agents, ui.sh skills, herdr plugins and service, the Herdr app, T3 Code, Omarchy's agent usage collectors, stow links, 1Password, keyboard shortcuts, the screen saver, web apps, login items, GitHub CLI, mailto, Screen Sharing, LanguageTool, CleanShot, Grok's theme and auto mode, Codex's auto-review, brew autoupdate, the SketchyBar service) and print the fix for anything wrong. Also runs at the end of bootstrap and of `dotfiles update` |
+| `dotfiles doctor` | Check this Mac's setup (Tailscale, SSH, firewall, agents, ui.sh skills, herdr plugins and service, the Herdr app, T3 Code, Omarchy's agent usage collectors, stow links, 1Password, keyboard shortcuts, the screen saver, web apps, login items, Git signing, GitHub CLI, mailto, Screen Sharing, LanguageTool, CleanShot, Grok's theme and auto mode, Codex's auto-review, brew autoupdate, the SketchyBar service) and print the fix for anything wrong. Also runs at the end of bootstrap and of `dotfiles update` |
 | `dotfiles omarchy-downstream-candidates` | Review what changed in Omarchy since the last review and which of it to port, in a session with the default agent (`dotfiles agent`), following the `omarchy-downstream` skill in `.agents/skills/`. `--list` prints the raw changes: new and removed key bindings, commits touching what the macOS side ports, files added or removed outside the areas set aside as Linux-only, new migrations that mention something used here, other commits whose title mentions something used here, any Omarchy area not yet classified as ported or skipped, and any listed area Omarchy no longer has. `--classification` prints only those last two checks, and exits 1 when either finds something. `--mark-reviewed` records the review in `.omarchy-reviewed` |
 | `dotfiles agent [<name> \| run [--pick] [--prompt <text>]]` | Show or set the default coding agent, like Omarchy's `omarchy default agent`, with the same names (`gemini` picks Antigravity, `cursor` the Cursor CLI). `run` launches it with Omarchy's flags for that agent, as the `a` alias does; `--pick` asks for one when none is set, which is how `Option + Shift + Ctrl + A` opens it. The herdr layouts use it when no agent is given |
 | `dotfiles edit` | Open the repo in `$VISUAL` |
@@ -137,6 +137,7 @@ The dotfiles setup (`install/dotfiles/all.sh`) runs these scripts in order:
 | Script | What it does |
 |--------|-------------|
 | `hushlogin.sh` | Suppresses "Last login" terminal message |
+| `git-signing.sh` | Generates a per-machine passphrase-less SSH signing key (`~/.ssh/id_ed25519_git_signing`), registers it on GitHub via `gh` (requesting `admin:ssh_signing_key` when run interactively), and builds `~/.local/state/dotfiles/allowed_signers` from historical keys plus every GitHub signing key |
 | `coderabbit.sh` | Configures git filter to strip Coderabbit config from `.gitconfig` |
 | `aerospace-gap.sh` | Configures git filter to pin the sketchybar-rewritten `outer.top` gap |
 | `claude-code.sh` | Installs Claude Code marketplaces, plugins, and configures claude-hud |
