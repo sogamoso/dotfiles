@@ -5,3 +5,7 @@
 .omarchy-upstream/
 .omarchy-nonce
 .omarchy-probe-*.txt
+
+# gh's sign-in token, kept in hosts.yml on each machine: never commit one,
+# wherever a copy of ~/.config/gh might land
+**/gh/hosts.yml
