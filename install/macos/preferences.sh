@@ -262,21 +262,29 @@ else
   done
 fi
 
-# The mini runs herdr's server from a LaunchAgent of its own, in this login
-# session so its panes can reach the keychain; the other Macs keep the brew
-# service (see HERDR_LAUNCHD_ISSUE in install/lib/herdr-plugins.sh). A server
-# already running, as a remote attach starts one, holds the socket until
-# `herdr server stop`, after which launchd starts this one.
-# The Herdr app's core gets the same treatment, for the same reason, in
-# com.sogamoso.herdr-core; the laptops' cores start with their app.
+# Every Mac runs herdr's server from a LaunchAgent of its own, in this login
+# session so its panes can reach the keychain (see herdr-server.sh); herdr's
+# formula no longer ships a brew service. The one it used to ship is removed,
+# since it would keep restarting a server this agent then waits on. Removing
+# it ends the server it ran, and every pane with it; the integrations bring
+# the agents back. A server already running, as a remote attach starts one,
+# holds the socket until `herdr server stop`, after which launchd starts this
+# one.
+# Homebrew has labelled its services both ways.
+for label in homebrew.mxcl.herdr sh.brew.herdr; do
+  if launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1 || [[ -e $HOME/Library/LaunchAgents/$label.plist ]]; then
+    launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+    rm -f "$HOME/Library/LaunchAgents/$label.plist"
+  fi
+done
+reload_agent com.sogamoso.herdr-server
+# The Herdr app's core gets the same treatment on the mini, for the same
+# reason, in com.sogamoso.herdr-core; the laptops' cores start with their app.
 if $is_mac_mini; then
-  reload_agent com.sogamoso.herdr-server
   reload_agent com.sogamoso.herdr-core
 else
-  for label in com.sogamoso.herdr-server com.sogamoso.herdr-core; do
-    launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
-    launchctl disable "gui/$(id -u)/$label"
-  done
+  launchctl bootout "gui/$(id -u)/com.sogamoso.herdr-core" 2>/dev/null || true
+  launchctl disable "gui/$(id -u)/com.sogamoso.herdr-core"
 fi
 
 # Apply user key remappings via hidutil at login (Lofree mic-mute → F18), check

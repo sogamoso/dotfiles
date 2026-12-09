@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# herdr's server for the Mac mini's LaunchAgent (com.sogamoso.herdr-server),
-# running in the GUI login session.
+# herdr's server for every Mac's LaunchAgent (com.sogamoso.herdr-server),
+# running in the GUI login session. herdr's formula no longer ships a brew
+# service, and this one also keeps the server out of SSH logins.
 #
-# Left to herdr, the mini's server starts with the first remote attach, inside
-# that Tailscale SSH login, whose securityd session has no login keychain, and
+# Left to herdr, the server starts with the first remote attach, inside that
+# Tailscale SSH login, whose securityd session has no login keychain, and
 # every pane inherits that: cursor-agent reports the keychain locked and
 # Claude Code can't read its credentials (herdr#966). A GUI-session LaunchAgent
 # has the keychain, but herdr counts a server as able to outlive an SSH drop
 # only when it leads a session of its own, as its auto-started one does, and
-# otherwise offers a restart on every attach from a saved machine (herdr#4205).
+# otherwise offers a restart on every attach from a saved machine (herdr#4205),
+# which matters on the mini, the machine the others save.
 # launchd's child is already a process group leader, which setsid refuses, so
 # the server is forked into a new session and this process stays for launchd
 # to track, passing on its termination and exiting with the server's status.
