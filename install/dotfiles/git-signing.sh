@@ -42,6 +42,12 @@ interactive=0
 
 gh_keys=""
 if command -v gh >/dev/null 2>&1; then
+  # Match .gitconfig's HTTPS rewrite so `gh repo clone` and other gh commands
+  # default to HTTPS natively on every machine.
+  if [[ $(gh config get git_protocol 2>/dev/null || true) != "https" ]]; then
+    gh config set git_protocol https >/dev/null 2>&1 || true
+  fi
+
   gh_status=""
   gh_status_rc=0
   gh_status=$(gh auth status --hostname github.com 2>&1) || gh_status_rc=$?
@@ -49,17 +55,20 @@ if command -v gh >/dev/null 2>&1; then
   if (( gh_status_rc != 0 )) && [[ $gh_status == *"not logged into"* ]]; then
     if (( interactive )); then
       log_heading "Signing in to GitHub CLI to register the signing key..."
-      if gh auth login --hostname github.com --git-protocol ssh --scopes admin:ssh_signing_key --skip-ssh-key; then
+      if gh auth login --hostname github.com --git-protocol https --scopes admin:ssh_signing_key; then
         gh_status_rc=0
       else
         log_warn "GitHub CLI login skipped; rerun dotfiles reload once signed in to register $PUB"
       fi
     else
-      log_warn "GitHub CLI isn't signed in; run gh auth login -s admin:ssh_signing_key && dotfiles reload to register $PUB"
+      log_warn "GitHub CLI isn't signed in; run gh auth login --git-protocol https -s admin:ssh_signing_key && dotfiles reload to register $PUB"
     fi
   fi
 
   if (( gh_status_rc == 0 )); then
+    if [[ $(gh config get -h github.com git_protocol 2>/dev/null || true) != "https" ]]; then
+      gh config set -h github.com git_protocol https >/dev/null 2>&1 || true
+    fi
     gh_out=""
     gh_rc=0
     gh_out=$(gh api --paginate user/ssh_signing_keys --jq '.[].key' 2>&1) || gh_rc=$?

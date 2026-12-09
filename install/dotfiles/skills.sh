@@ -3,24 +3,23 @@ set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/log.sh"
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/link-skills.sh"
 
-OWN_URL="git@github.com:sogamoso/skills.git"
+OWN_URL="https://github.com/sogamoso/skills.git"
 # Not SKILLS_DIR — that name is read by the skills repo's own install.sh as the
 # symlink *target*, and would send skills into this checkout instead of ~/.claude/skills.
 OWN_DIR="${SKILLS_REPO_DIR:-$HOME/Work/sogamoso/skills}"
 
-CHEQUE_URL="git@github.com:sendasorg/cheque.git"
+CHEQUE_URL="https://github.com/sendasorg/cheque.git"
 CHEQUE_DIR="${CHEQUE_REPO_DIR:-$HOME/Work/sendasorg/cheque}"
 
 # The ui.sh stubs live in a private repo: the ui.sh license forbids
 # redistributing what it scaffolds, and this one is public.
-UIDOTSH_URL="git@github.com:sogamoso/uidotsh-archive.git"
+UIDOTSH_URL="https://github.com/sogamoso/uidotsh-archive.git"
 UIDOTSH_DIR="${UIDOTSH_ARCHIVE_DIR:-$HOME/Work/sogamoso/uidotsh-archive}"
 
-# All three repos are cloned over SSH because they get pushed to, so a
-# locked 1Password agent is a failure mode: BatchMode turns it into a fast
-# failure instead of a bootstrap-blocking prompt, and accept-new does the same
-# for the host key on a machine with no known_hosts yet.
-export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new"
+# All three repos authenticate over HTTPS via gh, so an unsigned-in GitHub CLI
+# or locked keychain is a failure mode: GIT_TERMINAL_PROMPT=0 turns it into a
+# fast failure instead of a bootstrap-blocking credential prompt.
+export GIT_TERMINAL_PROMPT=0
 
 log_heading "Installing agent skills..."
 
@@ -48,7 +47,7 @@ sync_checkout() {
     return 0
   fi
   log_warn "$label: couldn't clone $url, skipping"
-  [[ $url == git@* ]] && log_item "Unlock 1Password and enable its SSH agent, then rerun bootstrap"
+  log_item "Sign in with gh auth login, then rerun bootstrap"
   return 1
 }
 
@@ -141,8 +140,7 @@ fi
 
 # cheque, the Sendas plugin for delivering Linear issues through Pstack. It
 # isn't on claude.ai, so both agents install it from the repo, for the user
-# rather than per project as its README does for teams. The repo is public, but
-# cloned over SSH like the others because it gets pushed to.
+# rather than per project as its README does for teams.
 if sync_checkout "$CHEQUE_URL" "$CHEQUE_DIR" "sendasorg/cheque"; then
   add_source "$CHEQUE_DIR" "$CHEQUE_DIR" "sendasorg/cheque" "$CHEQUE_URL"
 fi

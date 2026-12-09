@@ -40,5 +40,19 @@
   # that are patch-equivalent to the new history instead of refusing to merge.
   rebase = true
 
+# Route all GitHub Git operations over HTTPS (authenticated by gh) rather than
+# SSH/1Password so remote fetches and pushes from Rex, herdr and T3 Code never
+# block on a 1Password prompt, without rewriting existing repo remotes.
+[url "https://github.com/"]
+  insteadOf = git@github.com:
+  insteadOf = ssh://git@github.com/
+
+[credential "https://github.com"]
+  helper =
+  helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+  helper =
+  helper = !gh auth git-credential
+
 [include]
   path = ~/.config/git/config.macos
