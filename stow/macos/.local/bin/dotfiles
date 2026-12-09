@@ -1160,15 +1160,21 @@ print("none" if not found else all(b"degr.saver" in c for c in found))
   fi
 
   echo "==> GitHub CLI"
-  # Only a missing login fails: an expired token or no network reads the same as
-  # a keychain the daily agent can't open
+  # gh reports a keychain it can't open, over SSH or from a background agent,
+  # as an invalid token, so an invalid token fails only when gh could read it.
+  # No network isn't checked either
   local gh_out gh_proto
   if gh_out=$(gh auth status --hostname github.com 2>&1); then
     ok "Signed in"
   elif [[ $gh_out == *"not logged into"* ]]; then
     bad "Not signed in" "gh auth login --git-protocol https -s admin:ssh_signing_key"
+  elif [[ $gh_out == *" is invalid"* ]] && [[ -n $(gh auth token --hostname github.com 2>/dev/null) ]]; then
+    bad "GitHub rejects gh's token, so private repos and gh can't reach GitHub" \
+      "gh auth login --git-protocol https -s admin:ssh_signing_key"
+  elif [[ $gh_out == *" is invalid"* ]]; then
+    ok "Not checked: gh can't read its token from the keychain here"
   else
-    ok "Not checked: $(head -1 <<<"$gh_out" | sed 's/^ *//')"
+    ok "Not checked: $(grep -m1 -E '^ *X ' <<<"$gh_out" | sed 's/^ *X *//' || head -1 <<<"$gh_out")"
   fi
   gh_proto=$(gh config get -h github.com git_protocol 2>/dev/null || true)
   if [[ $gh_proto == "https" ]]; then
