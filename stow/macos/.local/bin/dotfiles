@@ -300,6 +300,9 @@ cmd_status() {
 # mini, sleep-if-idle crashing on every run. Each check names its fix, and the
 # exit status says whether anything failed.
 TAILSCALE_LOGIN="sebastian@sogamo.so"
+# The Mac mini's Tailscale name; Rex's server joins as a node of its own, named
+# after it with -rex
+TAILSCALE_MINI="sogamoso-m4-mac-mini"
 DOCTOR_FAILED=0
 
 ok() { echo "  ✓ $1"; }
@@ -430,6 +433,27 @@ cmd_doctor() {
       bad "A user-level tailscale LaunchAgent sits beside the root daemon" "brew services stop tailscale"
     else
       ok "tailscaled runs only as the root daemon"
+    fi
+    # The mini runs agents with no one in front of it. An expired key drops it
+    # off the tailnet until someone signs in there, taking herdr's connection
+    # from the laptops and Rex from the phone with it. Only the admin console
+    # can turn expiry off, so every Mac checks the mini's nodes as peers.
+    if [[ $state == "Running" ]]; then
+      local node expiry
+      for node in "$TAILSCALE_MINI" "$TAILSCALE_MINI-rex"; do
+        expiry=$(tailscale status --json 2>/dev/null | jq -r --arg node "$node" '
+          [.Self, (.Peer // {} | .[])] | map(select((.DNSName // "") | startswith($node + ".")))
+          | if length == 0 then "missing" else (.[0].KeyExpiry // "off") end')
+        case $expiry in
+          off) ok "$node key expiry off" ;;
+          missing)
+            # Rex's node exists only where Rex's server signed in
+            [[ $node == "$TAILSCALE_MINI" ]] && bad "$node isn't on the tailnet" "Sign in to Tailscale on the Mac mini"
+            ;;
+          *) bad "$node key expires ${expiry%%T*}" \
+            "https://login.tailscale.com/admin/machines → $node → ⋯ → Disable key expiry" ;;
+        esac
+      done
     fi
   fi
 
