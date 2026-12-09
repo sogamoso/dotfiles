@@ -2,7 +2,7 @@
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/log.sh"
 
-# Saves every other Mac (the mini and both MacBooks) as a herdr machine, so
+# Saves every other Mac (mini, m5 and m3) as a herdr machine, so
 # their workspaces and agents show in the same herdr window: long-running
 # agents go on the mini, which keeps them running when a laptop sleeps or shuts
 # down. Each target is a host from the stowed ~/.ssh/config, reached through
@@ -13,15 +13,33 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/herdr-plugins.sh"
 
 command -v herdr >/dev/null || command -v hc >/dev/null || exit 0
 
-machines=()
-while IFS= read -r machine; do
-  machines+=("$machine")
+entries=()
+while IFS= read -r entry; do
+  entries+=("$entry")
 done < <(herdr_other_machines)
-(( ${#machines[@]} )) || exit 0
+(( ${#entries[@]} )) || exit 0
 
 log_heading "Saving herdr machines..."
 
-for machine in "${machines[@]}"; do
+for entry in "${entries[@]}"; do
+  read -r machine former <<<"$entry"
+  # A machine saved under a former name goes, so the new one doesn't sit
+  # beside it; the agents running there carry on
+  for old in $former; do
+    if command -v herdr >/dev/null; then
+      id=$(herdr machine list --json 2>/dev/null |
+        jq -r --arg host "$old" '.[] | select(.label == $host or .target == $host) | .id' 2>/dev/null | head -n 1 || true)
+      if [[ -n $id ]] && herdr machine remove "$id" </dev/null >/dev/null 2>&1; then
+        log_item "$old removed, saved again as $machine"
+      fi
+    fi
+    if command -v hc >/dev/null && hc machine ls --json 2>/dev/null |
+      jq -e --arg host "$old" '.machines[] | select(.name == $host)' >/dev/null 2>&1 &&
+      hc machine rm "$old" </dev/null >/dev/null 2>&1; then
+      log_item "$old removed from herdr-core, saved again as $machine"
+    fi
+  done
+
   if command -v herdr >/dev/null; then
     if herdr machine list --json 2>/dev/null |
       jq -e --arg host "$machine" '.[] | select(.label == $host or .target == $host or .ssh_target == $host)' >/dev/null 2>&1; then

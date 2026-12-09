@@ -582,9 +582,9 @@ cmd_doctor() {
   done
   # Every Mac reaches the others from its own herdr window, the mini's
   # long-running agents included
-  local machine machines
+  local machine machines former
   machines=$(herdr machine list --json 2>/dev/null || true)
-  while IFS= read -r machine; do
+  while read -r machine former; do
     if jq -e --arg host "$machine" '.[] | select(.label == $host or .target == $host or .ssh_target == $host)' \
       <<<"$machines" >/dev/null 2>&1; then
       ok "$machine saved as a herdr machine"
@@ -692,9 +692,9 @@ cmd_doctor() {
     # The app's sidebar shows the other Macs, as the terminal herdr does
     if command -v hc >/dev/null 2>&1; then
       source "$DOTFILES/install/lib/herdr-plugins.sh"
-      local core_machine core_machines
+      local core_machine core_machines core_former
       core_machines=$(hc machine ls --json 2>/dev/null || true)
-      while IFS= read -r core_machine; do
+      while read -r core_machine core_former; do
         if jq -e --arg host "$core_machine" '.machines[] | select((.name // .target // "" | tostring) == $host)' \
           <<<"$core_machines" >/dev/null 2>&1; then
           ok "$core_machine saved in herdr-core"
