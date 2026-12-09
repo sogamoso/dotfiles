@@ -500,10 +500,10 @@ cmd_doctor() {
   [[ -r ${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/uidotsh.env ]] &&
     doctor_agent_loaded com.sogamoso.uidotsh-token
   # herdr's server on every Mac: SSH and mosh logins land in herdr, so a stopped
-  # server locks them out. The Herdr app's core only on the mini; the other
-  # Macs let the app start it
+  # server locks them out. The Herdr app's core too, so a connection from
+  # another Mac never starts it over SSH
   doctor_agent_loaded com.sogamoso.herdr-server
-  (( desktop )) && doctor_agent_loaded com.sogamoso.herdr-core
+  doctor_agent_loaded com.sogamoso.herdr-core
   local label
   for label in com.sogamoso.workhours.caffeinate-watch com.sogamoso.workhours.caffeinate-run com.sogamoso.workhours.sleep-if-idle; do
     if (( desktop )); then
@@ -695,21 +695,17 @@ cmd_doctor() {
     else
       bad "Herdr app settings differ: $app_drift" "install/macos/herdr-app.sh"
     fi
-    # A core started over SSH, as the first connection from a laptop starts one
-    # on the mini when none is running, has no login keychain (herdr#966 for
-    # the terminal herdr); the mini's herdr-core LaunchAgent keeps one ahead
+    # A core started over SSH, as the first connection from another Mac starts
+    # one when none is running, has no login keychain (herdr#966 for the
+    # terminal herdr); the herdr-core LaunchAgent keeps one ahead. hc server
+    # restart starts it again from the login session and keeps its programs.
     local core_pid
     core_pid=$(hc server status --json 2>/dev/null | jq -r '.pid // empty' 2>/dev/null || true)
     if [[ -z $core_pid ]]; then
       ok "Not checked: herdr-core isn't running; the Herdr app or its LaunchAgent starts it"
     elif ps -Eww -o command= -p "$core_pid" 2>/dev/null | grep -q ' SSH_CONNECTION='; then
-      if (( desktop )); then
-        bad "herdr-core was started over SSH, so the app's terminals can't reach the login keychain" \
-          "hc server stop, then launchctl kickstart -k gui/$(id -u)/com.sogamoso.herdr-core"
-      else
-        bad "herdr-core was started over SSH, so the app's terminals can't reach the login keychain" \
-          "hc server stop, then open Herdr"
-      fi
+      bad "herdr-core was started over SSH, so the app's terminals can't reach the login keychain" \
+        "hc server restart"
     else
       ok "herdr-core started from this Mac's login session"
     fi

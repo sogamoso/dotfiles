@@ -278,14 +278,12 @@ for label in homebrew.mxcl.herdr sh.brew.herdr; do
   fi
 done
 reload_agent com.sogamoso.herdr-server
-# The Herdr app's core gets the same treatment on the mini, for the same
-# reason, in com.sogamoso.herdr-core; the laptops' cores start with their app.
-if $is_mac_mini; then
-  reload_agent com.sogamoso.herdr-core
-else
-  launchctl bootout "gui/$(id -u)/com.sogamoso.herdr-core" 2>/dev/null || true
-  launchctl disable "gui/$(id -u)/com.sogamoso.herdr-core"
-fi
+# The Herdr app's core gets the same treatment, for the same reason, in
+# com.sogamoso.herdr-core. Every Mac saves the others, so on any of them the
+# first connection from another Mac would otherwise start the core over SSH
+# before the app does. reload_agent re-enables the label the laptops used to
+# disable.
+reload_agent com.sogamoso.herdr-core
 
 # Apply user key remappings via hidutil at login (Lofree mic-mute → F18), check
 # daily that brew autoupdate hasn't left tailscaled or mosh-server blocked, run
