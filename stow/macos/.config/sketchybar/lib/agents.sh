@@ -6,14 +6,16 @@
 # tierLabel, usageStatusText, limits as [{label, title, percent 0..1,
 # resetsAt}], limitsStale, limitsFetchedAt, balance and the local stats block.
 # Omarchy's own collectors print them, run from the pinned checkout that
-# install/macos/omarchy-agents.sh keeps at Omarchy's own path. Three agents
+# install/macos/omarchy-agents.sh keeps at Omarchy's own path. Four agents
 # need help: Cursor keeps its token in the keychain, where Omarchy's collector
 # doesn't look, so the collector is handed it through the CURSOR_AUTH_TOKEN
 # its contract names; Claude Code keeps its sign-in there too, with no such
 # variable, so claude-collector.py runs its collector with the keychain
-# answering for ~/.claude/.credentials.json; Gemini CLI has no collector, so
-# agents_gemini fetches its limits and agents_record wraps them into the same
-# shape.
+# answering for ~/.claude/.credentials.json; Antigravity stores its sign-in in
+# the keychain rather than Linux's Secret Service, so agy-collector.py answers
+# its secret-tool lookup from the keychain and guards browser opens and lazy
+# shims; Gemini CLI has no collector, so agents_gemini fetches its limits and
+# agents_record wraps them into the same shape.
 
 OMARCHY_PATH=${OMARCHY_PATH:-$HOME/.local/share/omarchy}
 export OMARCHY_PATH
@@ -73,6 +75,8 @@ agents_collector() {
       perl -e 'alarm shift; exec @ARGV' 90 "$AGENTS_PYTHON" "$collector" "$@" 2>/dev/null
   elif [[ $id == claude ]]; then
     perl -e 'alarm shift; exec @ARGV' 90 "$AGENTS_PYTHON" "$AGENTS_LIB/claude-collector.py" "$collector" "$@" 2>/dev/null
+  elif [[ $id == agy ]]; then
+    perl -e 'alarm shift; exec @ARGV' 90 "$AGENTS_PYTHON" "$AGENTS_LIB/agy-collector.py" "$collector" "$@" 2>/dev/null
   else
     perl -e 'alarm shift; exec @ARGV' 90 "$AGENTS_PYTHON" "$collector" "$@" 2>/dev/null
   fi
