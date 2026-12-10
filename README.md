@@ -63,15 +63,19 @@ work in, not because the plugin depends on it.
 
 Antigravity reads none of those: `install/dotfiles/antigravity.sh` declares its
 plugins by path in `~/.gemini/config/plugins.json`, which only Antigravity
-reads, so nothing loads twice. It gets sogamoso/skills from its checkout and
-[pstack](https://github.com/cursor/plugins/tree/main/pstack) from a sparse
-checkout of `cursor/plugins` in `~/.local/share/dotfiles/`, loaded whole so
-`/poteto-mode` reaches its playbooks, `worker.md` and sibling `principle-*`
-skills, which stay explicit-only. A generated `pstack-agents` plugin carries
-`poteto-agent` without the Cursor model slug that makes Antigravity skip it.
-The four-hourly plugin update pulls the checkout. cheque and the ui.sh stubs stay
-out: cheque supports Claude Code and Codex only, and the stubs need the ui.sh MCP
-server, which isn't registered in Antigravity.
+reads, so nothing loads twice, and links that file into each T3 Code Antigravity
+profile (matching T3's own `mcp_config.json` link). It gets sogamoso/skills from
+its checkout and [pstack](https://github.com/cursor/plugins/tree/main/pstack)
+from a sparse checkout of `cursor/plugins` in `~/.local/share/dotfiles/`, loaded
+whole so `/poteto-mode` reaches its playbooks, `worker.md` and sibling
+`principle-*` skills, which stay explicit-only. A generated `pstack-agents`
+plugin carries `poteto-agent` without the Cursor model slug that makes
+Antigravity skip it, plus a one-line rule pointing at our Antigravity harness
+adapter (`pstack-antigravity.md`) so Cursor tool, model and path names map
+cleanly without relying on a third-party fork. The four-hourly plugin update
+pulls the checkout. cheque and the ui.sh stubs stay out: cheque supports Claude
+Code and Codex only, and the stubs need the ui.sh MCP server, which isn't
+registered in Antigravity.
 
 A source that ships plugin manifests for **both** agents — `.claude-plugin/` and
 `.agents/plugins/` — is installed as a plugin instead of linked. Plugins

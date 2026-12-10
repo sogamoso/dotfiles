@@ -1367,10 +1367,26 @@ sys.exit(0 if (s["carbonKeyCode"], s["carbonModifiers"]) == (int(sys.argv[1]), i
         bad "$label isn't declared in ${agy_plugins/#$HOME/~}" "dotfiles reload"
       elif [[ ! -f $root/$marker ]]; then
         bad "$label is declared but ${root/#$HOME/~}/$marker is missing" "dotfiles reload"
+      elif [[ $name == "pstack-agents" && ( ! -f $root/pstack-agents/antigravity.md || ! -f $root/pstack-agents/rules/AGENTS.md ) ]]; then
+        bad "pstack-agents is missing its Antigravity adapter" "dotfiles reload"
       else
         ok "$label loads from ${root/#$HOME/~}"
       fi
     done
+    local t3_agy_dir="${T3CODE_HOME:-$HOME/.t3}/userdata/providers/antigravity" t3_profile t3_plugins
+    if [[ -d $t3_agy_dir ]]; then
+      for t3_profile in "$t3_agy_dir"/*; do
+        [[ -d $t3_profile/config ]] || continue
+        t3_plugins="$t3_profile/config/plugins.json"
+        if [[ -L $t3_plugins && "$(readlink "$t3_plugins")" == "$agy_plugins" ]]; then
+          ok "T3 Code Antigravity profile links ${agy_plugins/#$HOME/~}"
+        elif [[ -f $t3_plugins ]]; then
+          ok "T3 Code Antigravity profile has its own plugins.json"
+        else
+          bad "T3 Code Antigravity profile isn't linked to ${agy_plugins/#$HOME/~}" "dotfiles reload"
+        fi
+      done
+    fi
   fi
 
   echo "==> Homebrew"
