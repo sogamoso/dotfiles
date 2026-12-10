@@ -10,6 +10,9 @@ set -euo pipefail
 # older tui.json or kv.json to carry over. Both files follow the terminal's
 # Tokyo Night palette through the system theme, and updates stay with mise,
 # which installs OpenCode and upgrades it with the other agents.
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/agent-installed.sh"
+agent_installed opencode || exit 0
+
 dir="$HOME/.config/opencode"
 config="$dir/opencode.json"
 cli="$dir/cli.json"

@@ -602,8 +602,10 @@ cmd_doctor() {
   done
   # Without its integration an agent still shows in herdr, but a server restart
   # leaves a bare shell where its conversation was
+  source "$DOTFILES/install/lib/agent-installed.sh"
   local agent status
   for agent in "${HERDR_INTEGRATIONS[@]}"; do
+    agent_installed "$agent" || continue
     status=$(herdr integration status 2>/dev/null | sed -n "s/^$agent: \([a-z ]*[a-z]\).*/\1/p")
     if [[ $status == "current" ]]; then
       ok "$agent integration current"
@@ -1299,42 +1301,47 @@ sys.exit(0 if (s["carbonKeyCode"], s["carbonModifiers"]) == (int(sys.argv[1]), i
     fi
   fi
 
-  echo "==> Grok"
-  # Keys in Grok's own config. reload puts them back if a /theme changed them.
-  # The name stays hidden, and falls back to GrokNight, until the flag is on.
-  local grok_config="$HOME/.grok/config.toml" toml_err
-  toml_err=$(toml_error "$grok_config")
-  if [[ -n $toml_err ]]; then
-    bad "$grok_config doesn't parse, so its settings can't be checked: $toml_err"
-  else
-    if [[ "$(toml_value "$grok_config" ui.theme)" =~ ^(terminal|terminal-default|transparent|native)$ &&
-      "$(toml_value "$grok_config" features.terminal_theme)" == "true" ]]; then
-      ok "Theme follows the terminal"
+  local toml_err
+  if agent_installed grok; then
+    echo "==> Grok"
+    # Keys in Grok's own config. reload puts them back if a /theme changed them.
+    # The name stays hidden, and falls back to GrokNight, until the flag is on.
+    local grok_config="$HOME/.grok/config.toml"
+    toml_err=$(toml_error "$grok_config")
+    if [[ -n $toml_err ]]; then
+      bad "$grok_config doesn't parse, so its settings can't be checked: $toml_err"
     else
-      bad "Theme doesn't follow the terminal" "dotfiles reload"
-    fi
-    # A /settings change rewrites it, and a session would stop at every prompt.
-    # Parsed rather than grepped, so a key under another table doesn't count.
-    if [[ "$(toml_value "$grok_config" ui.permission_mode)" == "auto" ]]; then
-      ok "Auto mode by default"
-    else
-      bad "Auto mode isn't the default" "dotfiles reload"
+      if [[ "$(toml_value "$grok_config" ui.theme)" =~ ^(terminal|terminal-default|transparent|native)$ &&
+        "$(toml_value "$grok_config" features.terminal_theme)" == "true" ]]; then
+        ok "Theme follows the terminal"
+      else
+        bad "Theme doesn't follow the terminal" "dotfiles reload"
+      fi
+      # A /settings change rewrites it, and a session would stop at every prompt.
+      # Parsed rather than grepped, so a key under another table doesn't count.
+      if [[ "$(toml_value "$grok_config" ui.permission_mode)" == "auto" ]]; then
+        ok "Auto mode by default"
+      else
+        bad "Auto mode isn't the default" "dotfiles reload"
+      fi
     fi
   fi
 
-  echo "==> Codex"
-  # Keys in Codex's own config, which it rewrites with its plugins. The sandbox
-  # is what keeps auto-review from approving work outside the workspace.
-  local codex_config="$HOME/.codex/config.toml"
-  toml_err=$(toml_error "$codex_config")
-  if [[ -n $toml_err ]]; then
-    bad "$codex_config doesn't parse, so its settings can't be checked: $toml_err"
-  elif [[ "$(toml_value "$codex_config" approval_policy)" == "on-request" &&
-    "$(toml_value "$codex_config" approvals_reviewer)" == "auto_review" &&
-    "$(toml_value "$codex_config" sandbox_mode)" == "workspace-write" ]]; then
-    ok "Auto-review by default"
-  else
-    bad "Auto-review isn't the default" "bash $DOTFILES/install/dotfiles/codex.sh"
+  if agent_installed codex; then
+    echo "==> Codex"
+    # Keys in Codex's own config, which it rewrites with its plugins. The sandbox
+    # is what keeps auto-review from approving work outside the workspace.
+    local codex_config="$HOME/.codex/config.toml"
+    toml_err=$(toml_error "$codex_config")
+    if [[ -n $toml_err ]]; then
+      bad "$codex_config doesn't parse, so its settings can't be checked: $toml_err"
+    elif [[ "$(toml_value "$codex_config" approval_policy)" == "on-request" &&
+      "$(toml_value "$codex_config" approvals_reviewer)" == "auto_review" &&
+      "$(toml_value "$codex_config" sandbox_mode)" == "workspace-write" ]]; then
+      ok "Auto-review by default"
+    else
+      bad "Auto-review isn't the default" "bash $DOTFILES/install/dotfiles/codex.sh"
+    fi
   fi
 
   echo "==> Homebrew"

@@ -15,20 +15,25 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/log.sh"
 command -v herdr >/dev/null || exit 0
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/herdr-plugins.sh"
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/agent-installed.sh"
 
 agents=("$@")
-(( ${#agents[@]} )) || agents=("${HERDR_INTEGRATIONS[@]}")
+if (( ${#agents[@]} == 0 )); then
+  for agent in "${HERDR_INTEGRATIONS[@]}"; do
+    agent_installed "$agent" && agents+=("$agent")
+  done
+fi
+(( ${#agents[@]} )) || exit 0
 
 log_heading "Installing herdr agent integrations..."
 
-# herdr refuses an integration whose agent config directory is missing, and
-# cursor-agent only creates ~/.cursor on its first run. It's a lazy mise tool, so
-# not even `mise install` fetches it, and on a machine where it has never run
-# the cursor hook would fail every time. The hook no-ops until the agent runs.
-mkdir -p "$HOME/.cursor"
-
 failed=""
 for agent in "${agents[@]}"; do
+  if [[ $agent == "cursor" ]]; then
+    # herdr refuses an integration whose agent config directory is missing, and
+    # cursor-agent only creates ~/.cursor on its first run.
+    mkdir -p "$HOME/.cursor"
+  fi
   if [[ $agent == "claude" ]]; then
     # The installer would also add the hook to ~/.claude/settings.json, which is
     # stowed from this repo and shared with Omarchy, under this machine's

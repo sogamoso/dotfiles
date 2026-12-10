@@ -14,6 +14,9 @@ set -euo pipefail
 # permission_mode = "auto" makes auto mode Grok's default, as Claude Code's
 # defaultMode = "auto" does there. Grok also reads that Claude setting, but
 # its own key keeps working if Claude compatibility is ever turned off.
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/agent-installed.sh"
+agent_installed grok || exit 0
+
 config="$HOME/.grok/config.toml"
 
 mkdir -p "$(dirname "$config")"
