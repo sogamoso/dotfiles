@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
-# Sourced by install/dotfiles/{grok,opencode,herdr-integrations}.sh and
+# Sourced by install/dotfiles/{grok,opencode,antigravity,herdr-integrations}.sh and
 # `dotfiles doctor` — never run directly.
 
 # Whether a coding agent CLI is actually installed on this machine, not just a
 # lazy mise shim. Accepts the binary name (grok, opencode, claude, codex) or a
-# herdr integration name (cursor -> cursor-agent).
+# herdr integration name (cursor -> cursor-agent). Antigravity's binary is agy
+# and its mise tool antigravity-cli.
 agent_installed() {
   local bin=$1 shims dir candidate mise_bin installed tool
   local tools=()
   case "$1" in
     cursor) bin=cursor-agent; tools=(cursor-agent http:cursor-agent) ;;
+    agy|antigravity) bin=agy; tools=(antigravity-cli) ;;
     *)      tools=("$1") ;;
   esac
 

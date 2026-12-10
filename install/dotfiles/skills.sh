@@ -119,6 +119,7 @@ fi
 # so the skills still land on a machine where the clone was skipped. Codex only:
 # Claude Code gets this plugin by syncing it from the claude.ai account it's
 # installed on, and a CLI install next to that loads every skill twice.
+# Antigravity loads it from this checkout, declared by antigravity.sh.
 if sync_checkout "$OWN_URL" "$OWN_DIR" "sogamoso/skills"; then
   add_source "$OWN_DIR" "$OWN_DIR" "sogamoso/skills" "$OWN_URL" "codex"
   # Git won't enable a versioned hooks directory on its own, and the hook is

@@ -147,6 +147,9 @@ cmd_reload() {
   # renamed category, or a dropped one. Cheap when nothing changed.
   local skills="$DOTFILES/install/dotfiles/skills.sh"
   [[ -x $skills ]] && run "$skills"
+  # Antigravity's plugins.json names checkouts by absolute path, so it's
+  # written per machine rather than stowed
+  run "$DOTFILES/install/dotfiles/antigravity.sh"
   if command -v sketchybar >/dev/null 2>&1; then
     # The agents widget's collectors come from a pinned Omarchy checkout, which
     # a bumped pin moves only when this runs
@@ -1345,6 +1348,29 @@ sys.exit(0 if (s["carbonKeyCode"], s["carbonModifiers"]) == (int(sys.argv[1]), i
     if codex plugin list 2>/dev/null | grep -q 'pstack@cursor-plugins'; then
       bad "Codex has upstream's pstack next to pstack-codex: skills load twice, unasked" "bash $DOTFILES/install/dotfiles/codex.sh"
     fi
+  fi
+
+  if agent_installed agy; then
+    echo "==> Antigravity"
+    # Declared by path in plugins.json, which Claude Code and Codex never read
+    local agy_plugins="$HOME/.gemini/config/plugins.json" agy_data="${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles"
+    local agy_skills="${SKILLS_REPO_DIR:-$HOME/Work/sogamoso/skills}" name root marker label
+    for name in pstack pstack-agents "$(basename "$agy_skills")"; do
+      label=$name
+      case $name in
+        pstack)        root="$agy_data/cursor-plugins"; marker="pstack/skills/poteto-mode/SKILL.md" ;;
+        pstack-agents) root="$agy_data/antigravity-plugins"; marker="pstack-agents/agents/poteto-agent.md" ;;
+        *)             root=$(dirname "$agy_skills"); marker="$name/plugin.json"; label="sogamoso/skills" ;;
+      esac
+      if ! jq -e --arg p "$root" --arg n "$name" \
+        'any(.entries[]?; .path == $p and .include_only == [$n])' "$agy_plugins" >/dev/null 2>&1; then
+        bad "$label isn't declared in ${agy_plugins/#$HOME/~}" "dotfiles reload"
+      elif [[ ! -f $root/$marker ]]; then
+        bad "$label is declared but ${root/#$HOME/~}/$marker is missing" "dotfiles reload"
+      else
+        ok "$label loads from ${root/#$HOME/~}"
+      fi
+    done
   fi
 
   echo "==> Homebrew"

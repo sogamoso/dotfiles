@@ -20,6 +20,7 @@ bash "$DIR/grok.sh"
 # uidotsh.sh first: it writes the token skills.sh checks ui.sh access with
 bash "$DIR/uidotsh.sh"
 bash "$DIR/skills.sh"
+bash "$DIR/antigravity.sh"
 bash "$DIR/herdr-plugins.sh"
 bash "$DIR/herdr-integrations.sh"
 bash "$DIR/herdr-machines.sh"

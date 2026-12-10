@@ -102,6 +102,14 @@ if agent_installed codex; then
   ) || failed=1
 fi
 
+# Antigravity has no marketplace update for plugins declared in plugins.json,
+# so its pstack checkout is pulled here. It comes from cursor/plugins, the same
+# repo as Claude's trusted cursor-plugins marketplace.
+if agent_installed antigravity-cli; then
+  echo "=== $(date '+%F %T') antigravity-plugins.sh"
+  "$(dirname "${BASH_SOURCE[0]}")/antigravity-plugins.sh" || failed=1
+fi
+
 held_new=$(mktemp)
 trap 'rm -f "$held_new"' EXIT
 
