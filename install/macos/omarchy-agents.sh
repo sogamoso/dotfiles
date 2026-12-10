@@ -30,5 +30,5 @@ fi
 if "$OMARCHY_AGENTS_PYTHON" -c 'import tomllib' 2>/dev/null; then
   log_success "Collectors ready"
 else
-  log_warn "$OMARCHY_AGENTS_PYTHON is missing or older than 3.11; the agents widget will show only Cursor and Gemini CLI"
+  log_warn "$OMARCHY_AGENTS_PYTHON is missing or older than 3.11; the agents widget's collectors won't run"
 fi
