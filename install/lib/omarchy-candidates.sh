@@ -45,7 +45,6 @@ OMARCHY_PARITY_PATHS=(
   config/opencode
   config/omarchy
   etc/mise
-  etc/mpv
   install/omarchy-base.packages
   install/user
   install/config
@@ -86,14 +85,15 @@ OMARCHY_SKIPPED_AREAS=(
   'bin/omarchy-state*' 'bin/omarchy-lifecycle*' 'bin/omarchy-migrate*' 'bin/omarchy-version*'
   'bin/omarchy-channel*' 'bin/omarchy-upgrade*' 'bin/omarchy-reinstall*' 'bin/omarchy-plugin*'
   # Packaging and system management (pacman, AUR, boot, snapshots, kernel, drivers)
-  'bin/omarchy-pkg*' 'bin/omarchy-install*' 'bin/omarchy-installed*' 'bin/omarchy-remove*'
+  'bin/omarchy-pkg*' 'bin/omarchy-install*' 'bin/omarchy-remove*'
   'bin/omarchy-refresh*' 'bin/omarchy-restart*' 'bin/omarchy-setup*' 'bin/omarchy-system*'
   'bin/omarchy-provision*' 'bin/omarchy-boot*' 'bin/omarchy-snapshot*' 'bin/omarchy-kernel*'
   'bin/omarchy-hw*' 'bin/omarchy-n1x*' 'bin/omarchy-hibernation*' 'bin/omarchy-sudo*'
-  'bin/omarchy-security*' 'bin/omarchy-plymouth*' 'bin/omarchy-cmd*' 'bin/omarchy-apply*'
-  migrations applications themes
+  'bin/omarchy-security*' 'bin/omarchy-cmd*' 'bin/omarchy-apply*'
+  'bin/omarchy-authenticated*' 'bin/omarchy-luks*' 'bin/omarchy-models*' 'bin/omarchy-runs*'
+  migrations applications themes icons
   install/hardware install/helpers install/login install/post-install install/provisioning
-  'install/omarchy-aarch64*' install/omarchy-other.packages install/omarchy-x86_64-only.packages
+  'install/omarchy-aarch64*' install/omarchy-other.packages install/omarchy-other-aarch64.packages install/omarchy-x86_64-only.packages
   # Linux desktop: Hyprland, Wayland, menus, notifications, input, displays, audio stack
   'bin/omarchy-hyprland*' 'bin/omarchy-menu*' 'bin/omarchy-notification*' 'bin/omarchy-osd*'
   'bin/omarchy-shell*' 'bin/omarchy-show*' 'bin/omarchy-sleep*' 'bin/omarchy-realtime*'
@@ -101,31 +101,30 @@ OMARCHY_SKIPPED_AREAS=(
   'bin/omarchy-monitor*' 'bin/omarchy-input*' 'bin/omarchy-bluetooth*' 'bin/omarchy-network*'
   'bin/omarchy-dns*' 'bin/omarchy-disk*' 'bin/omarchy-drive*' 'bin/omarchy-file*' 'bin/omarchy-dock*'
   'bin/omarchy-windows*' 'bin/omarchy-font*' 'bin/omarchy-locale*' 'bin/omarchy-language*'
-  'bin/omarchy-keyboard*'
   'bin/omarchy-i18n*' 'bin/omarchy-branding*' 'bin/omarchy-ascii*' 'bin/omarchy-tui*'
   'bin/omarchy-theme*' 'bin/omarchy-clipboard*' 'bin/omarchy-dictation*' 'bin/omarchy-voxtype*'
   'bin/omarchy-transcode*' 'bin/omarchy-upload*' 'bin/omarchy-games*' 'bin/omarchy-chromium*'
-  'bin/omarchy-openclaw*'
-  config/alacritty config/autostart config/chromium config/chromium-flags.conf config/fcitx5
-  config/foot config/hypr config/hyprland-mimeapps.list config/hyprland-preview-share-picker
-  config/imv config/kitty config/obsidian config/wireplumber config/xdg-desktop-portal
-  default/agents default/alacritty default/alsa default/applications default/audio default/chromium
-  default/environment.d default/firefox default/fontconfig default/fonts default/gpg
-  default/gtk default/hypr default/i18n default/input-methods default/libalpm default/limine
-  default/nautilus-python default/omarchy default/pacman default/plymouth default/regions
-  default/sddm default/settings-runtime-profile default/snapper default/systemd default/tensaku
-  default/udev default/uwsm default/v4l2-relayd default/voxtype default/wayland-sessions
-  default/wireplumber default/xcompose default/xdg-terminal-exec
-  # Slack's live theming is a Linux launcher over Slack's debugging pipe; the
-  # manual carries the four colours it sets
-  default/slack
+  'bin/omarchy-openclaw*' 'bin/omarchy-camera*' 'bin/omarchy-icons*' 'bin/omarchy-region*'
+  'bin/omarchy-rollcall*' 'bin/omarchy-tray*' 'bin/omarchy-voice*'
+  config/alacritty config/autostart config/chrome-flags.conf config/chromium config/chromium-flags.conf
+  config/cliamp config/fcitx5 config/foot config/hypr config/hyprland-mimeapps.list
+  config/hyprland-preview-share-picker config/kitty config/obsidian config/qtengine
+  config/wireplumber config/xdg-desktop-portal
+  default/agents default/alacritty default/alsa default/applications default/audio default/boot
+  default/camera default/chromium default/environment.d default/firefox default/fontconfig
+  default/fonts default/games default/gpg default/gtk default/hypr default/i18n default/initcpio
+  default/input-methods default/libalpm default/limine default/nautilus-python default/omarchy
+  default/pacman default/plymouth default/polkit default/regions default/settings-runtime-profile
+  default/snapper default/splash default/systemd default/tensaku default/udev default/uwsm
+  default/v4l2-relayd default/voice default/voxtype default/wayland-sessions default/wireplumber
+  default/xcompose default/xdg-terminal-exec
   # An empty config.yml since Omarchy added it in June 2025, so lazygit runs
   # on its defaults there, as it does here
   config/lazygit
-  etc/cups etc/docker etc/pipewire etc/fastfetch etc/gnupg etc/limine-entry-tool.d etc/mkinitcpio.conf.d
-  etc/modprobe.d etc/NetworkManager etc/nsswitch.conf etc/plymouth etc/profile.d etc/sddm.conf.d
-  etc/security etc/sudoers.d etc/sysctl.d etc/systemd etc/sysusers.d etc/tmpfiles.d etc/udev
-  etc/xdg etc/xkb
+  etc/cups etc/docker etc/initcpio etc/intel_lpmd etc/pipewire etc/fastfetch etc/gnupg
+  etc/limine-entry-tool.d etc/mkinitcpio.conf.d etc/modprobe.d etc/NetworkManager etc/nsswitch.conf
+  etc/pam.d etc/plymouth etc/profile.d etc/security etc/sudoers.d etc/sysctl.d etc/systemd
+  etc/sysusers.d etc/tmpfiles.d etc/udev etc/wireplumber etc/xdg etc/xkb
 )
 
 # Commit titles outside those paths that can still matter here
@@ -157,7 +156,7 @@ omarchy_area() {
 
 # Whether an area or path matches any pattern in the named list
 omarchy_matches() {
-  local subject=$1 list=$2[@] pattern
+  local subject=$1 list="$2[@]" pattern
   for pattern in "${!list}"; do
     # shellcheck disable=SC2053
     [[ $subject == $pattern ]] && return 0
@@ -414,7 +413,7 @@ EOF
 # omarchy-downstream skill doing the judgment the list can't. The prompt names
 # the skill's file, so any agent can follow it, not only those that load skills.
 cmd_omarchy_review() {
-  cd "$DOTFILES"
+  cd "$DOTFILES" || return 1
   if [[ -s $AGENT_FILE ]]; then
     agent_run --prompt "Review the Omarchy changes worth bringing into these dotfiles, following the omarchy-downstream skill in .agents/skills/omarchy-downstream/SKILL.md."
   fi
