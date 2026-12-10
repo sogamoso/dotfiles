@@ -3,10 +3,9 @@
 # own collectors print (see lib/agents.sh). The bar holds the icon alone,
 # turning red once any agent's limit reaches 90%. A click opens a popup with
 # what today's and the week's tokens add up to, then each agent's plan,
-# limits, balance and time until they reset; a right click starts Claude Code
-# in ~/Work with auto-approval, as Omarchy launches agents (the same flag
-# `dotfiles agent run` uses), and a middle click checks again, forced, as
-# Omarchy's refresh button does.
+# limits, balance and time until they reset; a right click starts the default
+# agent in ~/Work via `dotfiles agent run --pick`, as Omarchy launches agents,
+# and a middle click checks again, forced, as Omarchy's refresh button does.
 #
 # A collector that fails leaves the agent's last record on show; one that
 # keeps its last limits past a failed check says so in the record, and the
@@ -159,6 +158,20 @@ render() {
     done
   done
 
+  local default_agent start_label="Start agent"
+  default_agent=$("$HOME/.local/bin/dotfiles" agent 2>/dev/null || true)
+  case "$default_agent" in
+    claude)       start_label="Start Claude" ;;
+    codex)        start_label="Start Codex" ;;
+    agy)          start_label="Start Antigravity" ;;
+    grok)         start_label="Start Grok" ;;
+    opencode)     start_label="Start OpenCode" ;;
+    cursor-agent) start_label="Start Cursor" ;;
+    "")           start_label="Start agent" ;;
+    *)            start_label="Start $default_agent" ;;
+  esac
+  args+=(--set agents.start label="$start_label")
+
   (( worst >= ALARM )) && color=$RED || color=$TEXT
   args+=(--set "$NAME" icon.color="$color")
   sketchybar "${args[@]}"
@@ -168,7 +181,7 @@ case "${SENDER:-}" in
   mouse.clicked)
     case "${BUTTON:-}" in
       right)
-        "$HOME/.config/dotfiles/open-terminal.sh" --cwd "$HOME/Work" -- claude --permission-mode auto
+        "$HOME/.config/dotfiles/open-terminal.sh" --cwd "$HOME/Work" -- "$HOME/.local/bin/dotfiles" agent run --pick
         ;;
       other)
         refresh 15 --force

@@ -215,11 +215,11 @@ sketchybar --add item input_source right \
     script="$PLUGIN_DIR/input_source.sh" \
   --subscribe input_source input_source_change
 
-# Agent usage limits for Claude Code, Codex, Cursor and Grok. Omarchy parity:
+# Agent usage limits via Omarchy's collectors. Omarchy parity:
 # the icon alone, red once any limit reaches 90%; click opens a popup with each
-# agent's plan and limits, right click starts Claude Code, middle click checks
-# again. Polled every 15 minutes, as Omarchy does, since the usage endpoints
-# rate-limit readily.
+# agent's plan and limits, right click starts the default agent, middle click
+# checks again. Polled every 15 minutes, as Omarchy does, since the usage
+# endpoints rate-limit readily.
 sketchybar --add item agents right \
   --set agents \
     icon="󱚣" \
@@ -233,7 +233,7 @@ sketchybar --add item agents right \
     script="$PLUGIN_DIR/agents.sh" \
   --subscribe agents mouse.clicked mouse.exited.global system_woke
 # The stats line (today's and the week's tokens across every agent), then
-# one section per agent Omarchy has a collector for, plus Gemini CLI
+# one section per agent Omarchy has a collector for
 source "$CONFIG_DIR/lib/agents.sh"
 for row in 1 2; do
   sketchybar --add item "agents.stats.$row" popup.agents \
@@ -273,12 +273,12 @@ sketchybar --add item agents.start popup.agents \
   --set agents.start \
     icon="󰆍" \
     icon.font="$FONT:Bold:13.0" \
-    label="Start Claude Code" \
+    label="Start agent" \
     label.font="$FONT:Bold:12.0" \
     label.padding_left=8 \
     padding_left=10 \
     padding_right=10 \
-    click_script="sketchybar --set agents popup.drawing=off; $TERMINAL --cwd $HOME/Work -- claude --permission-mode auto"
+    click_script="sketchybar --set agents popup.drawing=off; $TERMINAL --cwd $HOME/Work -- $HOME/.local/bin/dotfiles agent run --pick"
 
 # Dotfiles update indicator — visible only when local repo is behind origin
 sketchybar --add item dotfiles_update right \
