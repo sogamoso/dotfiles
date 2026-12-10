@@ -1342,6 +1342,9 @@ sys.exit(0 if (s["carbonKeyCode"], s["carbonModifiers"]) == (int(sys.argv[1]), i
     else
       bad "Auto-review isn't the default" "bash $DOTFILES/install/dotfiles/codex.sh"
     fi
+    if codex plugin list 2>/dev/null | grep -q 'pstack@cursor-plugins'; then
+      bad "Codex has upstream's pstack next to pstack-codex: skills load twice, unasked" "bash $DOTFILES/install/dotfiles/codex.sh"
+    fi
   fi
 
   echo "==> Homebrew"

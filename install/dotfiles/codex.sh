@@ -115,7 +115,11 @@ done
 # so removing it here only holds until the account syncs it back; Claude Code's
 # settings turn it off for the same reason.
 codex plugin remove desktop-commander@claude-cowork >/dev/null 2>&1 || true
-for marketplace in dev-browser-marketplace superpowers-marketplace claude-hud mattpocock; do
+# Upstream's Claude Code build of pstack, which has none of pstack-codex's
+# explicit-only flags: next to pstack@pstack-codex it loads every skill twice,
+# and lets Codex invoke them unasked.
+codex plugin remove pstack@cursor-plugins >/dev/null 2>&1 || true
+for marketplace in dev-browser-marketplace superpowers-marketplace claude-hud mattpocock cursor-plugins; do
   codex plugin marketplace remove "$marketplace" >/dev/null 2>&1 || true
 done
 
