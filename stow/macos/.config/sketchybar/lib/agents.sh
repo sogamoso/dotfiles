@@ -24,11 +24,81 @@ AGENTS_PYTHON=/opt/homebrew/bin/python3
 AGENTS_LIB=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 # Agents turned off in agents.json, beside sketchybarrc, in the shape of
-# Omarchy's shell.json: providers.<id>.enabled false hides an agent that's
-# signed in but unused, and skips its collector. Every agent is on otherwise.
+# Omarchy's shell.json: providers.<id>.enabled false hides an installed agent
+# that's signed in but unused, and skips its collector. Uninstalled CLI agents
+# are skipped automatically, so leftover config or auth directories (and lazy
+# mise shims) never show up as expired or waiting for auth.
 AGENTS_CONFIG="$HOME/.config/sketchybar/agents.json"
+AGENTS_MISE_LOADED=0
+AGENTS_MISE_TOOLS=""
+
+agents_load_mise() {
+  (( AGENTS_MISE_LOADED )) && return 0
+  AGENTS_MISE_LOADED=1
+  local mise_bin
+  mise_bin=$(command -v mise 2>/dev/null || echo /opt/homebrew/bin/mise)
+  [[ -x $mise_bin ]] || return 0
+  AGENTS_MISE_TOOLS=$(MISE_OFFLINE=1 "$mise_bin" ls --installed --json 2>/dev/null |
+    jq -r 'keys[]' 2>/dev/null || true)
+}
+
+agents_has_bin() {
+  local bin=$1 tool dir candidate
+  local shims="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims"
+  shift
+  agents_load_mise
+  if [[ -n $AGENTS_MISE_TOOLS ]]; then
+    local tools=("$@")
+    (( ${#tools[@]} )) || tools=("$bin")
+    for tool in "${tools[@]}"; do
+      grep -qxF "$tool" <<<"$AGENTS_MISE_TOOLS" && return 0
+    done
+  fi
+  local path_dirs=()
+  IFS=: read -ra path_dirs <<<"${PATH:-}"
+  for dir in "${path_dirs[@]}" "$HOME/.local/bin" "$HOME/.npm-global/bin" /opt/homebrew/bin /usr/local/bin; do
+    dir=${dir%/}
+    [[ -n $dir && $dir != "${shims%/}" ]] || continue
+    candidate="$dir/$bin"
+    [[ -x $candidate && ! -d $candidate ]] && return 0
+  done
+  return 1
+}
+
+agents_has_app() {
+  [[ -d "/Applications/$1" || -d "$HOME/Applications/$1" ]]
+}
+
+agents_installed() {
+  case "$1" in
+    agy)      agents_has_bin agy antigravity-cli || agents_has_app Antigravity.app ;;
+    claude)   agents_has_bin claude ;;
+    codex)    agents_has_bin codex ;;
+    copilot)  agents_has_bin copilot ;;
+    cursor)   agents_has_bin cursor-agent cursor-agent http:cursor-agent || agents_has_app Cursor.app ;;
+    deepseek) agents_has_bin dsh npm:@deepseek-ai/dsh ;;
+    devin)    agents_has_bin devin ;;
+    gemini)   agents_has_bin gemini ;;
+    grok)     agents_has_bin grok ;;
+    grokbot)  agents_has_bin cursor-agent cursor-agent http:cursor-agent || agents_has_app Cursor.app || agents_has_app "Grok Bot.app" ;;
+    hermes)   agents_has_bin hermes ;;
+    kimchi)   agents_has_bin kimchi ;;
+    kimi)     agents_has_bin kimi npm:@moonshot-ai/kimi-code ;;
+    minimax)  agents_has_bin mcode npm:@minimax-ai/code ;;
+    muse)     agents_has_bin muse ;;
+    ollama)   agents_has_bin ollama || agents_has_app Ollama.app ;;
+    opencode) agents_has_bin opencode ;;
+    qwen)     agents_has_bin qwen ;;
+    vibe)     agents_has_bin vibe ;;
+    # API-only and local model providers have no standalone CLI to install;
+    # their collectors stay ready=false until used or given a key.
+    *)        return 0 ;;
+  esac
+}
+
 agents_enabled() {
-  ! jq -e --arg id "$1" '.providers[$id].enabled == false' "$AGENTS_CONFIG" >/dev/null 2>&1
+  ! jq -e --arg id "$1" '.providers[$id].enabled == false' "$AGENTS_CONFIG" >/dev/null 2>&1 &&
+    agents_installed "$1"
 }
 
 # Every agent that can have a record here, in Omarchy's order
