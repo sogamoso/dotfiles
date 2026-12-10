@@ -26,6 +26,8 @@ take_ownership \
   "$HOME/.claude/settings.json" \
   "$HOME/.codex/AGENTS.md" \
   "$HOME/.grok/AGENTS.md" \
+  "$HOME/.gemini/GEMINI.md" \
+  "$HOME/.gemini/config/rules/AGENTS.md" \
   "$HOME/.config/herdr/plugins/config/worktree/config.json" \
   "$HOME/.config/mise/config.toml"
 

@@ -1,8 +1,14 @@
 # Global instructions
 
 Shared instructions live in `~/.config/agents/AGENTS.md`. Claude Code loads it through
-`~/.claude/CLAUDE.md`; `~/.codex/AGENTS.md` and `~/.grok/AGENTS.md` symlink to it.
+`~/.claude/CLAUDE.md`; `~/.codex/AGENTS.md`, `~/.grok/AGENTS.md`, `~/.gemini/GEMINI.md`,
+and `~/.gemini/config/rules/AGENTS.md` symlink to it.
 Keep the contents agent neutral.
+
+## Direct feedback and consistency
+
+- Push back directly when an idea, assumption, or plan looks wrong, weak, or counterproductive. Do not agree by default or validate flawed reasoning.
+- Flag contradictions with earlier decisions, stated goals, or established repo and system conventions. Changing direction is fine, but call out the contradiction explicitly and spell out the trade-offs and consequences before proceeding.
 
 ## Delegation and model selection
 
