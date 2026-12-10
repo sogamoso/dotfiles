@@ -197,6 +197,7 @@ alt-ctrl-shift-k = 'exec-and-forget $HOME/.config/dotfiles/cheatsheet.sh zed' # 
 alt-ctrl-e  = 'exec-and-forget open "raycast://extensions/raycast/emoji-symbols/search-emoji-symbols"' # Omarchy: SUPER+Ctrl+E → emoji picker
 alt-ctrl-v  = 'exec-and-forget open "raycast://extensions/raycast/clipboard-history/clipboard-history"' # Omarchy: SUPER+Ctrl+V → clipboard manager
 alt-ctrl-l  = 'exec-and-forget open "raycast://extensions/raycast/system/lock-screen"' # Omarchy: SUPER+Ctrl+L → lock screen
+alt-ctrl-cmd-d = 'exec-and-forget open "raycast://extensions/raycast/calendar/my-schedule"' # Omarchy: SUPER+CTRL+ALT+D → calendar
 alt-ctrl-a  = 'exec-and-forget open "x-apple.systempreferences:com.apple.Sound-Settings.extension"' # Omarchy: SUPER+Ctrl+A → audio controls
 alt-ctrl-b  = 'exec-and-forget open "x-apple.systempreferences:com.apple.BluetoothSettings"' # Omarchy: SUPER+Ctrl+B → bluetooth controls
 alt-ctrl-n  = 'exec-and-forget open "x-apple.systempreferences:com.apple.wifi-settings-extension"' # Omarchy: SUPER+Ctrl+N → network controls

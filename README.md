@@ -320,6 +320,7 @@ Each opens in a window of its own over whatever is on screen, whatever app has f
 | `Option + Ctrl + S` | LocalSend: share files with Omarchy and phones |
 | `Option + Ctrl + V` | Clipboard history (Raycast) |
 | `Option + Ctrl + E` | Emoji picker (Raycast) |
+| `Option + Ctrl + Cmd + D` | My Schedule (Raycast) |
 | `Right ⌘` | Dictation: hold to talk (Granola Voice Typing, needs a connection) |
 | `Cmd + Space` | Dictation: hands-free, press to start and again to stop (Granola; Omarchy: Alt + Space) |
 | `Option + Ctrl + X` | Offline dictation: start and stop (Superwhisper, local models; open it first, it isn't a login item) |

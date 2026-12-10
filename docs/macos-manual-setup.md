@@ -167,7 +167,7 @@ Raycast is kept minimal: the launcher, its built-in clipboard history and emoji 
 
 > Apply config/raycast/settings.json to Raycast through the raycast MCP server: read each setting with get-setting, change only the ones that differ with update-setting, then read them back and report any that didn't take.
 
-Raycast asks to confirm each change. Import the theme first (below), or its entry has nothing to pick. When a setting here changes, change it in both places. The tables below say what each setting is and why; the fallback commands and the script directory aren't reachable through the server, so those two stay by hand:
+Raycast asks to confirm each change. Import the theme first (below), or its entry has nothing to pick. When a setting here changes, change it in both places. The tables below say what each setting is and why; the fallback commands, the script directory and Calendar's meeting options aren't reachable through the server, so those three stay by hand:
 
 | Setting | Where | Value |
 |---|---|---|
@@ -179,6 +179,7 @@ Raycast asks to confirm each change. Import the theme first (below), or its entr
 | Escape key | Settings → Keyboard → Escape Key Behavior | Close window and pop to root |
 | Script directory | Settings → Extensions → Script Commands → Add Directories | `~/.config/raycast/script-commands` |
 | Clipboard history | Settings → Extensions → Clipboard History | Keep 7 days |
+| Calendar meetings | Settings → Extensions → Calendar → Meetings | Auto Join Meetings and Auto Transcribe Meetings with Granola both on. Raycast handles scheduled meetings and hands them to Granola; Granola's own **Scheduled meetings** notification is turned off below so calls don't prompt twice |
 | Fallback commands | Settings → Launcher → Fallback Commands | Google Search, then Search Files; nothing else, Raycast AI included |
 | Turned off | Settings → Extensions | Dictation (Granola does it), Raycast for Teams, Raycast Notes, Screenshots (CleanShot does it), Translator, Window Management (AeroSpace owns windows). AI stays on, though Raycast AI isn't used: with it off, the MCP server below offers no tools |
 
@@ -292,6 +293,8 @@ Granola's lists only help it recognise a term when spoken. None of them replaces
 | Dictionary (dictation, per Mac) | Settings → Voice typing → Personalization | Sendas, lempira, OKR, OKRs; BCH, INE, SEFIN, CEPAL, BID, IDB, FMI, IMF, Banco Mundial, World Bank; DatoCMS, Buttondown, Attio, Sanity, PostHog, Vercel, Cloudflare, Linear, Notion, Basecamp, Fizzy, Compass, Claude Code, Codex; and the first names of the people written to most, which stay out of this public file. Starred, so Granola weights them most: Sendas, Attio, Sanity and the two names whose spelling can't be guessed from sound |
 | Personal jargon (meetings, up to 30) | Settings → Preferences → Language | The Sendas domain, since the workspace isn't Sendas and won't become it, with the institutions in both languages because meetings run in both: BCH, SEFIN, CEPAL, BID, IDB, FMI, IMF, Banco Mundial, World Bank, DatoCMS, Buttondown, Attio, Sanity, plus the institutions and programmes that come up by acronym |
 | Workspace jargon (meetings, everyone, up to 50) | Settings → Workspace → General → Language | The tooling, shared with whoever joins the workspace: GitHub, Notion, Linear, Claude, Claude Code, ChatGPT, Codex, herdr, Omarchy, Grok, Grok Bot, Cloudflare, Vercel, PostHog, 1Password, Basecamp, Wabi, Slack, WhatsApp, Ruby, Rails, Ruby on Rails, mise, Tailscale, YouTube, Discord, Neovim, Vim, tmux, ssh, cli, Docker |
+
+In Settings → **Notifications**, turn **Scheduled meetings** off and leave **Auto-detected meetings** on: Raycast's Calendar handles scheduled calls with Auto Join and Auto Transcribe, while Granola still catches unscheduled calls (like Slack huddles or FaceTime) when the mic becomes active.
 
 
 ### Superwhisper
