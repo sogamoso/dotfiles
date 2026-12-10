@@ -1,5 +1,5 @@
 # General shell utilities
 
-reload() {
+reload-shell() {
   dotfiles reload && source "$HOME/.zshrc" && fc -R && clear
 }
