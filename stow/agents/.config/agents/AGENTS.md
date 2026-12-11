@@ -2,7 +2,7 @@
 
 Shared instructions live in `~/.config/agents/AGENTS.md`. Claude Code loads it through
 `~/.claude/CLAUDE.md`; `~/.codex/AGENTS.md`, `~/.grok/AGENTS.md`, `~/.gemini/GEMINI.md`,
-and `~/.gemini/config/rules/AGENTS.md` symlink to it.
+`~/.gemini/config/rules/AGENTS.md`, and `~/.config/opencode/AGENTS.md` symlink to it.
 Keep the contents agent neutral.
 
 ## Direct feedback and consistency
