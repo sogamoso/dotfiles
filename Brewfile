@@ -5,7 +5,6 @@ tap "resend/cli", trusted: true
 
 brew "bat"
 brew "btop"
-brew "cloudflare-wrangler"
 brew "cloudflared"
 brew "duti"
 brew "eza"
