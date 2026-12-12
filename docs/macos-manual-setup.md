@@ -155,6 +155,16 @@ Slack → Preferences → Appearance → Custom theme → Import theme → paste
 
 The four colours Slack's redesign takes (system navigation, selected items, presence, notifications), with the values Omarchy's native Slack theme sets from the palette: background, accent, green and red (`default/themed/slack.json.tpl`). Omarchy applies them live through Slack's own theme store on Linux; here they're pasted once, since Slack keeps the theme in the account. Colour mode Dark, Window gradient and Darker sidebars off, which is the plain dark window Omarchy sets. The ten colour string of the old Themes tab still imports, but Slack keeps only four of its colours.
 
+### Linear
+
+Linear → Settings → Preferences → Interface theme → Custom → paste:
+
+```
+#1a1b26,#c0caf5,#13141c,#a9b1d6,#7aa2f7,#1a1b26
+```
+
+Omarchy ships no Linear theme, so these are picked from the palette the way its other apps are themed: background, bright foreground for text, dark background for the sidebar with the plain foreground on it, the blue accent, and the background again as the text on accent fills, which reads better on that blue than white. Linear doesn't document the six positions; the order (background, text, sidebar background, sidebar text, accent, text on accent) is read from Linear's own preset strings and the themes on [linear.style](https://linear.style), whose "Tokyo Night" is a community variant off this palette. Linear keeps the theme in the account, so it's pasted once.
+
 ---
 
 ## 7. Manually-Assigned Hotkeys
