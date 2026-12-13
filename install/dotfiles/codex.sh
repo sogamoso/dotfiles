@@ -111,6 +111,13 @@ for plugin in dev-browser@dev-browser-marketplace episodic-memory@superpowers-ma
   superpowers@superpowers-marketplace claude-hud@claude-hud mattpocock-skills@mattpocock; do
   codex plugin remove "$plugin" >/dev/null 2>&1 || true
 done
+# The Claude-only plugins above still reach Codex through its import of Claude
+# Code's plugins. There they do nothing, or worse: security-guidance's hooks
+# print output Codex rejects, so every prompt and stop reports a failed hook.
+for plugin in code-review feature-dev pr-review-toolkit code-simplifier security-guidance \
+  hookify plugin-dev typescript-lsp ruby-lsp; do
+  codex plugin remove "$plugin@claude-plugins-official" >/dev/null 2>&1 || true
+done
 # Desktop Commander comes from the claude.ai account's plugins, not from here,
 # so removing it here only holds until the account syncs it back; Claude Code's
 # settings turn it off for the same reason.
