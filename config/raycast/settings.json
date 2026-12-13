@@ -142,6 +142,11 @@
       "value": true
     },
     {
+      "id": "cmd:c:n:ba9ecf89-7162-4f6a-a417-5087d8d48a98::-::renew-auth:enabled",
+      "doc": "1Password: Auto Renew Authorization off",
+      "value": false
+    },
+    {
       "id": "node-pref:e:n:94769c44-306f-4d2f-a6d4-9858a747b64e:showFullBindings",
       "doc": "AeroSpace: full bindings shown",
       "value": true

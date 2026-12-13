@@ -223,7 +223,7 @@ Store extensions are installed by hand from the store. Cloud Sync can carry them
 
 | Extension | Preferences |
 |---|---|
-| 1Password | 1Password 8; primary action opens in 1Password, secondary in the browser; close after copying |
+| 1Password | 1Password 8; primary action opens in 1Password, secondary in the browser; close after copying; Auto Renew Authorization off (every 9 minutes it asks the app to authorize, which raises the unlock prompt whenever 1Password has locked) |
 | AeroSpace (limonkufu) | Full bindings, menu bar extras and workspace names shown |
 | Audio Device (benvp) | System output |
 | Brew (nhojb) | Greedy upgrades, pinned first, close after an action |
