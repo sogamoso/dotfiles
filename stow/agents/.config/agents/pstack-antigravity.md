@@ -44,7 +44,7 @@ the tool schema rejects.
 | `auto` or `inherit-parent` | `Model: "inherit"` (or omit). |
 | Frontier code, judgment, prose (`claude-opus-*`, `claude-fable-*`, `gemini-4-neon-*`) | `Model: "inherit"` when the parent is a frontier model, else `"pro"`. |
 | Lightweight sweeps (transcript slicing, bulk scans) | `Model: "flash"` or `"flash_lite"`. |
-| Multi-model panels (`arena`, `interrogate`) | Standalone `agy`: `invoke_subagent` selects tiers, not distinct vendors — state that model diversity wasn't established and skip vendor-dependent cross-judging unless distinct models ran. Inside T3 Code: call `orchestrator_capabilities` and dispatch cross-vendor reviewers (Claude, Codex, Antigravity) with `delegate_task`. |
+| Multi-model panels (`arena`, `interrogate`) | Standalone `agy`: `invoke_subagent` selects tiers, not distinct vendors. State that model diversity wasn't established and skip vendor-dependent cross-judging unless distinct models ran. Inside T3 Code: call `orchestrator_capabilities` and dispatch cross-vendor reviewers (Claude, Codex, Antigravity) with `delegate_task`. |
 | `~/.cursor/rules/pstack-models.mdc` | `~/.gemini/config/pstack-models.md` if present; map entries to Antigravity tiers (or T3 targets inside T3 Code). |
 
 ## Paths
@@ -59,4 +59,4 @@ the tool schema rejects.
 
 ## Cursor-only features
 
-Antigravity has no Cursor Automations, Bugbot, Cursor cloud agents, or built-in PR tool. When a step needs one, write one line — `Skipped in Antigravity: <step>. <reason>.` — and continue. Use `gh` for PR creation and Bugbot review threads (not a skip).
+Antigravity has no Cursor Automations, Bugbot, Cursor cloud agents, or built-in PR tool. When a step needs one, write one line (`Skipped in Antigravity: <step>. <reason>.`) and continue. Use `gh` for PR creation and Bugbot review threads (not a skip).

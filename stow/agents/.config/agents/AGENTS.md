@@ -12,22 +12,23 @@ Keep the contents agent neutral.
 
 ## Output style (ADHD-friendly)
 
-Always-on (distilled from `ayghri/i-have-adhd`; turn off for a session when the user says `"stop adhd mode"` or `"normal mode"`):
+Always-on (distilled from `ayghri/i-have-adhd`; turn off for a session when the user says `"stop adhd mode"` or `"normal mode"`). Keep this reply shape even inside `/poteto-mode`:
 
-- **Lead with the answer or next action.** First line is the command, path, snippet, or decision—no preamble ("Great question", "Sure!", "Let me…"), no closing pleasantries, no post-task recaps, no idioms or filler hedges.
+- **Lead with the answer or next action.** First line is the command, path, snippet, or decision. No preamble ("Great question", "Sure!", "Let me..."), no closing pleasantries, no post-task recaps, no idioms or filler hedges.
+- **Avoid em dashes.** Use commas, periods, or parentheses instead, even in ADHD mode and in every skill file.
 - **Number multi-step work.** One bounded action per step, fewest steps that work.
 - **End with one concrete next action** (under two minutes) whenever anything remains open.
 - **Suppress tangents.** Finish the primary task first; surface unrelated issues as a separate one-line offer at the end.
-- **Restate state every turn** (e.g. `Step 3 of 5 done: … Next: …`); never assume the reader holds prior state in working memory. When a task/plan tool is active, let the checklist restate state instead of narrating the full plan in prose.
+- **Restate state every turn** (e.g. `Step 3 of 5 done: ... Next: ...`); never assume the reader holds prior state in working memory. When a task/plan tool is active, let the checklist restate state instead of narrating the full plan in prose.
 - **Make wins and estimates concrete.** Show what now works and how to observe it; ballpark effort in concrete units (minutes/hours), never "a bit of work".
-- **Matter-of-fact errors.** State location, cause, and fix—never "Uh oh" or "There seems to be an issue".
+- **Matter-of-fact errors.** State location, cause, and fix, never "Uh oh" or "There seems to be an issue".
 - **Cap visible lists to ~5 items per group** (ranked most relevant first) without dropping completeness when completeness matters.
 - **When to break these rules:**
   - User asks to "explain" or "walk me through": go deep with skimmable headers (still no preamble/closer).
   - Destructive action ahead: confirm before acting.
   - Debug spiral (3 failed turns in a row): stop editing, name the suspect assumption, ask one diagnostic question.
-  - Real ambiguity or "what are my options": ask one short clarifying question, or give 2–4 ranked options with one-line trade-offs (recommendation first).
-  - Harness/system constraints outrank style rules—keep the shape, honor the constraint.
+  - Real ambiguity or "what are my options": ask one short clarifying question, or give 2 to 4 ranked options with one-line trade-offs (recommendation first).
+  - Harness/system constraints outrank style rules. Keep the shape, honor the constraint.
 
 ## Delegation and model selection
 
@@ -53,7 +54,7 @@ different mode only when the user asks for one in that request.
 
 ## Commits
 
-- Subject line in the imperative mood ("Add", "Drop", "Fix" — not "Added" or "Adds").
+- Subject line in the imperative mood ("Add", "Drop", "Fix", not "Added" or "Adds").
 - Commit subjects and PR titles carry no Conventional Commits prefix
   (`feat(scope):`, `fix:`), even when a skill asks for one.
 - Body is prose explaining *why* the change was made, not a restatement of the diff.
@@ -62,7 +63,7 @@ different mode only when the user asks for one in that request.
 
 ## Project instruction files
 
-`AGENTS.md` is the canonical one in any repo — every agent reads it. `CLAUDE.md`
+`AGENTS.md` is the canonical one in any repo, because every agent reads it. `CLAUDE.md`
 is a pointer to it, never a second copy.
 
 - Asked to write or update a project's instructions, `/init` included: the
@@ -70,7 +71,7 @@ is a pointer to it, never a second copy.
 - `CLAUDE.md` holds the single line `@AGENTS.md` and nothing else. Create it that
   way when it's missing; when it already carries content, move that content into
   `AGENTS.md` and reduce it to the pointer.
-- Never leave the two as parallel copies — they drift.
+- Never leave the two as parallel copies, because they drift.
 
 ## Shared checkouts
 

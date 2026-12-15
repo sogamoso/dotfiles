@@ -200,10 +200,27 @@ def check_palette():
         if stray:
             fail(f"{path}: colours not in themes/tokyo-night/colors.toml: {', '.join(stray)}")
 
+def check_no_em_dashes(files):
+    """Skills and shared agent instructions avoid em dashes so prompts don't prime them."""
+    for path in files:
+        rel = path.relative_to(ROOT).as_posix() if path.is_absolute() else path.as_posix()
+        if path.suffix != ".md":
+            continue
+        if not (rel.startswith(".agents/skills/") or rel.startswith("stow/agents/.config/agents/")):
+            continue
+        p = path if path.is_absolute() else ROOT / path
+        if not p.is_file() or p.is_symlink():
+            continue
+        for lineno, line in enumerate(p.read_text(encoding="utf-8").splitlines(), start=1):
+            if "\u2014" in line:
+                fail(f"{rel}:{lineno}: contains an em dash; use a comma, period, or parentheses instead")
+
+
 def main():
     files = tracked()
     check_scripts(files)
     check_no_empty_files(files)
+    check_no_em_dashes(files)
     check_alias_pairs()
     check_launch_agents()
     check_brewfile()

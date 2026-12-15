@@ -20,7 +20,7 @@ Verify a dotfiles change against every repo invariant, land it on `main`, and co
    - **Doctor guard:** When adding a tool, service, symlink, or config invariant a machine depends on, add its check to `dotfiles doctor` so drift cannot stay silent.
    - **Docs and hotkeys:** Update `README.md`, `AGENTS.md`, and `docs/macos-manual-setup.md` whenever bindings, tools, or manual steps change.
 2. **Validate locally.** Run `python3 .github/check.py` from the repo root. Fix every error before committing.
-3. **Commit and push to `main`.** Fast-forward (`git fetch && git merge --ff-only @{u}`) without touching another session's uncommitted files. Group your edits into atomic commits (imperative subject, no Conventional Commits prefix, prose body explaining why, no trailers) and push to `origin/main`.
+3. **Commit and push to `main`.** Fast-forward (`git fetch && git merge --ff-only @{u}`) without touching another session's uncommitted files. Group your edits into atomic commits following global `AGENTS.md` commit rules, and push to `origin/main`.
 4. **Converge every reachable host.** For the local host run directly; for remote hosts run over Tailscale SSH (`ssh -o ConnectTimeout=10 -o BatchMode=yes <host> '<shell> -lc "..."'`):
    - Fast-forward `~/Work/sogamoso/dotfiles` with `git fetch -q && git merge --ff-only @{u}`. If a host has uncommitted changes blocking fast-forward, stop on that host and report it instead of stashing or resetting.
    - Run `dotfiles stow` (or `bash install/dotfiles/stow.sh`) if any file under `stow/` changed.
