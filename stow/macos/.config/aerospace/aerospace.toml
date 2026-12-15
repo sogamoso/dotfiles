@@ -25,8 +25,8 @@ on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 on-focus-changed = ['exec-and-forget $HOME/.config/aerospace/on-focus-changed.sh']
 automatically-unhide-macos-hidden-apps = true
 
-# window-pop.sh follow carries popped-out windows (Option+O), and 1Password's,
-# Granola's and X's, to the new workspace; cheatsheet.sh --close shuts an open
+# window-pop.sh follow carries popped-out windows (Option+O), plus 1Password
+# and Granola, to the new workspace; cheatsheet.sh --close shuts an open
 # cheatsheet; aerospace-manage.sh snapshot records the layout in the background
 # for crash recovery and layout-preserving restarts
 exec-on-workspace-change = ['/bin/bash', '-c',
@@ -251,8 +251,8 @@ if.app-id = 'com.granola.app'
 run = ['layout floating']
 
 [[on-window-detected]]
-# X, opened like a popped-out window (Option+O): floating at the pop-out height
-# and a single column's width, centred and pinned to every workspace (window-pop.sh's PINNED_APPS)
+# X: floating at the pop-out height and a single column's width, centred on its
+# workspace (not pinned; press Option+O to pin it across workspaces)
 if.app-id = 'com.google.Chrome.app.lodlkdfmihgonocnmddehnfgiljnadcf'
 run = ['layout floating', 'exec-and-forget $HOME/.config/dotfiles/centre-window.sh --pop --width 672 com.google.Chrome.app.lodlkdfmihgonocnmddehnfgiljnadcf']
 

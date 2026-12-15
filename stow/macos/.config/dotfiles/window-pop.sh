@@ -23,9 +23,7 @@ set -euo pipefail
 STATE="${TMPDIR:-/tmp}/dotfiles-pinned-windows"
 MON_STATE="${TMPDIR:-/tmp}/dotfiles-pinned-monitors"
 CENTRE="$(dirname "$0")/centre-window.sh"
-# X is a Chrome web app; Chrome derives its id from the URL, so it's the same on
-# every Mac. aerospace.toml floats it at the pop-out height, one column wide.
-PINNED_APPS=(com.1password.1password com.granola.app com.google.Chrome.app.lodlkdfmihgonocnmddehnfgiljnadcf)
+PINNED_APPS=(com.1password.1password com.granola.app)
 
 record_monitor() {
   local id=$1 mon=$2
