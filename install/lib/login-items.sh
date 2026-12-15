@@ -9,6 +9,7 @@
 # Raycast isn't here either: it removes a login item added for it as soon as it
 # starts, and opens at login through its own setting instead (see the manual).
 LOGIN_ITEMS=(
+  "/Applications/1Password.app"
   "/Applications/AeroSpace.app"
   "/Applications/CleanShot X.app"
   "/Applications/Dropbox.app"
@@ -17,6 +18,7 @@ LOGIN_ITEMS=(
   "/Applications/Granola.app"
   "/Applications/Rex.app"
   "/Applications/Slack.app"
+  "/Applications/T3 Code (Beta).app"
   "$HOME/Applications/Chrome Apps.localized/Gmail.app"
   "$HOME/Applications/Chrome Apps.localized/Google Calendar.app"
 )
