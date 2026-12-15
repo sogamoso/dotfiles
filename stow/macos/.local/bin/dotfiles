@@ -29,6 +29,9 @@ Commands:
             --pick asks for one when none is set; integrate installs herdr's
             integration for the agents named, or for the ones mise just
             installed (its postinstall hook)
+  aerospace [restart | upgrade | snapshot | restore]
+            Restart or upgrade AeroSpace without losing workspaces, or
+            snapshot/restore the current window layout
   edit      Open the repo in \$VISUAL (defaults to nvim)
   refresh-config <path>
             Replace a copied config in ~/.config with the repo's version
@@ -563,6 +566,7 @@ cmd_doctor() {
   doctor_agent_loaded com.sogamoso.firewall-check
   doctor_agent_loaded com.sogamoso.dotfiles-daily
   doctor_agent_loaded com.sogamoso.agents-update
+  doctor_agent_loaded com.sogamoso.aerospace-watch
   [[ -r ${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/uidotsh.env ]] &&
     doctor_agent_loaded com.sogamoso.uidotsh-token
   # herdr's server on every Mac: SSH and mosh logins land in herdr, so a stopped
@@ -1109,7 +1113,7 @@ print("none" if not found else all(b"degr.saver" in c for c in found))
   # and granting Accessibility again didn't bring the windows back. The window
   # server's own list needs no permission; borders draws a window per window.
   if ! pgrep -xq AeroSpace; then
-    bad "AeroSpace isn't running" "open -a AeroSpace"
+    bad "AeroSpace isn't running" "dotfiles aerospace restart"
   else
     local aero_windows screen_windows
     aero_windows=$(aerospace list-windows --all 2>/dev/null | wc -l | tr -d ' ')
@@ -1126,6 +1130,31 @@ print("none" if not found else all(b"degr.saver" in c for c in found))
         "log out and back in, or restart the Mac if that doesn't bring them back"
     else
       ok "AeroSpace manages ${aero_windows:-0} window(s)"
+    fi
+    local aero_ver cli_ver srv_ver
+    aero_ver=$(aerospace --version 2>&1 || true)
+    cli_ver=$(awk '/client version:/ {print $4}' <<<"$aero_ver")
+    srv_ver=$(awk '/server version:/ {print $4}' <<<"$aero_ver")
+    if grep -qE "versions don't match|server is not responding" <<<"$aero_ver" || [[ -z $srv_ver || $cli_ver != "$srv_ver" ]]; then
+      bad "AeroSpace client (${cli_ver:-unknown}) and server (${srv_ver:-unknown}) versions don't match" \
+        "dotfiles aerospace restart"
+    else
+      ok "AeroSpace $cli_ver (client and server match)"
+    fi
+  fi
+  if command -v brew >/dev/null 2>&1; then
+    local aero_info aero_installed aero_latest aero_pinned
+    if aero_info=$(HOMEBREW_NO_AUTO_UPDATE=1 brew info --cask --json=v2 nikitabobko/tap/aerospace 2>/dev/null); then
+      aero_installed=$(jq -r '.casks[0].installed // ""' <<<"$aero_info")
+      aero_latest=$(jq -r '.casks[0].version // ""' <<<"$aero_info")
+      aero_pinned=$(jq -r '.casks[0].pinned // false' <<<"$aero_info")
+      if [[ $aero_pinned != "true" ]]; then
+        bad "AeroSpace cask isn't pinned (brew autoupdate can replace it mid-session)" "dotfiles brew"
+      elif [[ -n $aero_installed && -n $aero_latest && $aero_installed != "$aero_latest" ]]; then
+        bad "AeroSpace $aero_installed is pinned behind latest $aero_latest" "dotfiles aerospace upgrade"
+      else
+        ok "AeroSpace ${aero_installed:-unknown} is pinned at latest"
+      fi
     fi
   fi
 
@@ -1483,10 +1512,14 @@ sys.exit(0 if types == "all" or (isinstance(types, dict) and types.get("PLUGINS"
   fi
 
   echo "==> Homebrew"
-  if [[ "$(brew autoupdate status 2>/dev/null)" == *"running"* ]]; then
-    ok "brew autoupdate running"
-  else
+  source "$DOTFILES/install/lib/brew-autoupdate.sh"
+  local au_state="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/brew-autoupdate.args"
+  if [[ "$(brew autoupdate status 2>/dev/null)" != *"running"* ]]; then
     bad "brew autoupdate isn't running" "dotfiles brew"
+  elif [[ "$(cat "$au_state" 2>/dev/null)" != "${BREW_AUTOUPDATE_ARGS[*]}" ]]; then
+    bad "brew autoupdate isn't on current flags (${BREW_AUTOUPDATE_ARGS[*]})" "dotfiles brew"
+  else
+    ok "brew autoupdate running (${BREW_AUTOUPDATE_ARGS[*]})"
   fi
   if brew services info sketchybar --json 2>/dev/null | jq -e '.[0].running' >/dev/null 2>&1; then
     ok "SketchyBar service running"
@@ -1753,6 +1786,21 @@ cmd_refresh_config() {
   fi
 }
 
+cmd_aerospace() {
+  local helper="$HOME/.config/dotfiles/aerospace-manage.sh"
+  if [[ ! -x $helper ]]; then
+    echo "Missing $helper — run: dotfiles stow" >&2
+    return 1
+  fi
+  case "${1:-}" in
+    restart|upgrade|snapshot|restore) "$helper" "$@" ;;
+    *)
+      echo "Usage: dotfiles aerospace {restart | upgrade | snapshot | restore}" >&2
+      return 64
+      ;;
+  esac
+}
+
 case "${1:-help}" in
   update)         cmd_update ;;
   pull)           cmd_pull ;;
@@ -1763,6 +1811,7 @@ case "${1:-help}" in
   doctor)         cmd_doctor ;;
   omarchy-downstream-candidates) shift; cmd_omarchy "$@" ;;
   agent)          shift; cmd_agent "$@" ;;
+  aerospace)      shift; cmd_aerospace "$@" ;;
   edit)           cmd_edit ;;
   refresh-config) shift; cmd_refresh_config "$@" ;;
   help|-h|--help) usage ;;

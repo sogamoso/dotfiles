@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.sogamoso.aerospace-watch</string>
+
+  <!-- Snapshots window workspaces while AeroSpace is healthy and relaunches
+       it with that layout if it exits unexpectedly. RunAtLoad is false so
+       Login Items start AeroSpace first on boot. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>-lc</string>
+    <string>exec "$HOME/.config/dotfiles/aerospace-manage.sh" watch</string>
+  </array>
+
+  <key>StartInterval</key>
+  <integer>15</integer>
+  <key>RunAtLoad</key>
+  <false/>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/com.sogamoso.aerospace-watch.out</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/com.sogamoso.aerospace-watch.err</string>
+</dict>
+</plist>
