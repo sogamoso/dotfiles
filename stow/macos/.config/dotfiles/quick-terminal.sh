@@ -7,8 +7,9 @@
 #
 # Bound in AeroSpace rather than as a Ghostty global keybind, which would need
 # Ghostty running and Accessibility access of its own. Ghostty's AppleScript
-# runs an action only on a terminal, so with none open this starts Ghostty, and
-# the console drops down over its first window.
+# runs an action only on a terminal, so when none exists this opens a throwaway
+# Ghostty window to trigger toggle_quick_terminal and closes it once the
+# drop-down console is up.
 #
 # Ghostty's dictionary has no name for the quick terminal, but it is the one
 # terminal in no window, which is how the seed finds it. The agent is typed in
@@ -48,13 +49,24 @@ seed() {
 send key \"enter\" to terminal id \"$1\"" >/dev/null
 }
 
+was_running=0
+pgrep -xq ghostty && was_running=1
+
 before=$(console)
 
 shown=false
-if toggle; then
+throwaway=""
+if (( was_running )) && toggle; then
   shown=true
 else
-  open -a Ghostty
+  # Ghostty is either not running or running with zero terminals (e.g. after a
+  # previous quick terminal exited). Spawn a single throwaway window to give
+  # AppleScript a terminal target, then close it after the quick terminal opens.
+  if (( was_running )); then
+    throwaway=$(ghostty 'return id of (new window)' || true)
+  else
+    open -a Ghostty
+  fi
   for _ in {1..50}; do
     if toggle; then
       shown=true
@@ -62,6 +74,9 @@ else
     fi
     sleep 0.1
   done
+  if [[ $shown == "true" && -z $throwaway ]]; then
+    throwaway=$(ghostty 'return id of window 1' || true)
+  fi
 fi
 
 if [[ $shown == "false" ]]; then
@@ -71,15 +86,23 @@ if [[ $shown == "false" ]]; then
 fi
 
 # With no console before the toggle, the toggle could only have opened a fresh
-# one, so wait for it to appear and seed it. An existing console was shown or
-# hidden and keeps whatever it was running.
-[[ -z $before ]] || exit 0
+# one, so wait for it to appear before closing any throwaway window and seeding.
+# An existing console was shown or hidden and keeps whatever it was running.
 fresh=""
-for _ in {1..20}; do
-  fresh=$(console)
-  [[ -n $fresh ]] && break
-  sleep 0.1
-done
-[[ -n $fresh ]] || exit 0
+if [[ -z $before ]]; then
+  for _ in {1..20}; do
+    fresh=$(console)
+    [[ -n $fresh ]] && break
+    sleep 0.1
+  done
+fi
 
+if [[ -n $throwaway ]]; then
+  ghostty "close window (window id \"$throwaway\")" >/dev/null || true
+  if [[ -n $fresh ]]; then
+    ghostty "focus terminal id \"$fresh\"" >/dev/null || true
+  fi
+fi
+
+[[ -z $before && -n $fresh ]] || exit 0
 seed "$fresh"

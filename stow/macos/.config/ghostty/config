@@ -23,8 +23,10 @@ cursor-style-blink = false
 # Shell integration (no-cursor + ssh-env must be listed together)
 shell-integration-features = no-cursor,ssh-env
 
-# Quit when last window closes
-quit-after-last-window-closed = true
+# Keep Ghostty alive with no regular windows so the quick terminal drop-down
+# survives without a spare tiled window open; cheatsheet.sh passes
+# --quit-after-last-window-closed=true for its one-off -n instances.
+quit-after-last-window-closed = false
 
 # Cmd → Meta translation for tmux (physical Command = ALT on Omarchy)
 # Sends ESC+key so tmux reads M-1..M-9, M-Left/Right, M-Up/Down

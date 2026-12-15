@@ -54,8 +54,9 @@ fail() {
 
 [[ $name =~ ^[a-z-]+$ && -x $script ]] || fail "No cheatsheet named ${name:-…}"
 
-# -n for a Ghostty of its own, which quits when the window closes
-# (quit-after-last-window-closed); the login shell puts gum on PATH
-open -na Ghostty --args --title=Cheatsheet --window-width=100 --window-height=42 \
+# -n for a Ghostty of its own, which quits when the window closes; the login
+# shell puts gum on PATH
+open -na Ghostty --args --quit-after-last-window-closed=true \
+  --title=Cheatsheet --window-width=100 --window-height=42 \
   -e /bin/zsh -lc "$(printf '%q' "$script") | ${pager[*]}" ||
   fail "Could not open Ghostty"
