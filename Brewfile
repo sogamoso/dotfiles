@@ -66,7 +66,9 @@ cask "herdr-app"
 cask "languagetool-desktop"
 cask "lm-studio"
 cask "localsend"
-cask "nikitabobko/tap/aerospace"
+# Pinned so background brew autoupdate never replaces AeroSpace.app under the
+# running server; upgrade with `dotfiles aerospace upgrade`.
+cask "nikitabobko/tap/aerospace", pin: true
 cask "notion"
 cask "obsidian"
 cask "raycast"

@@ -12,7 +12,11 @@
 # Sourced by install/macos/brew.sh and by `dotfiles brew`, so existing machines
 # catch up on the next update rather than the next bootstrap.
 
-BREW_AUTOUPDATE_ARGS=(86400 --ac-only --upgrade --cleanup --immediate --sudo)
+# Runs at 04:00 daily via StartCalendarInterval rather than a drifting 24h
+# StartInterval so upgrades don't fire mid-workday. --immediate is omitted so
+# restarting the agent during `dotfiles brew` doesn't kick off a background
+# upgrade right away; launchd still runs a missed 04:00 job on wake when on AC.
+BREW_AUTOUPDATE_ARGS=(04:00 --ac-only --upgrade --cleanup --sudo)
 
 # Returns non-zero when the agent had to be (re)started and that failed.
 brew_autoupdate_ensure() {
