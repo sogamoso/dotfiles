@@ -1345,6 +1345,16 @@ sys.exit(0 if (s["carbonKeyCode"], s["carbonModifiers"]) == (int(sys.argv[1]), i
     else
       bad "Auto-review isn't the default" "bash $DOTFILES/install/dotfiles/codex.sh"
     fi
+    # The app's import from Claude Code re-adds Claude Code's plugins on every
+    # sync, upstream's pstack among them, unless plugins are left out of it
+    if [[ -z $toml_err && "$(toml_value "$codex_config" desktop.external-agent-import-sync-enabled)" == "true" ]] &&
+      python3 -c '
+import sys, tomllib
+types = tomllib.load(open(sys.argv[1], "rb")).get("desktop", {}).get("external-agent-import-sync-item-types")
+sys.exit(0 if types == "all" or (isinstance(types, dict) and types.get("PLUGINS") is not False) else 1)
+' "$codex_config" 2>/dev/null; then
+      bad "Codex's import from Claude Code syncs plugins, so removed ones come back" "bash $DOTFILES/install/dotfiles/codex.sh"
+    fi
     if codex plugin list 2>/dev/null | grep -q 'pstack@cursor-plugins'; then
       bad "Codex has upstream's pstack next to pstack-codex: skills load twice, unasked" "bash $DOTFILES/install/dotfiles/codex.sh"
     fi

@@ -67,6 +67,70 @@ except Exception:
 PY
 log_success "Codex reviews its own approvals"
 
+# The Codex app's import from Claude Code keeps every category in sync, plugins
+# included, so each sync brings back Claude Code's plugins and marketplaces and
+# turns them on: the ones removed below, and upstream's pstack, which loads
+# every skill twice next to pstack-codex. Plugins come from this script and
+# skills.sh instead, so the sync keeps every other category and leaves plugins
+# out. Choosing "all" again in the app's settings undoes this; doctor flags it.
+python3 - "$HOME/.codex/config.toml" <<'PY'
+import json
+import os
+import re
+import sys
+import tempfile
+import tomllib
+
+path = sys.argv[1]
+key = "external-agent-import-sync-item-types"
+categories = ["SESSIONS", "AGENTS_MD", "CONFIG", "SKILLS", "PLUGINS", "MCP_SERVER_CONFIG",
+              "SUBAGENTS", "HOOKS", "COMMANDS", "MEMORY"]
+
+try:
+    current = tomllib.load(open(path, "rb")).get("desktop", {}).get(key)
+except FileNotFoundError:
+    current = None
+want = {c: c != "PLUGINS" for c in categories}
+if isinstance(current, dict):
+    # Keep a selection made in the app, apart from plugins
+    want = {**current, "PLUGINS": False}
+if current == want:
+    sys.exit(0)
+
+def fmt(v):
+    return ("true" if v else "false") if isinstance(v, bool) else json.dumps(v)
+
+line = f"{key} = {{ " + ", ".join(f"{c} = {fmt(v)}" for c, v in want.items()) + " }\n"
+
+lines = open(path).read().splitlines(keepends=True) if os.path.exists(path) else []
+if lines and not lines[-1].endswith("\n"):
+    lines[-1] += "\n"
+start = next((i for i, l in enumerate(lines) if l.strip() == "[desktop]"), None)
+if start is None:
+    lines += (["\n"] if lines else []) + ["[desktop]\n", line]
+else:
+    end = next((i for i in range(start + 1, len(lines)) if re.match(r"\s*\[", lines[i])), len(lines))
+    at = next((i for i in range(start + 1, end) if lines[i].split("=", 1)[0].strip() == key), None)
+    if at is None:
+        lines.insert(start + 1, line)
+    else:
+        lines[at] = line
+
+os.makedirs(os.path.dirname(path), exist_ok=True)
+mode = os.stat(path).st_mode & 0o777 if os.path.exists(path) else 0o600
+fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
+try:
+    with os.fdopen(fd, "w") as fh:
+        fh.writelines(lines)
+    os.chmod(tmp, mode)
+    tomllib.load(open(tmp, "rb"))
+    os.replace(tmp, path)
+except Exception:
+    os.unlink(tmp)
+    raise
+PY
+log_success "Codex's import from Claude Code leaves plugins out"
+
 log_heading "Adding Codex marketplaces..."
 
 # pstack-codex is my Codex build of pstack (Cursor ships none): upstream's
