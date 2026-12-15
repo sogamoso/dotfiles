@@ -1133,8 +1133,8 @@ print("none" if not found else all(b"degr.saver" in c for c in found))
     fi
     local aero_ver cli_ver srv_ver
     aero_ver=$(aerospace --version 2>&1 || true)
-    cli_ver=$(awk '/client version:/ {print $4}' <<<"$aero_ver")
-    srv_ver=$(awk '/server version:/ {print $4}' <<<"$aero_ver")
+    cli_ver=$(awk '/client version:/ {sub(/.*version: */, ""); print $1}' <<<"$aero_ver")
+    srv_ver=$(awk '/server version:/ {sub(/.*version: */, ""); print $1}' <<<"$aero_ver")
     if grep -qE "versions don't match|server is not responding" <<<"$aero_ver" || [[ -z $srv_ver || $cli_ver != "$srv_ver" ]]; then
       bad "AeroSpace client (${cli_ver:-unknown}) and server (${srv_ver:-unknown}) versions don't match" \
         "dotfiles aerospace restart"
