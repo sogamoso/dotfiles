@@ -26,13 +26,8 @@ log_heading "Installing Claude Code plugins..."
 
 plugins=(
   "frontend-design@claude-plugins-official"
-  "feature-dev@claude-plugins-official"
   "hookify@claude-plugins-official"
-  "pr-review-toolkit@claude-plugins-official"
-  "plugin-dev@claude-plugins-official"
   "security-guidance@claude-plugins-official"
-  "code-simplifier@claude-plugins-official"
-  "code-review@claude-plugins-official"
   "typescript-lsp@claude-plugins-official"
   "ruby-lsp@claude-plugins-official"
   "pstack@cursor-plugins"
@@ -51,10 +46,16 @@ done
 # built-in browser covers it), episodic-memory was searched in 4 of 299
 # sessions and kept a 535 MB copy of every transcript (pstack's recall reads
 # them directly), and mattpocock-skills loaded 27 skills to use 2, which now
-# ship in sogamoso-skills as pr and writing-for-agents. Remove them where an
-# earlier run installed them, so every machine converges.
+# ship in sogamoso-skills as pr and writing-for-agents.
+# Retired 2026-12-15 after a 216-session audit across all three Macs:
+# feature-dev, pr-review-toolkit, code-simplifier, and plugin-dev had 0 uses
+# and code-review had 4; pstack and sogamoso-skills cover all five. Remove
+# them where an earlier run installed them, so every machine converges.
 for plugin in dev-browser@dev-browser-marketplace episodic-memory@superpowers-marketplace \
-  mattpocock-skills@mattpocock superpowers@superpowers-marketplace; do
+  mattpocock-skills@mattpocock superpowers@superpowers-marketplace \
+  feature-dev@claude-plugins-official pr-review-toolkit@claude-plugins-official \
+  plugin-dev@claude-plugins-official code-simplifier@claude-plugins-official \
+  code-review@claude-plugins-official; do
   claude plugin uninstall "$plugin" --scope user >/dev/null 2>&1 || true
 done
 for marketplace in dev-browser-marketplace mattpocock superpowers-marketplace; do
