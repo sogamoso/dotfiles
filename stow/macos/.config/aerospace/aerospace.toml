@@ -240,9 +240,10 @@ if.window-title-regex-substring = '^Cheatsheet$'
 run = ['layout floating', 'exec-and-forget $HOME/.config/dotfiles/centre-window.sh']
 
 [[on-window-detected]]
-# Floating and pinned to every workspace (window-pop.sh's PINNED_APPS)
+# Floating, centred at Omarchy's standard float size (875x600), and pinned to
+# every workspace (window-pop.sh's PINNED_APPS)
 if.app-id = 'com.1password.1password'
-run = ['layout floating']
+run = ['layout floating', 'exec-and-forget $HOME/.config/dotfiles/centre-window.sh --size 875x600 com.1password.1password']
 
 [[on-window-detected]]
 # Floating and pinned to every workspace (window-pop.sh's PINNED_APPS)
@@ -260,8 +261,9 @@ if.app-id = 'com.superduper.superwhisper'
 run = ['layout floating']
 
 [[on-window-detected]]
+# Floating and centred at Omarchy's LocalSend size (1100x700)
 if.app-id = 'org.localsend.localsendApp'
-run = ['layout floating']
+run = ['layout floating', 'exec-and-forget $HOME/.config/dotfiles/centre-window.sh --size 1100x700 org.localsend.localsendApp']
 
 [[on-window-detected]]
 if.app-id = 'com.apple.MobileSMS'
