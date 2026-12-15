@@ -9,6 +9,11 @@ set -euo pipefail
 # every GUI process in the login session via `launchctl getenv`, where the file
 # it comes from is 0600. Acceptable for a personal ui.sh token, not a pattern to
 # copy for anything with a blast radius beyond this account.
+# Vercel's agent plugin sends usage telemetry from its hooks unless told not
+# to. The shells export the opt-out too, but an agent opened from the Dock,
+# such as the Codex app, only sees the session's environment.
+launchctl setenv VERCEL_PLUGIN_TELEMETRY off
+
 TOKEN_ENV_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/uidotsh.env"
 [[ -r $TOKEN_ENV_FILE ]] || exit 0
 

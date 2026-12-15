@@ -14,6 +14,9 @@ export SUDO_EDITOR="nvim"
 # terminal-browser sends usage telemetry unless told not to
 export TERMINAL_BROWSER_NO_TELEMETRY=1
 
+# Vercel's agent plugin sends usage telemetry from its hooks unless told not to
+export VERCEL_PLUGIN_TELEMETRY=off
+
 # Homebrew: auto-update at most every 4 hours
 export HOMEBREW_AUTO_UPDATE_SECS=14400
 

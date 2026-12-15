@@ -20,6 +20,9 @@ export PATH="$HOME/.resend/bin:$PATH"
 # terminal-browser sends usage telemetry unless told not to
 export TERMINAL_BROWSER_NO_TELEMETRY=1
 
+# Vercel's agent plugin sends usage telemetry from its hooks unless told not to
+export VERCEL_PLUGIN_TELEMETRY=off
+
 # Personal aliases
 if [[ -d "$HOME/.config/bash/aliases" ]]; then
   for file in "$HOME/.config/bash/aliases"/*.bash; do

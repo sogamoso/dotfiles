@@ -1423,6 +1423,12 @@ sys.exit(0 if types == "all" or (isinstance(types, dict) and types.get("PLUGINS"
       bad "$CODEX_MANAGED_HOOKS_FILE is missing or out of date, so Rex's and herdr's Codex hooks can go stale" \
         "bash $DOTFILES/install/macos/codex-managed-hooks.sh"
     fi
+    if [[ "$(launchctl getenv VERCEL_PLUGIN_TELEMETRY)" == "off" ]]; then
+      ok "Vercel plugin telemetry is off for apps opened from the Dock"
+    else
+      bad "Vercel plugin telemetry is on for apps opened from the Dock" \
+        "bash $HOME/.config/dotfiles/uidotsh-launchenv.sh"
+    fi
     # Every other hook Codex trusts by a hash of its definition and the files it
     # runs, so a plugin update leaves a trusted hook "modified", and Codex stops
     # running it until it's trusted again, showing it as failed on every start.
