@@ -6,13 +6,13 @@
 # own launch at login; it stays here too, deliberately, so losing either still
 # leaves dictation working. Superwhisper is not here on purpose: it's opened by
 # hand for the rare offline dictation, and its own launch at login is off.
-# Raycast isn't here either: it removes a login item added for it as soon as it
-# starts, and opens at login through its own setting instead (see the manual).
+# Raycast and Dropbox aren't here either: both remove a login item added for
+# them as soon as they start, and open at login through their own settings
+# instead (see the manual).
 LOGIN_ITEMS=(
   "/Applications/1Password.app"
   "/Applications/AeroSpace.app"
   "/Applications/CleanShot X.app"
-  "/Applications/Dropbox.app"
   "/Applications/Freedom.app"
   "/Applications/Google Drive.app"
   "/Applications/Granola.app"
