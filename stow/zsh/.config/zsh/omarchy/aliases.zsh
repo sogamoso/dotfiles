@@ -15,7 +15,8 @@ if [[ "$TERM" == "xterm-kitty" ]]; then
 else
   alias ff="fzf --preview 'bat --style=numbers --color=always {}'"
 fi
-alias eff='$EDITOR "$(ff)"'
+unalias eff 2>/dev/null || true
+eff() { local file; file=$(ff) && [[ -n $file ]] && $EDITOR "$file" "$@"; }
 sff() { if [ $# -eq 0 ]; then echo "Usage: sff <destination> (e.g. sff host:/tmp/)"; return 1; fi; local file; file=$(find . -type f -exec stat -f '%m%t%N' {} + | sort -rn | cut -f2- | ff) && [ -n "$file" ] && scp "$file" "$1"; }
 
 if command -v zoxide &> /dev/null; then
