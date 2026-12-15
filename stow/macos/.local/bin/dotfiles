@@ -1437,7 +1437,7 @@ sys.exit(0 if types == "all" or (isinstance(types, dict) and types.get("PLUGINS"
     modified_hooks=$(codex_modified_hooks)
     if [[ -n $modified_hooks ]]; then
       bad "Codex hooks changed since they were trusted, so Codex no longer runs them: $modified_hooks" \
-        "On each Mac, open \`codex\` and run \`/hooks\`. Approve the herdr and Rex hooks, and approve or turn off each Vercel hook. Then run \`dotfiles doctor\` and check that the Codex section shows ✓."
+        "Open \`codex\`, run \`/hooks\`, and approve or turn off each hook listed. Then run \`dotfiles doctor\` again."
     else
       ok "No Codex hooks changed since they were trusted"
     fi
