@@ -52,7 +52,11 @@ file_mtime() {
 
 screen_locked() {
   command -v ioreg >/dev/null 2>&1 || return 1
-  ioreg -n Root -d1 -l -w0 2>/dev/null | grep -qE '"CGSSessionScreenIsLocked"[[:space:]]*=[[:space:]]*Yes'
+  # Capture output first: under pipefail, grep -q exiting early kills ioreg with
+  # SIGPIPE (141) on large Root dumps, making the pipeline return false.
+  local out
+  out=$(ioreg -n Root -d1 -l -w0 2>/dev/null) || true
+  grep -qE '"CGSSessionScreenIsLocked"[[:space:]]*=[[:space:]]*Yes' <<<"$out"
 }
 
 aerospace_uptime_seconds() {

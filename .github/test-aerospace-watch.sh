@@ -49,6 +49,8 @@ case "$name" in
   ioreg)
     if [[ $AEROSPACE_TEST_MODE == "locked" ]]; then
       echo '"CGSSessionScreenIsLocked"=Yes'
+      # Emit >128KB after the match to catch pipefail SIGPIPE regressions.
+      printf '%0*d\n' 131072 0
     fi
     ;;
   *)
