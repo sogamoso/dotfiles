@@ -5,11 +5,13 @@ CI runs this on every push (.github/workflows/check.yml); it also runs locally.
 Exits non-zero, listing every problem, if any check fails.
 """
 
+import json
 import plistlib
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -216,9 +218,64 @@ def check_no_em_dashes(files):
                 fail(f"{rel}:{lineno}: contains an em dash; use a comma, period, or parentheses instead")
 
 
+def check_json(files):
+    """Every tracked JSON config must parse cleanly."""
+    for path in files:
+        if path.suffix != ".json":
+            continue
+        rel = path.relative_to(ROOT)
+        try:
+            json.loads(path.read_text(encoding="utf-8"))
+        except Exception as e:
+            fail(f"{rel}: invalid JSON ({e})")
+
+
+def check_lua(files):
+    """Syntax-check Lua configs (Rex, Neovim, Hyprland) when luac is installed."""
+    luac = shutil.which("luac")
+    if not luac:
+        return
+    for path in files:
+        if path.suffix != ".lua":
+            continue
+        rel = path.relative_to(ROOT)
+        r = subprocess.run([luac, "-p", path], capture_output=True, text=True)
+        if r.returncode:
+            fail(f"{rel}: lua syntax error\n{r.stderr.strip()}")
+
+
+def check_stow_smoke():
+    """Verify both Darwin and Linux stow package sets install cleanly with no conflicts."""
+    stow = shutil.which("stow")
+    if not stow:
+        return
+    script = ROOT / "install/lib/stow-packages.sh"
+    for os_name in ("Darwin", "Linux"):
+        r = subprocess.run(
+            ["bash", "-c", f'uname() {{ echo {os_name}; }}; source "{script}"; printf "%s\\n" "${{STOW_PACKAGES[@]}}"'],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        pkgs = [p for p in r.stdout.splitlines() if p]
+        with tempfile.TemporaryDirectory(prefix=f"dotfiles-stow-{os_name.lower()}-") as tmp:
+            (Path(tmp) / ".ssh").mkdir()
+            for pkg in pkgs:
+                res = subprocess.run(
+                    [stow, "--target", tmp, "--restow", "--no-folding", pkg],
+                    cwd=ROOT / "stow",
+                    capture_output=True,
+                    text=True,
+                )
+                if res.returncode:
+                    fail(f"stow ({os_name}) failed on package {pkg!r}:\n{res.stderr.strip()}")
+
+
 def main():
     files = tracked()
     check_scripts(files)
+    check_json(files)
+    check_lua(files)
     check_no_empty_files(files)
     check_no_em_dashes(files)
     check_alias_pairs()
@@ -226,6 +283,7 @@ def main():
     check_brewfile()
     check_hotkeys_documented()
     check_palette()
+    check_stow_smoke()
     if problems:
         print(f"{len(problems)} problem(s):\n")
         print("\n\n".join(f"✗ {p}" for p in problems))

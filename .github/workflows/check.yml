@@ -18,8 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install zsh for the zsh syntax check
-        run: sudo apt-get install -y --no-install-recommends zsh
+      - name: Install zsh, stow, and lua for static checks
+        run: sudo apt-get install -y --no-install-recommends zsh stow lua5.4
 
       - name: Run the checks
         run: python3 .github/check.py
