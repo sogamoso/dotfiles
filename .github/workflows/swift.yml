@@ -1,0 +1,29 @@
+name: Swift
+
+# Compile and test the macOS SketchyBar Swift helpers whenever they change.
+# Kept separate from check.yml so non-Swift commits stay on the fast Linux runner.
+on:
+  push:
+    paths:
+      - stow/macos/.config/sketchybar/plugins/*.swift
+      - .github/test-sketchybar-swift.sh
+      - .github/workflows/swift.yml
+  pull_request:
+    paths:
+      - stow/macos/.config/sketchybar/plugins/*.swift
+      - .github/test-sketchybar-swift.sh
+      - .github/workflows/swift.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  swift:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compile and test SketchyBar Swift helpers
+        run: bash .github/test-sketchybar-swift.sh

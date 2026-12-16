@@ -4,8 +4,8 @@ import Carbon
 // two lines. One run gives the bar both, since every run of this binary is a
 // process start the WindowServer and loginwindow have to handle.
 let filter = [
-  kTISPropertyInputSourceCategory: kTISCategoryKeyboardInputSource,
-  kTISPropertyInputSourceIsSelectCapable: true,
+  kTISPropertyInputSourceCategory!: kTISCategoryKeyboardInputSource!,
+  kTISPropertyInputSourceIsSelectCapable!: true,
 ] as CFDictionary
 let list = TISCreateInputSourceList(filter, false).takeRetainedValue() as NSArray
 print(list.count)
