@@ -46,6 +46,11 @@ case "$name" in
   ps)
     echo 01:00
     ;;
+  ioreg)
+    if [[ $AEROSPACE_TEST_MODE == "locked" ]]; then
+      echo '"CGSSessionScreenIsLocked"=Yes'
+    fi
+    ;;
   *)
     printf '%s %s\n' "$name" "$*" >>"$AEROSPACE_TEST_LOG"
     ;;
@@ -109,7 +114,7 @@ esac
 MOCK
 
 chmod +x "$test_dir/bin/mock"
-for command_name in aerospace kill open osascript pgrep pkill ps sample sketchybar; do
+for command_name in aerospace ioreg kill open osascript pgrep pkill ps sample sketchybar; do
   ln -s mock "$test_dir/bin/$command_name"
 done
 ln -s "$test_dir/bin/mock" "$test_dir/home/.config/dotfiles/window-pop.sh"
@@ -139,22 +144,38 @@ assert_no_recovery() {
   fi
 }
 
+age_snapshot() {
+  python3 -c 'import os, sys, time; t = time.time() - 90; os.utime(sys.argv[1], (t, t))' "$snapshot"
+}
+
 echo 99999991 >"$test_dir/pid"
+: >"$AEROSPACE_TEST_LOG"
+watch locked
+[[ ! -s $AEROSPACE_TEST_LOG ]] || fail 'Locked watch must not probe AeroSpace'
+
 : >"$AEROSPACE_TEST_LOG"
 watch healthy
 printf 'aerospace list-windows --all --format %s\n' "$AEROSPACE_TEST_FORMAT" >"$test_dir/expected-calls"
-diff -u "$test_dir/expected-calls" "$AEROSPACE_TEST_LOG" || fail 'Healthy watch must make one AeroSpace request'
+diff -u "$test_dir/expected-calls" "$AEROSPACE_TEST_LOG" || fail 'Initial watch must take a full layout snapshot'
 printf 'FOCUSED\t2\nWIN\t101\t1\ttiling\th_tiles\nWIN\t102\t2\tfloating\tv_accordion\n' >"$test_dir/expected-layout"
 diff -u "$test_dir/expected-layout" "$snapshot"
 
+: >"$AEROSPACE_TEST_LOG"
+watch healthy
+printf 'aerospace list-workspaces --focused\n' >"$test_dir/expected-probe"
+diff -u "$test_dir/expected-probe" "$AEROSPACE_TEST_LOG" || fail 'Fresh snapshot watch must use the lightweight focused-workspace probe'
+
+age_snapshot
 : >"$AEROSPACE_TEST_LOG"
 watch empty-focused
 echo 'aerospace list-workspaces --focused' >>"$test_dir/expected-calls"
 diff -u "$test_dir/expected-calls" "$AEROSPACE_TEST_LOG" || fail 'An empty focused workspace requires one extra query'
 sed '1s/2$/3/' "$test_dir/expected-layout" >"$test_dir/expected-empty-focused"
 diff -u "$test_dir/expected-empty-focused" "$snapshot"
+age_snapshot
 watch partial
 diff -u "$test_dir/expected-empty-focused" "$snapshot" || fail 'Malformed window data changed the saved layout'
+age_snapshot
 watch healthy
 
 watch hang

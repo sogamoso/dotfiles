@@ -42,6 +42,15 @@ server_pid() {
   pgrep -x -u "$UID" AeroSpace
 }
 
+file_mtime() {
+  stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || echo 0
+}
+
+screen_locked() {
+  command -v ioreg >/dev/null 2>&1 || return 1
+  ioreg -n Root -d1 -l -w0 2>/dev/null | grep -qE '"CGSSessionScreenIsLocked"[[:space:]]*=[[:space:]]*Yes'
+}
+
 aerospace_uptime_seconds() {
   local etime
   etime=$(ps -o etime= -p "$1" 2>/dev/null | tr -d ' ' || true)
@@ -294,16 +303,30 @@ cmd_watch() {
   now=$(date +%s)
   if [[ -f $RESTARTING ]]; then
     rm -f "$WATCH_TIMEOUT"
-    mtime=$(stat -f %m "$RESTARTING" 2>/dev/null || echo 0)
+    mtime=$(file_mtime "$RESTARTING")
     if (( now - mtime < 300 )); then
       return 0
     fi
     rm -f "$RESTARTING"
   fi
 
+  # Skip probing while locked so we don't exercise AeroSpace's AX paths behind
+  # a locked WindowServer session.
+  if screen_locked; then
+    rm -f "$WATCH_TIMEOUT"
+    return 0
+  fi
+
   if pid=$(server_pid); then
     [[ $pid =~ ^[0-9]+$ ]] || return 0
-    cmd_snapshot || status=$?
+    local snap_mtime=0
+    [[ -s $SNAPSHOT ]] && snap_mtime=$(file_mtime "$SNAPSHOT")
+    # Refresh the full window layout once a minute; probe liveness lightly in between.
+    if (( ! snap_mtime || now - snap_mtime >= 60 )); then
+      cmd_snapshot || status=$?
+    else
+      aero list-workspaces --focused >/dev/null || status=$?
+    fi
     # An empty desktop, a disabled manager or a CLI error isn't a hang.
     if ! timed_out "$status"; then
       [[ ! -f $WATCH_TIMEOUT ]] || rm -f "$WATCH_TIMEOUT"
