@@ -1,4 +1,5 @@
 import CoreGraphics
+import Darwin
 import Foundation
 
 // macOS sends no notice of the auto-hidden menu bar sliding into view.
@@ -40,9 +41,9 @@ func findMenubars() -> [CGWindowID: Double] {
   return result
 }
 
-// Wait until the native menu bar covers the strip before hiding SketchyBar, and
-// restore SketchyBar the moment the menu starts sliding away, so wallpaper does
-// not flash between them.
+// Wait until the native menu bar sits flush at the display top before hiding
+// SketchyBar, and restore SketchyBar on the first pixel of slide-out, so
+// wallpaper does not flash between them.
 func menuState() -> (revealed: Bool, active: Bool)? {
   // A CFArray of raw window numbers, not of boxed values, is what this takes
   var raw = ids.map { UnsafeRawPointer(bitPattern: UInt($0)) }
@@ -57,11 +58,25 @@ func menuState() -> (revealed: Bool, active: Bool)? {
     if let id = w[kCGWindowNumber as String] as? CGWindowID,
       let topY = menubarTops[id],
       let b = w[kCGWindowBounds as String] as? [String: Double],
-      let y = b["Y"], y >= topY - 3 {
+      let y = b["Y"], y >= topY - 0.5 {
       anyRevealed = true
     }
   }
   return (anyRevealed, anyActive)
+}
+
+// Foundation.Process adds ~65ms of overhead per call without a run loop;
+// posix_spawnp keeps each SketchyBar IPC call around 5ms.
+func runSketchybar(_ args: [String]) -> Bool {
+  var pid: pid_t = 0
+  let cArgs = ([sketchybar] + args).map { strdup($0) } + [nil]
+  defer { for ptr in cArgs { free(ptr) } }
+  guard posix_spawnp(&pid, sketchybar, nil, nil, cArgs, environ) == 0 else { return false }
+  var status: Int32 = 0
+  while waitpid(pid, &status, 0) < 0 {
+    if errno != EINTR { return false }
+  }
+  return (status & 0x7f) == 0 && (status >> 8) == 0
 }
 
 func updateBar(menuVisible: Bool?, fullScreen: Bool) {
@@ -73,15 +88,10 @@ func updateBar(menuVisible: Bool?, fullScreen: Bool) {
   let hide = fullScreen || revealed
   guard raise || hidden != hide else { return }
 
-  let p = Process()
-  p.executableURL = URL(fileURLWithPath: sketchybar)
   var args = ["--bar"]
   if raise { args.append("topmost=on") }
   args.append("hidden=\(hide ? "on" : "off")")
-  p.arguments = args
-  do { try p.run() } catch { return }
-  p.waitUntilExit()
-  guard p.terminationStatus == 0 else { return }
+  guard runSketchybar(args) else { return }
   if raise { topmost = true }
   hidden = hide
 }
@@ -97,5 +107,5 @@ while true {
   let state = ids.isEmpty ? nil : menuState()
   if state == nil { ids = [] }
   updateBar(menuVisible: state?.revealed, fullScreen: FileManager.default.fileExists(atPath: desktopMarker))
-  Thread.sleep(forTimeInterval: (state?.active == true || revealed) ? 0.016 : 0.04)
+  Thread.sleep(forTimeInterval: (state?.active == true || revealed) ? 0.008 : 0.04)
 }
