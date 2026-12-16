@@ -135,9 +135,9 @@ A `dotfiles` command is installed to `~/.local/bin/dotfiles` for day-to-day main
 | `dotfiles pull` | Fetch and fast-forward only (`git merge --ff-only`, never `git pull`'s rebase), refusing when local commits or a rewritten upstream are in the way |
 | `dotfiles brew` | Sync Brewfile via `brew bundle`, keep brew autoupdate current |
 | `dotfiles stow` | Re-stow all packages |
-| `dotfiles reload` | Re-stow, ensure the per-machine git signing key and `allowed_signers`, reapply the git filters and Grok's theme and auto mode (when installed), relink skills, move Omarchy's agent usage collectors to their pinned commit, reload SketchyBar, sync the AeroSpace gap and reload AeroSpace, restart a stale herdr server, relink the herdr plugins and integrations, save the other Macs as herdr machines, pick T3 Code's theme, pick the Herdr app's theme if it's open, rebuild Neovim.app, install any missing app Homebrew has no cask for |
+| `dotfiles reload` | Re-stow, ensure the per-machine git signing key and `allowed_signers`, reapply the git filters, merge Claude Code's settings (`claude-settings.sh`) and Grok's theme and auto mode (when installed), relink skills, move Omarchy's agent usage collectors to their pinned commit, reload SketchyBar, sync the AeroSpace gap and reload AeroSpace, restart a stale herdr server, relink the herdr plugins and integrations, save the other Macs as herdr machines, pick T3 Code's theme, pick the Herdr app's theme if it's open, rebuild Neovim.app, install any missing app Homebrew has no cask for |
 | `dotfiles status` | Branch, ahead/behind, dirty files |
-| `dotfiles doctor` | Check this Mac's setup (Tailscale, SSH, firewall, FileVault, agents, ui.sh skills, herdr plugins and service, the Herdr app, T3 Code, Omarchy's agent usage collectors, stow links, 1Password, keyboard shortcuts, the screen saver, web apps, AeroSpace health/version/pin, login items, Git signing, GitHub CLI, mailto, Screen Sharing, LanguageTool, CleanShot, Grok's theme and auto mode, Codex's auto-review, brew autoupdate, the SketchyBar service) and print the fix for anything wrong. Also runs at the end of bootstrap and of `dotfiles update` |
+| `dotfiles doctor [--list \| <section>...]` | Check this machine's setup (cross-platform checks on Linux/Omarchy, plus macOS checks on Darwin) and print the fix for anything wrong. Pass `--list` to list section names or pass specific section names (e.g. `dotfiles doctor homebrew aerospace`) for a targeted check. Also runs at the end of bootstrap and of `dotfiles update` |
 | `dotfiles omarchy-downstream-candidates` | Review what changed in Omarchy since the last review and which of it to port, in a session with the default agent (`dotfiles agent`), following the `omarchy-downstream` skill in `.agents/skills/`. `--list` prints the raw changes: new and removed key bindings, commits touching what the macOS side ports, files added or removed outside the areas set aside as Linux-only, new migrations that mention something used here, other commits whose title mentions something used here, any Omarchy area not yet classified as ported or skipped, and any listed area Omarchy no longer has. `--classification` prints only those last two checks, and exits 1 when either finds something. `--mark-reviewed` records the review in `.omarchy-reviewed` |
 | `dotfiles agent [<name> \| run [--pick] [--prompt <text>]]` | Show or set the default coding agent, like Omarchy's `omarchy default agent`, with the same names (`gemini` picks Antigravity, `cursor` the Cursor CLI). `run` launches it with Omarchy's flags for that agent, as the `a` alias does; `--pick` asks for one when none is set, which is how `Option + Shift + Ctrl + A` opens it. The herdr layouts use it when no agent is given |
 | `dotfiles aerospace {restart \| upgrade \| snapshot \| restore}` | Save or restore window placements and workspace focus. Restart and upgrade use the last good snapshot if AeroSpace hangs, then flatten and balance each workspace. Upgrade temporarily unpins the AeroSpace cask and pins it again afterwards |
@@ -146,9 +146,10 @@ A `dotfiles` command is installed to `~/.local/bin/dotfiles` for day-to-day main
 
 Set `$DOTFILES` to override the repo location (default: `~/Work/sogamoso/dotfiles`). Work lives in `~/Work`, as on Omarchy, with `~/Work/tries` for `try`.
 
-The `com.sogamoso.aerospace-watch` LaunchAgent saves the layout every 15 seconds.
-It restarts AeroSpace after an unexpected exit or two consecutive 3-second
-timeouts from the same process. Before recovering a hang, it saves a process
+The `com.sogamoso.aerospace-watch` LaunchAgent checks AeroSpace every 15 seconds
+while the screen is unlocked, refreshing the full window layout once a minute
+and probing liveness lightly in between. It restarts AeroSpace after an
+unexpected exit or two consecutive 3-second timeouts from the same process. Before recovering a hang, it saves a process
 sample in `$TMPDIR/dotfiles-aerospace/last-hang.txt`. Automatic recovery pauses
 after three attempts in five minutes. Run `dotfiles aerospace restart` to
 recover manually.

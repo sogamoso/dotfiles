@@ -36,12 +36,17 @@ esac
 # Personal dotfiles
 bash "$REPO_DIR/install/dotfiles/all.sh"
 
-# What's left to do. On a new Mac the manual steps still show as problems, so
+# What's left to do. On a new machine manual steps still show as problems, so
 # this only reports and never fails the install.
-if [[ "$(uname -s)" == "Darwin" ]]; then
+if [[ -x "$HOME/.local/bin/dotfiles" ]]; then
   log_heading "Checking the setup..."
-  DOTFILES="$REPO_DIR" "$HOME/.local/bin/dotfiles" doctor ||
-    log_warn "Some checks fail until the manual steps in docs/macos-manual-setup.md are done; rerun dotfiles doctor after them"
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    DOTFILES="$REPO_DIR" "$HOME/.local/bin/dotfiles" doctor ||
+      log_warn "Some checks fail until the manual steps in docs/macos-manual-setup.md are done; rerun dotfiles doctor after them"
+  else
+    DOTFILES="$REPO_DIR" "$HOME/.local/bin/dotfiles" doctor ||
+      log_warn "Some checks reported issues; rerun dotfiles doctor after resolving them"
+  fi
 fi
 
 log_heading "Finishing Sebastian's dotfiles installation..."

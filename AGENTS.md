@@ -75,7 +75,7 @@ Conventions for this repo. Match these over general best practices when they con
   A new alias file defaults to **both** sides. Only skip the bash copy when
   Omarchy already provides the same thing.
 
-- **Repo maintenance via the `dotfiles` CLI.** Lives at `stow/macos/.local/bin/dotfiles`, symlinked to `~/.local/bin/dotfiles`. Subcommands: `update`, `pull`, `brew`, `stow`, `reload`, `status`, `doctor`, `omarchy-downstream-candidates`, `agent`, `aerospace`, `edit`, `refresh-config`. When you add something a machine depends on (an agent, a firewall rule, a service), add its check to `doctor` too, or it can break silently. Add new subcommands here rather than scattering one-off scripts.
+- **Repo maintenance via the `dotfiles` CLI.** Lives at `stow/dotfiles/.local/bin/dotfiles` (cross-OS, symlinked to `~/.local/bin/dotfiles`), with subcommands and doctor sections split into `lib/dotfiles/*.sh`. Subcommands: `update`, `pull`, `brew`, `stow`, `reload`, `status`, `doctor [--list | <section>...]`, `omarchy-downstream-candidates`, `agent`, `aerospace`, `edit`, `refresh-config`. When you add something a machine depends on (an agent, a firewall rule, a service), add its check to `doctor` too (`lib/dotfiles/doctor-common.sh` for cross-OS or `lib/dotfiles/doctor-macos.sh` for macOS), or it can break silently. Add new subcommands here rather than scattering one-off scripts.
 
 ## Adding a new shared helper script
 

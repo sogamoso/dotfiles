@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# dotfiles — convenience CLI for managing this dotfiles repo.
+# Override the repo location via $DOTFILES (default: ~/Work/sogamoso/dotfiles).
+set -euo pipefail
+
+DOTFILES="${DOTFILES:-$HOME/Work/sogamoso/dotfiles}"
+IS_DARWIN=0
+[[ $(uname -s) == "Darwin" ]] && IS_DARWIN=1
+
+usage() {
+  cat <<EOF
+Usage: dotfiles <command>
+
+Commands:
+  update    Pull, sync Brewfile (macOS), restow, reload services, update mise
+            tools, then run doctor
+  pull      Fetch and fast-forward only, never a rebase
+  brew      Sync Brewfile and brew autoupdate (macOS)
+  stow      Re-stow all dotfile packages
+  reload    Re-stow, sync settings, relink skills and herdr plugins, reload
+            services (the README lists every step)
+  status    Show repo state (branch, ahead/behind, dirty files)
+  doctor [--list | <section>...]
+            Check this machine's setup and print the fix for anything wrong;
+            pass section names (see --list) to run a targeted subset
+  omarchy-downstream-candidates [--list | --classification | --mark-reviewed]
+            Review Omarchy changes worth porting, with the default agent;
+            --list prints the raw changes, --classification only the
+            classification checks, --mark-reviewed records the review
+  agent [<name> | run [--pick] [--prompt <text>] | integrate [<agent>...]]
+            Show or set the default coding agent, like omarchy default agent;
+            run launches it the way omarchy-agent does (the a alias), and
+            --pick asks for one when none is set; integrate installs herdr's
+            integration for the agents named, or for the ones mise just
+            installed (its postinstall hook)
+  aerospace [restart | upgrade | snapshot | restore]
+            Restart or upgrade AeroSpace without losing workspaces, or
+            snapshot/restore the current window layout (macOS)
+  edit      Open the repo in \$VISUAL (defaults to nvim)
+  refresh-config <path>
+            Replace a copied config in ~/.config with the repo's version
+            from config/ (e.g. btop/btop.conf), like omarchy-refresh-config;
+            backs up yours and shows what changed
+  help     Show this message
+EOF
+}
+
+source "$DOTFILES/lib/dotfiles/sync.sh"
+source "$DOTFILES/lib/dotfiles/doctor.sh"
+source "$DOTFILES/lib/dotfiles/tools.sh"
+
+case "${1:-help}" in
+  update)         cmd_update ;;
+  pull)           cmd_pull ;;
+  brew)           cmd_brew ;;
+  stow)           cmd_stow ;;
+  reload)         cmd_reload ;;
+  status)         cmd_status ;;
+  doctor)         shift; cmd_doctor "$@" ;;
+  omarchy-downstream-candidates) shift; cmd_omarchy "$@" ;;
+  agent)          shift; cmd_agent "$@" ;;
+  aerospace)      shift; cmd_aerospace "$@" ;;
+  edit)           cmd_edit ;;
+  refresh-config) shift; cmd_refresh_config "$@" ;;
+  help|-h|--help) usage ;;
+  *)              echo "Unknown command: $1" >&2; usage >&2; exit 64 ;;
+esac
