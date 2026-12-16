@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/log.sh"
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$DIR/../lib/log.sh"
+
+# Seed or merge ~/.claude/settings.json even before the lazy mise shim installs
+# the claude binary, so the first session picks up our settings immediately.
+bash "$DIR/claude-settings.sh"
 
 if ! command -v claude &>/dev/null; then
   log_warn "Claude Code not installed, skipping plugin setup"

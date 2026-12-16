@@ -23,7 +23,6 @@ take_ownership \
   "$HOME/.config/agents/AGENTS.md" \
   "$HOME/.claude/CLAUDE.md" \
   "$HOME/.claude/keybindings.json" \
-  "$HOME/.claude/settings.json" \
   "$HOME/.codex/AGENTS.md" \
   "$HOME/.grok/AGENTS.md" \
   "$HOME/.gemini/GEMINI.md" \

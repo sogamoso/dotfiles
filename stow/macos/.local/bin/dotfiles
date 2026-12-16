@@ -143,8 +143,8 @@ cmd_reload() {
   for filter in aerospace-gap coderabbit; do
     run "$DOTFILES/install/dotfiles/$filter.sh"
   done
-  # Grok's theme and auto mode are keys in a file Grok owns, so restowing
-  # doesn't set them.
+  # Claude Code and Grok own their settings files, so restowing doesn't sync them.
+  run "$DOTFILES/install/dotfiles/claude-settings.sh"
   run "$DOTFILES/install/dotfiles/grok.sh"
   # Skills are linked, not stowed, so restowing doesn't pick up a new one, a
   # renamed category, or a dropped one. Cheap when nothing changed.
@@ -1390,6 +1390,31 @@ sys.exit(0 if (s["carbonKeyCode"], s["carbonModifiers"]) == (int(sys.argv[1]), i
     else
       bad "$btop_config is missing" "dotfiles reload"
     fi
+  fi
+
+  echo "==> Claude Code"
+  local claude_settings="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
+  if [[ -L $claude_settings ]]; then
+    bad "$claude_settings is a link, so Claude Code's writes land in the repo" "dotfiles reload"
+  elif [[ ! -f $claude_settings ]]; then
+    bad "$claude_settings is missing" "dotfiles reload"
+  elif ! python3 - "$DOTFILES/config/claude/settings.json" "$claude_settings" <<'PY'
+import json, sys
+seed = json.load(open(sys.argv[1], encoding="utf-8"))
+live = json.load(open(sys.argv[2], encoding="utf-8"))
+owned = ("attribution", "permissions", "model", "hooks", "statusLine", "tui", "theme", "autoMode")
+for k in owned:
+    if k in seed and live.get(k) != seed[k]:
+        sys.exit(1)
+for k in ("env", "extraKnownMarketplaces"):
+    for subk, subv in seed.get(k, {}).items():
+        if live.get(k, {}).get(subk) != subv:
+            sys.exit(1)
+PY
+  then
+    bad "$claude_settings has drifted from config/claude/settings.json" "dotfiles reload"
+  else
+    ok "Settings file is Claude's own copy with managed keys in sync"
   fi
 
   local toml_err
