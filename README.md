@@ -231,6 +231,8 @@ The macOS setup (`install/macos/all.sh`) runs these scripts in order:
 
 SketchyBar, configured in [`stow/macos/.config/sketchybar/`](stow/macos/.config/sketchybar/). The left side holds the launcher anchor and workspace indicators, the right side holds status items. Several stay hidden until they have something to report, so the bar is quiet when everything is normal.
 
+Move the pointer to the top edge to reveal the macOS menu bar. SketchyBar hides until the menu closes, keeping its item windows intact. Full screen desktop keeps the bar hidden until you toggle it off.
+
 | Item | Shows | Visible |
 |---|---|---|
 | Workspaces 1–9 | Focused workspace; click to switch, scroll to step through them as Option + Tab does | Always |

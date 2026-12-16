@@ -84,9 +84,9 @@ Turn off every other app (Basecamp, ChatGPT, Claude, Codex, Gemini, Granola, Gro
 
 ### Opaque menu bar
 
-The menu bar is set to auto-hide, so SketchyBar owns the top strip and the system bar only slides down on hover. SketchyBar sits above it except while it is revealed: macOS 27's MenuBarAgent keeps an unseen window over the strip that swallows the first click on any bar item below it, so `plugins/menu_bar_watch.swift`, started by `sketchybarrc`, raises the bar while the system menu bar is hidden and lowers it the moment it slides out. macOS draws that reveal as translucent glass, which lets SketchyBar show through and puts two overlapping sets of items on screen.
+The system menu bar auto-hides, so SketchyBar owns the top strip and the system bar only slides down on hover. On macOS 27, MenuBarAgent keeps an unseen window over the strip that swallows the first click on any bar item below it. The watcher in `plugins/menu_bar_watch.swift`, started by `sketchybarrc`, raises SketchyBar once when it detects the system menu bar, then hides SketchyBar while the menu is revealed and shows it again when the menu closes (changing `topmost` on every hover would rebuild all the bar items). Full screen desktop keeps SketchyBar hidden even after the menu closes.
 
-`install/macos/preferences.sh` turns off transparency to prevent this, given Full Disk Access (section 1), but WindowServer only reads the setting at login — it is not enough to write it. If the revealed menu bar looks transparent, log out and back in, or toggle **System Settings → Accessibility → Display → Reduce transparency** off and on.
+Without the watcher, or while the menu slides in, macOS draws the revealed menu bar as translucent glass over whatever sits behind it. `install/macos/preferences.sh` turns off transparency to keep the menu bar opaque, given Full Disk Access (section 1), but WindowServer only reads the setting at login — it is not enough to write it. If the revealed menu bar looks transparent, log out and back in, or toggle **System Settings → Accessibility → Display → Reduce transparency** off and on.
 
 ---
 

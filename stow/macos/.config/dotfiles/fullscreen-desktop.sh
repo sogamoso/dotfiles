@@ -14,6 +14,14 @@ STATE="${TMPDIR:-/tmp}/dotfiles-fullscreen-desktop"
 CFG="$(readlink -f "$HOME/.config/aerospace/aerospace.toml")"
 GAP=10  # matches [gaps] in aerospace.toml and the git filter
 
+# The watcher combines the desktop marker with native menu visibility.
+# Only drive the bar directly on Macs running without the Swift helper.
+set_bar_hidden() {
+  if ! pgrep -f "^$HOME/.cache/sketchybar/menu_bar_watch .*/dotfiles-fullscreen-desktop$" >/dev/null; then
+    sketchybar --bar hidden="$1"
+  fi
+}
+
 # Three wide, as install/lib/aerospace-gap-filter.sh explains
 set_gaps() {
   local gap
@@ -27,13 +35,13 @@ set_gaps() {
 if [[ -e $STATE ]]; then
   rm -f "$STATE"
   set_gaps "$GAP"
-  sketchybar --bar hidden=off
+  set_bar_hidden off
   # Puts outer.top back to fit the bar and reloads AeroSpace if it changed
   CONFIG_DIR="$HOME/.config/sketchybar" "$HOME/.config/sketchybar/plugins/sync_aerospace_gap.sh"
 else
   touch "$STATE"
   set_gaps 0
   sed -i '' -E "s/^(outer\.top[[:space:]]*=).*/\1   0/" "$CFG"
-  sketchybar --bar hidden=on
+  set_bar_hidden on
 fi
 aerospace reload-config

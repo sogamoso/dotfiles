@@ -1533,6 +1533,11 @@ sys.exit(0 if isinstance(entry, dict) and entry.get("enabled", True) else 1)
   fi
   if brew services info sketchybar --json 2>/dev/null | jq -e '.[0].running' >/dev/null 2>&1; then
     ok "SketchyBar service running"
+    if pgrep -f "^$HOME/.cache/sketchybar/menu_bar_watch .*/dotfiles-fullscreen-desktop$" >/dev/null; then
+      ok "SketchyBar menu bar watcher running"
+    else
+      bad "SketchyBar menu bar watcher missing or outdated" "sketchybar --reload"
+    fi
   else
     bad "SketchyBar service isn't running" "brew services restart sketchybar"
   fi
