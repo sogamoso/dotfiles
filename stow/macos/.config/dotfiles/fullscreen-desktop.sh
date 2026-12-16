@@ -15,9 +15,13 @@ CFG="$(readlink -f "$HOME/.config/aerospace/aerospace.toml")"
 GAP=10  # matches [gaps] in aerospace.toml and the git filter
 
 # The watcher combines the desktop marker with native menu visibility.
-# Only drive the bar directly on Macs running without the Swift helper.
+# Signal it so it wakes from idle polling immediately, and fall back to
+# driving the bar directly on Macs running without the Swift helper.
 set_bar_hidden() {
-  if ! pgrep -f "^$HOME/.cache/sketchybar/menu_bar_watch .*/dotfiles-fullscreen-desktop$" >/dev/null; then
+  local pattern="^$HOME/.cache/sketchybar/menu_bar_watch .*/dotfiles-fullscreen-desktop( |$)"
+  if pgrep -f "$pattern" >/dev/null; then
+    pkill -USR1 -f "$pattern" 2>/dev/null || true
+  else
     sketchybar --bar hidden="$1"
   fi
 }

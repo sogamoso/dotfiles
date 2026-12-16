@@ -22,7 +22,7 @@ build_swift() {
   [[ -f $bin && ! $src -nt $bin ]] && return 0
   [[ -f $failed && ! $src -nt $failed ]] && return 1
 
-  if swiftc "$src" -o "$bin" "$@" 2>/dev/null; then
+  if swiftc -O "$src" -o "$bin" "$@" 2>/dev/null; then
     rm -f "$failed"
   else
     touch "$failed"

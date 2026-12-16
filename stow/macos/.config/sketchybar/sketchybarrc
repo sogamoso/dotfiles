@@ -11,7 +11,8 @@ TERMINAL="$HOME/.config/dotfiles/open-terminal.sh"
 # Menu bar height helper builds to ~/.cache to avoid stow conflicts
 MBHEIGHT_BIN="$CACHE_DIR/menu_bar_height"
 build_swift "$PLUGIN_DIR/menu_bar_height.swift" "$MBHEIGHT_BIN"
-BAR_HEIGHT=$("$MBHEIGHT_BIN" 2>/dev/null || echo 30)
+BAR_HEIGHT=$("$MBHEIGHT_BIN" --non-notch 2>/dev/null || "$MBHEIGHT_BIN" 2>/dev/null || echo 30)
+NOTCH_HEIGHT=$("$MBHEIGHT_BIN" --notch 2>/dev/null || echo 0)
 
 # Sync AeroSpace outer.top gap with the bar height; the script reloads AeroSpace
 # only when the gap changed.
@@ -28,6 +29,7 @@ HIDDEN=off
 
 sketchybar --bar \
   height=$BAR_HEIGHT \
+  notch_display_height=$NOTCH_HEIGHT \
   position=top \
   topmost=off \
   hidden=$HIDDEN \
@@ -39,8 +41,12 @@ sketchybar --bar \
 # MenuBarAgent swallows the first click below it on macOS 27. The watcher
 # raises SketchyBar once and hides it for native menus or full screen desktop.
 # If Swift is unavailable, the system menu stays accessible above SketchyBar.
+SKETCHYBAR_PID="$PPID"
+if [[ $(ps -o comm= -p "$SKETCHYBAR_PID" 2>/dev/null) != *sketchybar ]]; then
+  SKETCHYBAR_PID=$(pgrep -x -u "$UID" sketchybar | head -1 || true)
+fi
 if build_swift "$PLUGIN_DIR/menu_bar_watch.swift" "$MBWATCH_BIN"; then
-  "$MBWATCH_BIN" "$(command -v sketchybar)" "$DESKTOP_MARKER" >/dev/null 2>&1 &
+  "$MBWATCH_BIN" "$(command -v sketchybar)" "$DESKTOP_MARKER" "${SKETCHYBAR_PID:-0}" >/dev/null 2>&1 &
 fi
 
 # Defaults
