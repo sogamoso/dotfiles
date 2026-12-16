@@ -6,7 +6,7 @@
   <string>com.sogamoso.aerospace-watch</string>
 
   <!-- Snapshots window workspaces while AeroSpace is healthy and relaunches
-       it with that layout if it exits unexpectedly. RunAtLoad is false so
+       it with that layout if it exits or times out twice. RunAtLoad is false so
        Login Items start AeroSpace first on boot. -->
   <key>ProgramArguments</key>
   <array>

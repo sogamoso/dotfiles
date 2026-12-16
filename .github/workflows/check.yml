@@ -23,3 +23,6 @@ jobs:
 
       - name: Run the checks
         run: python3 .github/check.py
+
+      - name: Test AeroSpace recovery with a simulated hang
+        run: bash .github/test-aerospace-watch.sh

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Manage AeroSpace lifecycle without losing workspaces: snapshot the
 # window-to-workspace map, restore it across restarts/upgrades, and recover if
-# the server ever exits unexpectedly.
+# the server hangs or exits unexpectedly.
 #
 # Usage:
 #   aerospace-manage.sh snapshot [--force]
@@ -13,24 +13,38 @@ set -euo pipefail
 
 export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
 
-STATE_DIR="${TMPDIR:-/tmp}/dotfiles-aerospace"
+# AeroSpace hooks may lack the TMPDIR that launchd gives the watchdog.
+STATE_DIR="${TMPDIR:-$(getconf DARWIN_USER_TEMP_DIR 2>/dev/null || echo /tmp)}/dotfiles-aerospace"
 SNAPSHOT="$STATE_DIR/layout.tsv"
 RESTARTING="$STATE_DIR/restarting"
 WATCH_LOG="$STATE_DIR/watchdog-restarts"
 WATCH_PAUSED="$STATE_DIR/watchdog-paused"
+WATCH_TIMEOUT="$STATE_DIR/watchdog-timeout"
 SOCKET="/tmp/bobko.aerospace-$(id -un).sock"
 CASK="nikitabobko/tap/aerospace"
 
 GROUP_ID="dotfiles-aerospace"
 source "$HOME/.config/dotfiles/lib/notify.sh"
 
+command -v timeout >/dev/null || { echo "AeroSpace recovery requires timeout" >&2; exit 1; }
 mkdir -p "$STATE_DIR"
 
+aero() {
+  timeout -k 1 3 aerospace "$@"
+}
+
+timed_out() {
+  # timeout returns 137 if it had to escalate from TERM to KILL.
+  (( $1 == 124 || $1 == 137 ))
+}
+
+server_pid() {
+  pgrep -x -u "$UID" AeroSpace
+}
+
 aerospace_uptime_seconds() {
-  local pid etime
-  pid=$(pgrep -x AeroSpace | head -1 || true)
-  [[ -n $pid ]] || { echo 0; return; }
-  etime=$(ps -o etime= -p "$pid" 2>/dev/null | tr -d ' ' || true)
+  local etime
+  etime=$(ps -o etime= -p "$1" 2>/dev/null | tr -d ' ' || true)
   [[ -n $etime ]] || { echo 0; return; }
   awk -F'[-:]' '{
     if (NF == 4) print ($1 * 86400) + ($2 * 3600) + ($3 * 60) + $4
@@ -41,9 +55,9 @@ aerospace_uptime_seconds() {
 }
 
 wait_for_server() {
-  local _
-  for _ in $(seq 1 40); do
-    if aerospace list-workspaces --focused >/dev/null 2>&1; then
+  local deadline=$((SECONDS + 10))
+  while (( SECONDS < deadline )); do
+    if aero list-workspaces --focused >/dev/null 2>&1; then
       return 0
     fi
     sleep 0.25
@@ -51,13 +65,24 @@ wait_for_server() {
   return 1
 }
 
+# A window can disappear mid-restore. A timeout affects every remaining
+# command, so abort the restore subshell instead of waiting per window.
+restore_step() {
+  local status=0
+  aero "$@" >/dev/null 2>&1 || status=$?
+  if timed_out "$status"; then
+    echo "AeroSpace timed out during $1" >&2
+    exit 1
+  fi
+}
+
 apply_root_layout() {
   case "${1:-h_tiles}" in
-    h_tiles)     aerospace layout tiles horizontal >/dev/null 2>&1 || true ;;
-    v_tiles)     aerospace layout tiles vertical >/dev/null 2>&1 || true ;;
-    h_accordion) aerospace layout accordion horizontal >/dev/null 2>&1 || true ;;
-    v_accordion) aerospace layout accordion vertical >/dev/null 2>&1 || true ;;
-    *)           aerospace layout tiles horizontal >/dev/null 2>&1 || true ;;
+    h_tiles)     restore_step layout tiles horizontal ;;
+    v_tiles)     restore_step layout tiles vertical ;;
+    h_accordion) restore_step layout accordion horizontal ;;
+    v_accordion) restore_step layout accordion vertical ;;
+    *)           restore_step layout tiles horizontal ;;
   esac
 }
 
@@ -68,44 +93,64 @@ cmd_snapshot() {
   if (( ! force )) && [[ -f $RESTARTING ]]; then
     return 0
   fi
-  pgrep -xq AeroSpace || return 0
+  local pid
+  pid=$(server_pid) || return 0
   # Don't overwrite a saved multi-workspace layout right after an unexpected
   # restart, while all windows are still piled onto workspace 1 awaiting restore.
-  if (( ! force )) && (( $(aerospace_uptime_seconds) < 10 )); then
+  if (( ! force )) && (( $(aerospace_uptime_seconds "$pid") < 10 )); then
     return 0
   fi
 
-  local focused_ws windows tmp
-  focused_ws=$(aerospace list-workspaces --focused 2>/dev/null || true)
-  windows=$(aerospace list-windows --all --format $'%{window-id}\t%{workspace}\t%{window-layout}\t%{workspace-root-container-layout}' 2>/dev/null || true)
-  [[ -n $focused_ws && -n $windows ]] || return 0
+  local focused_ws windows tmp format
+  format=$'%{window-id}\t%{workspace}\t%{window-layout}\t%{workspace-root-container-layout}\t%{workspace-is-focused}'
+  windows=$(aero list-windows --all --format "$format") || return $?
+  [[ -n $windows ]] || return 0
+
+  # Only an empty focused workspace needs a second query.
+  focused_ws=$(awk -F '\t' '$5 == "true" { print $2; exit }' <<<"$windows")
+  if [[ -z $focused_ws ]]; then
+    focused_ws=$(aero list-workspaces --focused) || return $?
+  fi
+  [[ -n $focused_ws ]] || return 0
 
   tmp="$SNAPSHOT.tmp.$$"
-  {
-    printf 'FOCUSED\t%s\n' "$focused_ws"
-    while IFS=$'\t' read -r id ws layout root_layout; do
-      [[ -n $id && -n $ws ]] || continue
-      printf 'WIN\t%s\t%s\t%s\t%s\n' "$id" "$ws" "$layout" "$root_layout"
-    done <<<"$windows"
-  } >"$tmp"
+  if ! awk -F '\t' -v ws="$focused_ws" '
+    BEGIN { OFS = "\t"; print "FOCUSED", ws }
+    NF != 5 || $1 !~ /^[0-9]+$/ || $2 == "" || $3 == "" || $4 == "" || $5 !~ /^(true|false)$/ { exit 1 }
+    { print "WIN", $1, $2, $3, $4 }
+  ' <<<"$windows" >"$tmp"; then
+    rm -f "$tmp"
+    return 1
+  fi
+  if [[ $(server_pid || true) != "$pid" ]] || { (( ! force )) && [[ -f $RESTARTING ]]; }; then
+    rm -f "$tmp"
+    return 0
+  fi
   mv "$tmp" "$SNAPSHOT"
 }
 
-cmd_restore() {
+snapshot_before_restart() {
+  if ! cmd_snapshot --force; then
+    echo "Could not refresh AeroSpace layout, keeping the last snapshot" >&2
+  fi
+}
+
+cmd_restore() (
   wait_for_server || { echo "AeroSpace server did not respond in time" >&2; return 1; }
 
   if [[ ! -s $SNAPSHOT ]]; then
-    aerospace flatten-workspace-tree >/dev/null 2>&1 || true
-    aerospace layout tiles horizontal >/dev/null 2>&1 || true
-    aerospace balance-sizes >/dev/null 2>&1 || true
+    restore_step flatten-workspace-tree
+    restore_step layout tiles horizontal
+    restore_step balance-sizes
     if command -v sketchybar >/dev/null 2>&1; then
-      sketchybar --trigger aerospace_windows_change >/dev/null 2>&1 || true
+      timeout -k 1 3 sketchybar --trigger aerospace_windows_change >/dev/null 2>&1 || true
     fi
     return 0
   fi
 
   local live_ids focused_ws="" ws_list="$STATE_DIR/restore-ws.$$"
-  live_ids=$(aerospace list-windows --all --format '%{window-id}' 2>/dev/null || true)
+  live_ids=$(aero list-windows --all --format '%{window-id}') || return 1
+  trap 'rm -f "$ws_list"' EXIT
   : >"$ws_list"
 
   local kind f1 f2 f3 f4
@@ -114,11 +159,11 @@ cmd_restore() {
       focused_ws=$f1
     elif [[ $kind == "WIN" ]]; then
       grep -qx "$f1" <<<"$live_ids" || continue
-      aerospace move-node-to-workspace --window-id "$f1" "$f2" >/dev/null 2>&1 || true
+      restore_step move-node-to-workspace --window-id "$f1" "$f2"
       if [[ $f3 == "floating" ]]; then
-        aerospace layout --window-id "$f1" floating >/dev/null 2>&1 || true
+        restore_step layout --window-id "$f1" floating
       else
-        aerospace layout --window-id "$f1" tiling >/dev/null 2>&1 || true
+        restore_step layout --window-id "$f1" tiling
       fi
       printf '%s\t%s\n' "$f2" "${f4:-h_tiles}" >>"$ws_list"
     fi
@@ -131,39 +176,42 @@ cmd_restore() {
   local ws root_layout
   while IFS=$'\t' read -r ws root_layout; do
     [[ -n $ws ]] || continue
-    aerospace workspace "$ws" >/dev/null 2>&1 || true
-    aerospace flatten-workspace-tree >/dev/null 2>&1 || true
+    aero workspace "$ws" || return 1
+    restore_step flatten-workspace-tree
     apply_root_layout "$root_layout"
-    aerospace balance-sizes >/dev/null 2>&1 || true
+    restore_step balance-sizes
   done < <(awk -F'\t' '!seen[$1]++' "$ws_list")
-  rm -f "$ws_list"
 
   focused_ws=${focused_ws:-1}
-  aerospace workspace "$focused_ws" >/dev/null 2>&1 || true
-  "$HOME/.config/dotfiles/window-pop.sh" follow >/dev/null 2>&1 || true
+  aero workspace "$focused_ws" || return 1
+  timeout -k 1 3 "$HOME/.config/dotfiles/window-pop.sh" follow >/dev/null 2>&1 || true
   if command -v sketchybar >/dev/null 2>&1; then
-    sketchybar --trigger aerospace_windows_change >/dev/null 2>&1 || true
-    sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE="$focused_ws" >/dev/null 2>&1 || true
+    timeout -k 1 3 sketchybar --trigger aerospace_windows_change >/dev/null 2>&1 || true
+    timeout -k 1 3 sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE="$focused_ws" >/dev/null 2>&1 || true
   fi
-}
+)
 
 restart_unlocked() {
-  if pgrep -xq AeroSpace; then
-    osascript -e 'tell application "AeroSpace" to quit' >/dev/null 2>&1 || true
-    local _
+  local pid signal _
+  pid=$(server_pid || true)
+  if [[ -n $pid ]]; then
+    [[ $pid =~ ^[0-9]+$ ]] || return 1
+    timeout -k 1 2 osascript -e 'tell application "AeroSpace" to quit' >/dev/null 2>&1 || true
     for _ in $(seq 1 12); do
-      pgrep -xq AeroSpace || break
+      server_pid >/dev/null || break
       sleep 0.25
     done
-    if pgrep -xq AeroSpace; then
-      pkill -x AeroSpace 2>/dev/null || true
-      sleep 0.25
-    fi
+    for signal in TERM KILL; do
+      [[ $(server_pid || true) == "$pid" ]] || break
+      kill -s "$signal" "$pid" 2>/dev/null || true
+      sleep 0.5
+    done
+    server_pid >/dev/null && return 1
   fi
 
   pkill -x borders 2>/dev/null || true
   rm -f "$SOCKET"
-  open -a /Applications/AeroSpace.app
+  timeout -k 1 3 open -a /Applications/AeroSpace.app || return 1
 
   wait_for_server || { echo "AeroSpace did not come back up" >&2; return 1; }
   # Let initial window discovery and on-window-detected settle before moving windows.
@@ -172,11 +220,11 @@ restart_unlocked() {
 }
 
 cmd_restart() {
-  cmd_snapshot --force
   touch "$RESTARTING"
   trap 'rm -f "$RESTARTING"' EXIT
+  snapshot_before_restart
   restart_unlocked
-  aerospace --version
+  aero --version
 }
 
 cmd_upgrade() {
@@ -185,7 +233,6 @@ cmd_upgrade() {
     return 1
   fi
 
-  cmd_snapshot --force
   touch "$RESTARTING"
   UNPINNED=0
   cleanup_upgrade() {
@@ -195,6 +242,7 @@ cmd_upgrade() {
     rm -f "$RESTARTING"
   }
   trap cleanup_upgrade EXIT
+  snapshot_before_restart
 
   echo "==> Checking latest AeroSpace release"
   brew update --quiet || true
@@ -206,8 +254,8 @@ cmd_upgrade() {
   pinned=$(jq -r '.casks[0].pinned // false' <<<"$info")
 
   local version_out mismatch=0
-  version_out=$(aerospace --version 2>&1 || true)
-  if ! pgrep -xq AeroSpace || grep -qE "versions don't match|server is not responding" <<<"$version_out"; then
+  version_out=$(aero --version 2>&1) || mismatch=1
+  if ! server_pid >/dev/null || grep -qE "versions don't match|server is not responding" <<<"$version_out"; then
     mismatch=1
   fi
 
@@ -218,7 +266,7 @@ cmd_upgrade() {
     if (( mismatch )); then
       echo "==> AeroSpace $installed is already on disk; restarting server to match"
       restart_unlocked
-      aerospace --version
+      aero --version
     else
       echo "AeroSpace $installed is already up to date"
     fi
@@ -236,15 +284,16 @@ cmd_upgrade() {
 
   echo "==> Restarting AeroSpace and restoring workspaces"
   restart_unlocked
-  aerospace --version
+  aero --version
 }
 
 cmd_watch() {
   [[ -d /Applications/AeroSpace.app ]] || return 0
 
+  local now mtime pid status=0 previous_pid="" previous_time=0 reason="unexpected exit"
+  now=$(date +%s)
   if [[ -f $RESTARTING ]]; then
-    local now mtime
-    now=$(date +%s)
+    rm -f "$WATCH_TIMEOUT"
     mtime=$(stat -f %m "$RESTARTING" 2>/dev/null || echo 0)
     if (( now - mtime < 300 )); then
       return 0
@@ -252,18 +301,33 @@ cmd_watch() {
     rm -f "$RESTARTING"
   fi
 
-  if pgrep -xq AeroSpace; then
-    cmd_snapshot
-    return 0
+  if pid=$(server_pid); then
+    [[ $pid =~ ^[0-9]+$ ]] || return 0
+    cmd_snapshot || status=$?
+    # An empty desktop, a disabled manager or a CLI error isn't a hang.
+    if ! timed_out "$status"; then
+      [[ ! -f $WATCH_TIMEOUT ]] || rm -f "$WATCH_TIMEOUT"
+      return 0
+    fi
+    if [[ -f $WATCH_TIMEOUT ]]; then
+      read -r previous_pid previous_time <"$WATCH_TIMEOUT" || previous_pid=""
+    fi
+    # Don't carry a timeout across a relaunch or a long sleep.
+    if [[ $pid != "$previous_pid" || ! $previous_time =~ ^[0-9]+$ ]] ||
+      (( now < previous_time || now - previous_time > 45 )); then
+      echo "$pid $now" >"$WATCH_TIMEOUT"
+      return 0
+    fi
+    reason="two consecutive timeouts"
+  else
+    # Brief pause so an intentional quit-and-reopen isn't raced.
+    sleep 1.5
+    server_pid >/dev/null && return 0
   fi
+  rm -f "$WATCH_TIMEOUT"
+  [[ ! -f $RESTARTING ]] || return 0
 
-  # Brief pause so an intentional quit-and-reopen isn't raced.
-  sleep 1.5
-  pgrep -xq AeroSpace && return 0
-
-  # Crash-loop guard: pause auto-restart after 3 crashes within 5 minutes.
-  local now cutoff recent_count=0
-  now=$(date +%s)
+  local cutoff recent_count=0
   cutoff=$((now - 300))
   if [[ -f $WATCH_LOG ]]; then
     awk -v c="$cutoff" '$1 >= c' "$WATCH_LOG" >"$WATCH_LOG.tmp" && mv "$WATCH_LOG.tmp" "$WATCH_LOG"
@@ -273,18 +337,22 @@ cmd_watch() {
   if (( recent_count >= 3 )); then
     if [[ ! -f $WATCH_PAUSED ]]; then
       touch "$WATCH_PAUSED"
-      notify "AeroSpace keeps crashing" "Auto-restart paused after 3 exits in 5 min · run dotfiles doctor"
+      notify "AeroSpace keeps failing" "Auto-restart paused after 3 attempts in 5 min · run dotfiles doctor"
     fi
     return 0
   fi
 
-  rm -f "$WATCH_PAUSED"
-  echo "$now" >>"$WATCH_LOG"
-
+  if [[ -n $pid ]]; then
+    [[ $(server_pid) == "$pid" ]] || return 0
+    (umask 077; timeout -k 1 3 sample "$pid" 1 1 -file "$STATE_DIR/last-hang.txt") >/dev/null 2>&1 || true
+  fi
+  [[ ! -f $RESTARTING && $(server_pid || true) == "$pid" ]] || return 0
   touch "$RESTARTING"
   trap 'rm -f "$RESTARTING"' EXIT
+  rm -f "$WATCH_PAUSED"
+  echo "$now" >>"$WATCH_LOG"
   if restart_unlocked; then
-    notify "AeroSpace recovered" "Relaunched after unexpected exit and restored workspaces"
+    notify "AeroSpace recovered" "Relaunched after $reason and restored workspaces"
   else
     notify "AeroSpace recovery failed" "Could not restart AeroSpace · run dotfiles aerospace restart"
   fi

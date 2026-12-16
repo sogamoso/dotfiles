@@ -165,7 +165,7 @@ cmd_reload() {
   if command -v aerospace >/dev/null 2>&1; then
     local gap_sync="$HOME/.config/sketchybar/plugins/sync_aerospace_gap.sh"
     [[ -x $gap_sync ]] && run "$gap_sync"
-    run aerospace reload-config
+    run timeout -k 1 3 aerospace reload-config
   fi
   # herdr's server keeps running the old binary after an upgrade, which leaves
   # the CLI failing with protocol_mismatch until the service is restarted.
@@ -1107,16 +1107,19 @@ print("none" if not found else all(b"degr.saver" in c for c in found))
   fi
 
   echo "==> AeroSpace"
+  local aero_windows screen_windows
   # It takes keys without Accessibility but moves windows only through it, so
   # when it sees none, workspace keys switch the bar and move nothing. Seen
   # after the WindowServer crashed and ended the session; restarting AeroSpace
   # and granting Accessibility again didn't bring the windows back. The window
   # server's own list needs no permission; borders draws a window per window.
-  if ! pgrep -xq AeroSpace; then
+  if ! command -v timeout >/dev/null 2>&1; then
+    bad "The AeroSpace watchdog needs timeout" "install coreutils or update macOS"
+  elif ! pgrep -xq AeroSpace; then
     bad "AeroSpace isn't running" "dotfiles aerospace restart"
+  elif ! aero_windows=$(timeout -k 1 3 aerospace list-windows --all 2>/dev/null | wc -l | tr -d ' '); then
+    bad "AeroSpace is running but the window query failed or timed out" "dotfiles aerospace restart"
   else
-    local aero_windows screen_windows
-    aero_windows=$(aerospace list-windows --all 2>/dev/null | wc -l | tr -d ' ')
     screen_windows=$(osascript -l JavaScript -e 'ObjC.import("CoreGraphics")
       const l = ObjC.castRefToObject($.CGWindowListCopyWindowInfo($.kCGWindowListOptionOnScreenOnly, 0))
       let n = 0
@@ -1132,7 +1135,7 @@ print("none" if not found else all(b"degr.saver" in c for c in found))
       ok "AeroSpace manages ${aero_windows:-0} window(s)"
     fi
     local aero_ver cli_ver srv_ver
-    aero_ver=$(aerospace --version 2>&1 || true)
+    aero_ver=$(timeout -k 1 3 aerospace --version 2>&1 || true)
     cli_ver=$(awk '/client version:/ {sub(/.*version: */, ""); print $1}' <<<"$aero_ver")
     srv_ver=$(awk '/server version:/ {sub(/.*version: */, ""); print $1}' <<<"$aero_ver")
     if grep -qE "versions don't match|server is not responding" <<<"$aero_ver" || [[ -z $srv_ver || $cli_ver != "$srv_ver" ]]; then
