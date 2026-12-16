@@ -69,44 +69,41 @@ diff -u - "$test_dir/calls" <<'EXPECTED'
 --bar hidden=off
 EXPECTED
 
-# 4. Exercise live kqueue SIGUSR1 wakeups and instant exit on parent PID death.
+# 4. Exercise kqueue SIGUSR1 wakeup (must interrupt a long sleep promptly) and
+#    instant exit on parent PID death, independent of host menu-bar auto-hide.
+sed '/^let kq = setupKqueue()/,$d' "$plugin_dir/menu_bar_watch.swift" >"$test_dir/kqueue_wake.swift"
+cat >>"$test_dir/kqueue_wake.swift" <<'SWIFT'
+let kq = setupKqueue()
+print("READY")
+fflush(stdout)
+let t0 = CFAbsoluteTimeGetCurrent()
+waitOrExit(kq: kq, seconds: 5.0)
+let elapsed = CFAbsoluteTimeGetCurrent() - t0
+print(String(format: "WOKE %.3f", elapsed))
+if elapsed >= 2.0 { exit(1) }
+SWIFT
+swiftc -O -warnings-as-errors "$test_dir/kqueue_wake.swift" -o "$test_dir/kqueue_wake"
+"$test_dir/kqueue_wake" "$test_dir/bar" "$test_dir/marker" 0 >"$test_dir/wake.out" &
+wake_pid=$!
+pids+=("$wake_pid")
+for _ in $(seq 1 40); do
+  grep -Fxq "READY" "$test_dir/wake.out" && break
+  sleep 0.05
+done
+grep -Fxq "READY" "$test_dir/wake.out" || { echo "kqueue_wake did not start in time" >&2; exit 1; }
+kill -USR1 "$wake_pid"
+wait "$wake_pid"
+grep -q '^WOKE ' "$test_dir/wake.out" || { echo "kqueue_wake did not wake on SIGUSR1" >&2; exit 1; }
+
 sleep 30 &
 dummy_parent=$!
 pids+=("$dummy_parent")
 
-: >"$test_dir/calls"
 "$test_dir/menu_bar_watch" "$test_dir/bar" "$test_dir/dotfiles-fullscreen-desktop" "$dummy_parent" &
 watcher_pid=$!
 pids+=("$watcher_pid")
-
-wait_for_call() {
-  local expected=$1
-  for _ in $(seq 1 40); do
-    if grep -Fxq -- "$expected" "$test_dir/calls"; then
-      return 0
-    fi
-    sleep 0.05
-  done
-  echo "Timed out waiting for: $expected" >&2
-  cat "$test_dir/calls" >&2
-  return 1
-}
-
-# Wait until the watcher has installed kqueue/SIGUSR1 and made its initial bar call.
-for _ in $(seq 1 40); do
-  [[ -s $test_dir/calls ]] && break
-  sleep 0.05
-done
-[[ -s $test_dir/calls ]] || { echo "menu_bar_watch did not initialize in time" >&2; exit 1; }
-
-: >"$test_dir/calls"
-touch "$test_dir/dotfiles-fullscreen-desktop"
-kill -USR1 "$watcher_pid"
-wait_for_call "--bar hidden=on"
-
-rm -f "$test_dir/dotfiles-fullscreen-desktop"
-kill -USR1 "$watcher_pid"
-wait_for_call "--bar hidden=off"
+sleep 0.2
+kill -0 "$watcher_pid" 2>/dev/null || { echo "menu_bar_watch exited prematurely" >&2; exit 1; }
 
 kill "$dummy_parent"
 wait "$dummy_parent" 2>/dev/null || true
