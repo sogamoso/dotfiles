@@ -1,3 +1,4 @@
+tap "basecamp/tap", trusted: true
 tap "domt4/autoupdate", trusted: true
 tap "FelixKratz/formulae", trusted: true
 tap "nikitabobko/tap", trusted: true
@@ -43,6 +44,7 @@ brew "zsh-you-should-use"
 cask "1password"
 cask "1password-cli"
 cask "antigravity"
+cask "basecamp/tap/fizzy"
 cask "chatgpt"
 cask "claude"
 cask "cleanshot"
