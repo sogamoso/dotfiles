@@ -51,7 +51,14 @@
     "claude-hud@claude-hud": true,
     "cheque@sendas": true,
     "vercel@claude-plugins-official": true,
-    "desktop-commander@synced": false
+    "desktop-commander@synced": false,
+    "product-management@synced": false,
+    "operations@synced": false,
+    "engineering@synced": false,
+    "productivity@synced": false,
+    "design@synced": false,
+    "zapier@synced": false,
+    "canva@synced": false
   },
   "extraKnownMarketplaces": {
     "cursor-plugins": {

@@ -67,6 +67,12 @@ for marketplace in dev-browser-marketplace mattpocock superpowers-marketplace; d
   claude plugin marketplace remove "$marketplace" >/dev/null 2>&1 || true
 done
 
+# Retired 2026-12-17: node_repl is Codex's browser bridge, registered in
+# ~/.claude.json by path into Codex.app. Codex 26.1212 moved the binary, so the
+# entry fails on every launch, and the browser-use plugin covers browser control
+# here. Remove it wherever it shows up, so every machine converges.
+claude mcp remove --scope user node_repl >/dev/null 2>&1 || true
+
 log_heading "Configuring claude-hud..."
 
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"

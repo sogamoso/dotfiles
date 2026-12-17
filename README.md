@@ -168,6 +168,7 @@ The dotfiles setup (`install/dotfiles/all.sh`) runs these scripts in order:
 | `codex.sh` | Makes auto-review Codex's default approval mode in `~/.codex/config.toml`, and installs the third-party Codex marketplaces and plugins |
 | `opencode.sh` | Sets OpenCode to follow the terminal theme and leave updates to mise, as Omarchy does, without stowing a config that holds secrets |
 | `grok.sh` | Sets Grok to follow the terminal theme, and its default permission mode to auto, in `~/.grok/config.toml`, and leaves the rest of that file to Grok |
+| `granola.sh` | Registers the [Granola](https://granola.ai) MCP server with Claude Code, Codex and Antigravity; sign in once per machine from each agent (`/mcp` in Claude Code, `codex mcp login granola`) |
 | `uidotsh.sh` | Registers the [ui.sh](https://ui.sh) MCP server with Claude Code and Codex, and caches its token where the shells can export it |
 | `skills.sh` | Installs the agent skills, as plugins where a source is packaged for them and linked into `~/.claude/skills` and `~/.codex/skills` otherwise — see [Skills](#skills) |
 | `herdr-plugins.sh` | Installs the pinned third-party herdr plugins and links the ones in `herdr-plugins/` — see [herdr plugins](#herdr-plugins) |

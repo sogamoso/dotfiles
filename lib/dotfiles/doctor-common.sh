@@ -73,6 +73,41 @@ doctor_section_fizzy() {
 
 }
 
+doctor_section_granola() {
+  echo "==> Granola MCP"
+  local url="https://mcp.granola.ai/mcp" entry
+  if agent_installed claude; then
+    entry=$(claude mcp get granola 2>/dev/null || true)
+    if [[ $entry == *"$url"* ]]; then
+      ok "Claude Code has granola MCP"
+    else
+      bad "Claude Code is missing granola MCP" "bash $DOTFILES/install/dotfiles/granola.sh"
+    fi
+    if claude mcp get node_repl >/dev/null 2>&1; then
+      bad "Claude Code still has Codex's node_repl MCP" "bash $DOTFILES/install/dotfiles/claude-code.sh"
+    fi
+  fi
+
+  if agent_installed codex; then
+    entry=$(codex mcp get granola 2>/dev/null || true)
+    if [[ $entry == *"$url"* ]]; then
+      ok "Codex has granola MCP"
+    else
+      bad "Codex is missing granola MCP" "bash $DOTFILES/install/dotfiles/granola.sh"
+    fi
+  fi
+
+  if agent_installed agy; then
+    if jq -e --arg url "$url" '.mcpServers.granola.serverUrl == $url' \
+      "$HOME/.gemini/config/mcp_config.json" >/dev/null 2>&1; then
+      ok "Antigravity has granola MCP in ~/.gemini/config/mcp_config.json"
+    else
+      bad "Antigravity is missing granola MCP" "bash $DOTFILES/install/dotfiles/granola.sh"
+    fi
+  fi
+
+}
+
 doctor_section_tailscale() {
   echo "==> Tailscale"
   if ! command -v tailscale >/dev/null 2>&1; then
