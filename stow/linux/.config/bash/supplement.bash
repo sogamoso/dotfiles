@@ -23,6 +23,13 @@ export TERMINAL_BROWSER_NO_TELEMETRY=1
 # Vercel's agent plugin sends usage telemetry from its hooks unless told not to
 export VERCEL_PLUGIN_TELEMETRY=off
 
+# The Vercel CLI, GitHub CLI and Next.js send usage telemetry unless told not
+# to. GH_TELEMETRY rather than DO_NOT_TRACK, which Claude Code also reads and
+# treats as turning off its feature flags.
+export VERCEL_TELEMETRY_DISABLED=1
+export GH_TELEMETRY=0
+export NEXT_TELEMETRY_DISABLED=1
+
 # Personal aliases
 if [[ -d "$HOME/.config/bash/aliases" ]]; then
   for file in "$HOME/.config/bash/aliases"/*.bash; do

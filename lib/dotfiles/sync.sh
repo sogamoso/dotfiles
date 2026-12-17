@@ -123,6 +123,7 @@ cmd_reload() {
   # without a bootstrap. Both are local and quick; installs stay in bootstrap.
   run "$DOTFILES/install/dotfiles/granola.sh"
   run "$DOTFILES/install/dotfiles/agents-retired.sh"
+  run "$DOTFILES/install/dotfiles/privacy.sh"
   # The login agent publishes the session environment only at login, so a
   # value added to it (such as the Vercel telemetry opt-out) would otherwise
   # wait for the next restart. Apps already open keep their old environment.

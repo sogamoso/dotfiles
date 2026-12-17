@@ -116,6 +116,43 @@ doctor_section_granola() {
 
 }
 
+doctor_section_privacy() {
+  echo "==> Telemetry opt-outs"
+  if command -v brew >/dev/null 2>&1; then
+    if [[ $(brew analytics state 2>/dev/null) == *"analytics are disabled"* ]]; then
+      ok "Homebrew analytics are off"
+    else
+      bad "Homebrew analytics are on" "bash $DOTFILES/install/dotfiles/privacy.sh"
+    fi
+  fi
+  if agent_installed codex; then
+    if python3 -c 'import sys,tomllib; sys.exit(tomllib.load(open(sys.argv[1],"rb")).get("analytics",{}).get("enabled") is not False)' \
+      "$HOME/.codex/config.toml" 2>/dev/null; then
+      ok "Codex analytics are off"
+    else
+      bad "Codex analytics are on" "bash $DOTFILES/install/dotfiles/privacy.sh"
+    fi
+  fi
+  if agent_installed agy; then
+    if jq -e '.showFeedbackSurvey == false' "$HOME/.gemini/antigravity-cli/settings.json" >/dev/null 2>&1; then
+      ok "Antigravity's feedback survey is off"
+    else
+      bad "Antigravity's feedback survey is on" "bash $DOTFILES/install/dotfiles/privacy.sh"
+    fi
+  fi
+  if (( IS_DARWIN )); then
+    local var
+    for var in VERCEL_TELEMETRY_DISABLED GH_TELEMETRY NEXT_TELEMETRY_DISABLED HOMEBREW_NO_ANALYTICS; do
+      if [[ -z "$(launchctl getenv "$var")" ]]; then
+        bad "$var isn't set for apps opened from the Dock" "bash $HOME/.config/dotfiles/uidotsh-launchenv.sh"
+        return 0
+      fi
+    done
+    ok "Telemetry opt-outs are set for apps opened from the Dock"
+  fi
+
+}
+
 doctor_section_tailscale() {
   echo "==> Tailscale"
   if ! command -v tailscale >/dev/null 2>&1; then

@@ -13,6 +13,11 @@ set -euo pipefail
 # to. The shells export the opt-out too, but an agent opened from the Dock,
 # such as the Codex app, only sees the session's environment.
 launchctl setenv VERCEL_PLUGIN_TELEMETRY off
+# The other telemetry opt-outs the shells export, for the same reason
+launchctl setenv VERCEL_TELEMETRY_DISABLED 1
+launchctl setenv GH_TELEMETRY 0
+launchctl setenv NEXT_TELEMETRY_DISABLED 1
+launchctl setenv HOMEBREW_NO_ANALYTICS 1
 
 TOKEN_ENV_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/uidotsh.env"
 [[ -r $TOKEN_ENV_FILE ]] || exit 0

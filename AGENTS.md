@@ -64,7 +64,7 @@ Conventions for this repo. Match these over general best practices when they con
   - `herdr.zsh` has no bash counterpart. It is a hand-port of Omarchy's own
     helpers, and Omarchy ships `default/bash/fns/herdr` natively — porting it
     back would shadow the real thing and go stale every release.
-  - `supplement.zsh` keeps `HOMEBREW_AUTO_UPDATE_SECS` (macOS only), the
+  - `supplement.zsh` keeps `HOMEBREW_AUTO_UPDATE_SECS` and `HOMEBREW_NO_ANALYTICS` (macOS only), the
     `compinit` block and `zsh-you-should-use` (zsh only), and the
     `supplement.macos.zsh` source (macOS only). `supplement.bash` omits all
     four; Omarchy supplies completions and its own alias layer.

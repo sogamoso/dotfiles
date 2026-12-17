@@ -17,8 +17,16 @@ export TERMINAL_BROWSER_NO_TELEMETRY=1
 # Vercel's agent plugin sends usage telemetry from its hooks unless told not to
 export VERCEL_PLUGIN_TELEMETRY=off
 
-# Homebrew: auto-update at most every 4 hours
+# The Vercel CLI, GitHub CLI and Next.js send usage telemetry unless told not
+# to. GH_TELEMETRY rather than DO_NOT_TRACK, which Claude Code also reads and
+# treats as turning off its feature flags.
+export VERCEL_TELEMETRY_DISABLED=1
+export GH_TELEMETRY=0
+export NEXT_TELEMETRY_DISABLED=1
+
+# Homebrew: auto-update at most every 4 hours, and send no analytics
 export HOMEBREW_AUTO_UPDATE_SECS=14400
+export HOMEBREW_NO_ANALYTICS=1
 
 # Enable zsh completion
 if (( ! $+functions[compdef] )); then
