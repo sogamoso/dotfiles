@@ -76,6 +76,12 @@
     },
     {
       "serverName": "claude.ai Meridian Connector for QuickBooks"
+    },
+    {
+      "serverName": "plugin:slack-by-salesforce:slack"
+    },
+    {
+      "serverName": "plugin:incident-io:incident_io"
     }
   ],
   "extraKnownMarketplaces": {
