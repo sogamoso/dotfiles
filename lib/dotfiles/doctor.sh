@@ -181,7 +181,9 @@ doctor_detect_host() {
   desktop=0
   if (( IS_DARWIN )); then
     model=$(system_profiler SPHardwareDataType 2>/dev/null | awk -F': ' '/Model Name/ {print $2}')
-    [[ $model == *"Mac mini"* ]] && desktop=1
+    if [[ $model == *"Mac mini"* ]]; then
+      desktop=1
+    fi
   else
     model=$(hostname -s 2>/dev/null || echo "linux")
   fi
