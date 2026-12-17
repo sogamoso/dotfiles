@@ -60,6 +60,17 @@
     "zapier@synced": false,
     "canva@synced": false
   },
+  "deniedMcpServers": [
+    {
+      "serverName": "claude.ai Asana"
+    },
+    {
+      "serverName": "claude.ai Box"
+    },
+    {
+      "serverName": "claude.ai Meridian Connector for QuickBooks"
+    }
+  ],
   "extraKnownMarketplaces": {
     "cursor-plugins": {
       "source": {

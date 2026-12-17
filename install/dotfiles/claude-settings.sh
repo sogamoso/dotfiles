@@ -49,6 +49,7 @@ OWNED_KEYS = (
     "inputNeededNotifEnabled",
     "agentPushNotifEnabled",
     "autoMode",
+    "deniedMcpServers",
 )
 for key in OWNED_KEYS:
     if key in seed:
