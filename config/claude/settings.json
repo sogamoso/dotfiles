@@ -58,7 +58,8 @@
     "productivity@synced": false,
     "design@synced": false,
     "zapier@synced": false,
-    "canva@synced": false
+    "canva@synced": false,
+    "data@synced": false
   },
   "deniedMcpServers": [
     {
