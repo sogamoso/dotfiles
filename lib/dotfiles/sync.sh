@@ -123,6 +123,12 @@ cmd_reload() {
   # without a bootstrap. Both are local and quick; installs stay in bootstrap.
   run "$DOTFILES/install/dotfiles/granola.sh"
   run "$DOTFILES/install/dotfiles/agents-retired.sh"
+  # The login agent publishes the session environment only at login, so a
+  # value added to it (such as the Vercel telemetry opt-out) would otherwise
+  # wait for the next restart. Apps already open keep their old environment.
+  if (( IS_DARWIN )); then
+    run "$HOME/.config/dotfiles/uidotsh-launchenv.sh"
+  fi
   if command -v sketchybar >/dev/null 2>&1; then
     # The agents widget's collectors come from a pinned Omarchy checkout, which
     # a bumped pin moves only when this runs
