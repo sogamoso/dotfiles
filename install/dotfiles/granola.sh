@@ -27,7 +27,13 @@ if agent_installed codex; then
   codex_entry="$(codex mcp get granola 2>/dev/null || true)"
   if [[ $codex_entry != *"$URL"* ]]; then
     codex mcp remove granola >/dev/null 2>&1 || true
-    codex mcp add granola --url "$URL" >/dev/null
+    # add saves the entry, then waits on a browser sign-in that never
+    # completes over SSH; only a missing entry is a failure.
+    codex mcp add granola --url "$URL" >/dev/null 2>&1 </dev/null || true
+    if [[ $(codex mcp get granola 2>/dev/null) != *"$URL"* ]]; then
+      log_warn "Couldn't register granola MCP with Codex"
+      exit 1
+    fi
     log_item "Registered with Codex (sign in with: codex mcp login granola)"
   else
     log_item "Codex already has granola MCP"
