@@ -168,30 +168,7 @@ for plugin in "${plugins[@]}"; do
   fi
 done
 
-# Retired 2026-11-16 (see claude-code.sh). claude-hud and mattpocock-skills
-# were never installed from here, but ended up in Codex anyway and do nothing
-# there: Codex has no Claude statusline, and mattpocock is Claude-only.
-for plugin in dev-browser@dev-browser-marketplace episodic-memory@superpowers-marketplace \
-  superpowers@superpowers-marketplace claude-hud@claude-hud mattpocock-skills@mattpocock; do
-  codex plugin remove "$plugin" >/dev/null 2>&1 || true
-done
-# The Claude-only plugins above still reach Codex through its import of Claude
-# Code's plugins. There they do nothing, or worse: security-guidance's hooks
-# print output Codex rejects, so every prompt and stop reports a failed hook.
-for plugin in code-review feature-dev pr-review-toolkit code-simplifier security-guidance \
-  hookify plugin-dev typescript-lsp ruby-lsp; do
-  codex plugin remove "$plugin@claude-plugins-official" >/dev/null 2>&1 || true
-done
-# Desktop Commander comes from the claude.ai account's plugins, not from here,
-# so removing it here only holds until the account syncs it back; Claude Code's
-# settings turn it off for the same reason.
-codex plugin remove desktop-commander@claude-cowork >/dev/null 2>&1 || true
-# Upstream's Claude Code build of pstack, which has none of pstack-codex's
-# explicit-only flags: next to pstack@pstack-codex it loads every skill twice,
-# and lets Codex invoke them unasked.
-codex plugin remove pstack@cursor-plugins >/dev/null 2>&1 || true
-for marketplace in dev-browser-marketplace superpowers-marketplace claude-hud mattpocock cursor-plugins; do
-  codex plugin marketplace remove "$marketplace" >/dev/null 2>&1 || true
-done
+# Retired plugins are removed by agents-retired.sh, which dotfiles reload
+# runs too.
 
 log_success "Codex plugins installed"

@@ -47,31 +47,8 @@ for plugin in "${plugins[@]}"; do
   fi
 done
 
-# Retired 2026-11-16 after a usage review: dev-browser never ran (the
-# built-in browser covers it), episodic-memory was searched in 4 of 299
-# sessions and kept a 535 MB copy of every transcript (pstack's recall reads
-# them directly), and mattpocock-skills loaded 27 skills to use 2, which now
-# ship in sogamoso-skills as pr and writing-for-agents.
-# Retired 2026-12-15 after a 216-session audit across all three Macs:
-# feature-dev, pr-review-toolkit, code-simplifier, and plugin-dev had 0 uses
-# and code-review had 4; pstack and sogamoso-skills cover all five. Remove
-# them where an earlier run installed them, so every machine converges.
-for plugin in dev-browser@dev-browser-marketplace episodic-memory@superpowers-marketplace \
-  mattpocock-skills@mattpocock superpowers@superpowers-marketplace \
-  feature-dev@claude-plugins-official pr-review-toolkit@claude-plugins-official \
-  plugin-dev@claude-plugins-official code-simplifier@claude-plugins-official \
-  code-review@claude-plugins-official; do
-  claude plugin uninstall "$plugin" --scope user >/dev/null 2>&1 || true
-done
-for marketplace in dev-browser-marketplace mattpocock superpowers-marketplace; do
-  claude plugin marketplace remove "$marketplace" >/dev/null 2>&1 || true
-done
-
-# Retired 2026-12-17: node_repl is Codex's browser bridge, registered in
-# ~/.claude.json by path into Codex.app. Codex 26.1212 moved the binary, so the
-# entry fails on every launch, and the browser-use plugin covers browser control
-# here. Remove it wherever it shows up, so every machine converges.
-claude mcp remove --scope user node_repl >/dev/null 2>&1 || true
+# Retired plugins and MCP servers are removed by agents-retired.sh, which
+# dotfiles reload runs too.
 
 log_heading "Configuring claude-hud..."
 

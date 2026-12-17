@@ -34,6 +34,16 @@ if agent_installed codex; then
   fi
 fi
 
+if agent_installed grok; then
+  if [[ $(grok mcp list 2>/dev/null) != *"granola: $URL"* ]]; then
+    grok mcp remove --scope user granola >/dev/null 2>&1 || true
+    grok mcp add --scope user granola "$URL" >/dev/null 2>&1
+    log_item "Registered with Grok (sign in with: grok mcp login granola)"
+  else
+    log_item "Grok already has granola MCP"
+  fi
+fi
+
 if agent_installed agy; then
   mcp_config="$HOME/.gemini/config/mcp_config.json"
   python3 - "$mcp_config" "$URL" <<'PY'

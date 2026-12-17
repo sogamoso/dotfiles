@@ -119,6 +119,10 @@ cmd_reload() {
   # Antigravity's plugins.json names checkouts by absolute path, so it's
   # written per machine rather than stowed
   run "$DOTFILES/install/dotfiles/antigravity.sh"
+  # MCP servers and retired plugins, so every machine converges on the repo
+  # without a bootstrap. Both are local and quick; installs stay in bootstrap.
+  run "$DOTFILES/install/dotfiles/granola.sh"
+  run "$DOTFILES/install/dotfiles/agents-retired.sh"
   if command -v sketchybar >/dev/null 2>&1; then
     # The agents widget's collectors come from a pinned Omarchy checkout, which
     # a bumped pin moves only when this runs

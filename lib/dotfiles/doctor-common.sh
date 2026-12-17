@@ -84,7 +84,7 @@ doctor_section_granola() {
       bad "Claude Code is missing granola MCP" "bash $DOTFILES/install/dotfiles/granola.sh"
     fi
     if claude mcp get node_repl >/dev/null 2>&1; then
-      bad "Claude Code still has Codex's node_repl MCP" "bash $DOTFILES/install/dotfiles/claude-code.sh"
+      bad "Claude Code still has Codex's node_repl MCP" "bash $DOTFILES/install/dotfiles/agents-retired.sh"
     fi
   fi
 
@@ -94,6 +94,14 @@ doctor_section_granola() {
       ok "Codex has granola MCP"
     else
       bad "Codex is missing granola MCP" "bash $DOTFILES/install/dotfiles/granola.sh"
+    fi
+  fi
+
+  if agent_installed grok; then
+    if [[ $(grok mcp list 2>/dev/null) == *"granola: $url"* ]]; then
+      ok "Grok has granola MCP"
+    else
+      bad "Grok is missing granola MCP" "bash $DOTFILES/install/dotfiles/granola.sh"
     fi
   fi
 
@@ -595,7 +603,7 @@ plugins = tomllib.load(open(sys.argv[1], "rb")).get("plugins") or {}
 entry = plugins.get("pstack@cursor-plugins")
 sys.exit(0 if isinstance(entry, dict) and entry.get("enabled", True) else 1)
 ' "$codex_config" 2>/dev/null; then
-      bad "Codex has upstream's pstack next to pstack-codex: skills load twice, unasked" "bash $DOTFILES/install/dotfiles/codex.sh"
+      bad "Codex has upstream's pstack next to pstack-codex: skills load twice, unasked" "bash $DOTFILES/install/dotfiles/agents-retired.sh"
     fi
     if (( IS_DARWIN )); then
       # Rex's and herdr's hooks run from the system file, where Codex trusts them
