@@ -21,6 +21,58 @@ doctor_section_resend() {
 
 }
 
+doctor_section_fizzy() {
+  echo "==> Fizzy CLI"
+  local fizzy_bin
+  fizzy_bin=$(command -v fizzy 2>/dev/null || true)
+  if [[ -z $fizzy_bin ]]; then
+    if (( IS_DARWIN )); then
+      bad "fizzy isn't installed" "dotfiles brew"
+    else
+      bad "fizzy isn't installed" "bash $DOTFILES/install/dotfiles/fizzy.sh"
+    fi
+    return 0
+  fi
+  ok "fizzy is installed ($fizzy_bin)"
+
+  if fizzy auth status --json 2>/dev/null | jq -e '.data.authenticated == true' >/dev/null 2>&1; then
+    ok "fizzy is authenticated"
+  else
+    bad "fizzy isn't authenticated" "Unlock 1Password and run: bash $DOTFILES/install/dotfiles/fizzy.sh"
+  fi
+
+  local entry
+  if agent_installed claude; then
+    entry=$(claude mcp get fizzy 2>/dev/null || true)
+    if [[ $entry == *"$fizzy_bin"* && $entry == *"--writes"* ]]; then
+      ok "Claude Code has fizzy MCP (--writes)"
+    else
+      bad "Claude Code is missing fizzy MCP (--writes)" "bash $DOTFILES/install/dotfiles/fizzy.sh"
+    fi
+  fi
+
+  if agent_installed codex; then
+    entry=$(codex mcp get fizzy 2>/dev/null || true)
+    if [[ $entry == *"$fizzy_bin"* && $entry == *"--writes"* ]]; then
+      ok "Codex has fizzy MCP (--writes)"
+    else
+      bad "Codex is missing fizzy MCP (--writes)" "bash $DOTFILES/install/dotfiles/fizzy.sh"
+    fi
+  fi
+
+  if agent_installed agy; then
+    local mcp_config="$HOME/.gemini/config/mcp_config.json"
+    if jq -e --arg bin "$fizzy_bin" \
+      '.mcpServers.fizzy.command == $bin and .mcpServers.fizzy.args == ["mcp", "--writes"]' \
+      "$mcp_config" >/dev/null 2>&1; then
+      ok "Antigravity has fizzy MCP (--writes) in ~/.gemini/config/mcp_config.json"
+    else
+      bad "Antigravity is missing fizzy MCP (--writes)" "bash $DOTFILES/install/dotfiles/fizzy.sh"
+    fi
+  fi
+
+}
+
 doctor_section_tailscale() {
   echo "==> Tailscale"
   if ! command -v tailscale >/dev/null 2>&1; then
