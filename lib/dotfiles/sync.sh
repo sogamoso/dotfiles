@@ -122,6 +122,7 @@ cmd_reload() {
   # MCP servers and retired plugins, so every machine converges on the repo
   # without a bootstrap. Both are local and quick; installs stay in bootstrap.
   run "$DOTFILES/install/dotfiles/granola.sh"
+  run "$DOTFILES/install/dotfiles/vercel.sh"
   run "$DOTFILES/install/dotfiles/agents-retired.sh"
   run "$DOTFILES/install/dotfiles/privacy.sh"
   # The login agent publishes the session environment only at login, so a

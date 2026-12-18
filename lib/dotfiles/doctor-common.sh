@@ -116,6 +116,66 @@ doctor_section_granola() {
 
 }
 
+doctor_section_vercel() {
+  echo "==> Vercel MCP"
+  local url="https://mcp.vercel.com" entry
+  if agent_installed codex; then
+    entry=$(codex mcp get vercel 2>/dev/null || true)
+    if [[ $entry == *"$url"* ]]; then
+      ok "Codex has vercel MCP"
+    else
+      bad "Codex is missing vercel MCP" "bash $DOTFILES/install/dotfiles/vercel.sh"
+    fi
+  fi
+
+  if agent_installed grok; then
+    if [[ $(grok mcp list 2>/dev/null) == *"vercel: $url"* ]]; then
+      ok "Grok has vercel MCP"
+    else
+      bad "Grok is missing vercel MCP" "bash $DOTFILES/install/dotfiles/vercel.sh"
+    fi
+  fi
+
+  if agent_installed agy; then
+    if jq -e --arg url "$url" '.mcpServers.vercel.serverUrl == $url' \
+      "$HOME/.gemini/config/mcp_config.json" >/dev/null 2>&1; then
+      ok "Antigravity has vercel MCP in ~/.gemini/config/mcp_config.json"
+    else
+      bad "Antigravity is missing vercel MCP" "bash $DOTFILES/install/dotfiles/vercel.sh"
+    fi
+  fi
+
+  if agent_installed gemini; then
+    if jq -e --arg url "$url" \
+      '.mcpServers.vercel.url == $url and .mcpServers.vercel.type == "http"' \
+      "$HOME/.gemini/settings.json" >/dev/null 2>&1; then
+      ok "Gemini CLI has vercel MCP in ~/.gemini/settings.json"
+    else
+      bad "Gemini CLI is missing vercel MCP" "bash $DOTFILES/install/dotfiles/vercel.sh"
+    fi
+  fi
+
+  if agent_installed opencode; then
+    if jq -e --arg url "$url" \
+      '.mcp.vercel.type == "remote" and .mcp.vercel.url == $url' \
+      "$HOME/.config/opencode/opencode.json" >/dev/null 2>&1; then
+      ok "OpenCode has vercel MCP in ~/.config/opencode/opencode.json"
+    else
+      bad "OpenCode is missing vercel MCP" "bash $DOTFILES/install/dotfiles/vercel.sh"
+    fi
+  fi
+
+  if agent_installed cursor; then
+    if jq -e --arg url "$url" '.mcpServers.vercel.url == $url' \
+      "$HOME/.cursor/mcp.json" >/dev/null 2>&1; then
+      ok "Cursor has vercel MCP in ~/.cursor/mcp.json"
+    else
+      bad "Cursor is missing vercel MCP" "bash $DOTFILES/install/dotfiles/vercel.sh"
+    fi
+  fi
+
+}
+
 doctor_section_privacy() {
   echo "==> Telemetry opt-outs"
   if command -v brew >/dev/null 2>&1; then

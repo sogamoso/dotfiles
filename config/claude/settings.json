@@ -82,6 +82,9 @@
     },
     {
       "serverName": "plugin:incident-io:incident_io"
+    },
+    {
+      "serverName": "plugin:vercel:vercel"
     }
   ],
   "extraKnownMarketplaces": {
