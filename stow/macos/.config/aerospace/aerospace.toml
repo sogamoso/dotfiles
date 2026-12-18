@@ -23,7 +23,11 @@ enable-normalization-flatten-containers = false
 
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 on-focus-changed = ['exec-and-forget $HOME/.config/aerospace/on-focus-changed.sh']
-automatically-unhide-macos-hidden-apps = true
+# Keep off: AeroSpace's auto-unhide calls unhide() on every running app on any
+# didHideApplicationNotification. Background apps that keep themselves hidden
+# (such as Apple's TV.app after login) trap it in a 1 Hz hide/unhide loop that
+# reorders unfocused windows in WindowServer and makes floating windows flicker.
+automatically-unhide-macos-hidden-apps = false
 
 # window-pop.sh follow carries popped-out windows (Option+O), plus 1Password
 # and Granola, to the new workspace; cheatsheet.sh --close shuts an open
