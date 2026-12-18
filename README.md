@@ -122,7 +122,7 @@ A `dotfiles` command is installed to `~/.local/bin/dotfiles` for day-to-day main
 | `dotfiles edit` | Open the repo in `$VISUAL` |
 | `dotfiles refresh-config <path>` | Replace a config the install copied into `~/.config`, such as `btop/btop.conf`, with the repo's current version from `config/`, as Omarchy's `omarchy-refresh-config` does. Those copies belong to their app after the first install, so a change to the repo's version reaches a Mac only through this. Backs up the existing copy as `<file>.bak.<timestamp>` and shows the difference |
 
-Set `$DOTFILES` to override the repo location (default: `~/Work/sogamoso/dotfiles`). Work lives in `~/Work`, as on Omarchy, with `~/Work/tries` for `try`.
+Set `$DOTFILES` to override the repo location (default: `~/Work/sogamoso/dotfiles`). Work lives in `~/Work/<org-or-username>/<repo>` (same root as Omarchy), with `~/Work/tries` for machine-local `try` experiments.
 
 The `com.sogamoso.aerospace-watch` LaunchAgent checks AeroSpace every 15 seconds
 while the screen is unlocked, refreshing the full window layout once a minute

@@ -84,6 +84,13 @@ is a pointer to it, never a second copy.
   `AGENTS.md` and reduce it to the pointer.
 - Never leave the two as parallel copies, because they drift.
 
+## Workspace layout
+
+Clone repositories under `~/Work/<org-or-username>/<repo>` (for example,
+`~/Work/sogamoso/dotfiles` or `~/Work/sendasorg/web`). Put throwaway clones and
+experiments in `~/Work/tries`; keep `~/Work/tries` local to the machine where it
+was created rather than syncing it across Macs.
+
 ## Shared checkouts
 
 Other agent sessions may be working in the same checkout. Uncommitted changes you
