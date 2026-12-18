@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sourced by install/dotfiles/{mcp,fizzy,github}.sh and lib/dotfiles/doctor-common.sh
+# Sourced by install/dotfiles/mcp.sh and lib/dotfiles/doctor-common.sh
 # — never run directly.
 #
 # Single source of truth for shared MCP servers (hosted OAuth HTTP and local CLI
@@ -7,13 +7,13 @@
 # one-word edit to MCP_HARNESSES followed by `dotfiles reload`.
 
 # Harnesses that receive every shared OAuth and local-CLI MCP server.
-# Supported: claude codex agy grok gemini opencode cursor
+# Supported: claude codex agy grok gemini cursor
 MCP_HARNESSES=(claude codex agy grok)
 
 # Every harness with a registered adapter below. Managed servers are pruned from
 # any harness listed here that is not in MCP_HARNESSES, so removing a harness
 # cleans up its entries on the next `dotfiles reload`.
-MCP_SUPPORTED_HARNESSES=(claude codex agy grok gemini opencode cursor)
+MCP_SUPPORTED_HARNESSES=(claude codex agy grok gemini cursor)
 
 # Hosted OAuth HTTP MCP servers: "name|url|flags"
 # Flags (comma-separated, optional):
@@ -57,7 +57,6 @@ mcp_harness_label() {
     agy)      echo "Antigravity" ;;
     grok)     echo "Grok" ;;
     gemini)   echo "Gemini CLI" ;;
-    opencode) echo "OpenCode" ;;
     cursor)   echo "Cursor" ;;
     *)        echo "$1" ;;
   esac
@@ -69,7 +68,6 @@ mcp_harness_login_hint() {
     claude|agy|gemini) echo "sign in from /mcp" ;;
     codex)             echo "sign in with: codex mcp login $name" ;;
     grok)              echo "sign in with: grok mcp login $name" ;;
-    opencode)          echo "sign in with: opencode mcp auth $name" ;;
     *)                 echo "" ;;
   esac
 }
@@ -292,17 +290,6 @@ except Exception:
 sys.exit(0 if isinstance(entry, dict) and entry.get("url") == url and entry.get("type") == "http" else 1)
 PY
       ;;
-    opencode)
-      python3 - "$HOME/.config/opencode/opencode.json" "$name" "$url" <<'PY'
-import json, sys
-path, name, url = sys.argv[1:4]
-try:
-    entry = (json.load(open(path, encoding="utf-8")).get("mcp") or {}).get(name)
-except Exception:
-    sys.exit(1)
-sys.exit(0 if isinstance(entry, dict) and entry.get("type") == "remote" and entry.get("url") == url else 1)
-PY
-      ;;
     cursor)
       python3 - "$HOME/.cursor/mcp.json" "$name" "$url" <<'PY'
 import json, sys
@@ -385,17 +372,6 @@ except Exception:
 sys.exit(0 if isinstance(entry, dict) and entry.get("command") == cmd and (entry.get("args") or []) == args else 1)
 PY
       ;;
-    opencode)
-      python3 - "$HOME/.config/opencode/opencode.json" "$name" "$cmd" ${args[@]+"${args[@]}"} <<'PY'
-import json, sys
-path, name, cmd, args = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
-try:
-    entry = (json.load(open(path, encoding="utf-8")).get("mcp") or {}).get(name)
-except Exception:
-    sys.exit(1)
-sys.exit(0 if isinstance(entry, dict) and entry.get("type") == "local" and entry.get("command") == [cmd, *args] else 1)
-PY
-      ;;
     cursor)
       python3 - "$HOME/.cursor/mcp.json" "$name" "$cmd" ${args[@]+"${args[@]}"} <<'PY'
 import json, sys
@@ -456,15 +432,6 @@ PY
 import json, sys
 try:
     sys.exit(0 if sys.argv[2] in (json.load(open(sys.argv[1], encoding="utf-8")).get("mcpServers") or {}) else 1)
-except Exception:
-    sys.exit(1)
-PY
-      ;;
-    opencode)
-      python3 - "$HOME/.config/opencode/opencode.json" "$name" <<'PY'
-import json, sys
-try:
-    sys.exit(0 if sys.argv[2] in (json.load(open(sys.argv[1], encoding="utf-8")).get("mcp") or {}) else 1)
 except Exception:
     sys.exit(1)
 PY
@@ -541,10 +508,6 @@ PY
     gemini)
       gemini mcp add --scope user --transport http "$name" "$url" >/dev/null
       ;;
-    opencode)
-      payload=$(python3 -c 'import json, sys; print(json.dumps({"type": "remote", "url": sys.argv[1]}))' "$url")
-      mcp_json_merge_entry "$HOME/.config/opencode/opencode.json" mcp "$name" "$payload"
-      ;;
     cursor)
       payload=$(python3 -c 'import json, sys; print(json.dumps({"url": sys.argv[1]}))' "$url")
       mcp_json_merge_entry "$HOME/.cursor/mcp.json" mcpServers "$name" "$payload"
@@ -580,10 +543,6 @@ mcp_harness_add_local() {
     gemini)
       gemini mcp add --scope user "$name" -- "$cmd" ${args[@]+"${args[@]}"} >/dev/null
       ;;
-    opencode)
-      payload=$(python3 -c 'import json, sys; print(json.dumps({"type": "local", "command": sys.argv[1:]}))' "$cmd" ${args[@]+"${args[@]}"})
-      mcp_json_merge_entry "$HOME/.config/opencode/opencode.json" mcp "$name" "$payload"
-      ;;
     cursor)
       payload=$(python3 -c 'import json, sys; print(json.dumps({"command": sys.argv[1], "args": sys.argv[2:]}))' "$cmd" ${args[@]+"${args[@]}"})
       mcp_json_merge_entry "$HOME/.cursor/mcp.json" mcpServers "$name" "$payload"
@@ -613,9 +572,6 @@ mcp_harness_remove() {
       ;;
     gemini)
       mcp_json_delete_entry "$HOME/.gemini/settings.json" mcpServers "$name"
-      ;;
-    opencode)
-      mcp_json_delete_entry "$HOME/.config/opencode/opencode.json" mcp "$name"
       ;;
     cursor)
       mcp_json_delete_entry "$HOME/.cursor/mcp.json" mcpServers "$name"

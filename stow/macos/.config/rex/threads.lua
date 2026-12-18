@@ -20,8 +20,6 @@ local PROVIDERS = {
   { id = "codex", title = "Codex", bin = "codex", cmd = "cy",
     efforts = { "low", "medium", "high", "xhigh", "max" },
     fast = true, login = "codex login", status = "codex login status" },
-  { id = "opencode", title = "OpenCode", bin = "opencode", cmd = "c",
-    login = "opencode auth login", status = "opencode auth list" },
   { id = "cursor", title = "Cursor", bin = "cursor-agent", cmd = "cursor-agent",
     login = "cursor-agent login", status = "cursor-agent status" },
   { id = "grok", title = "Grok", bin = "grok", cmd = "grok" },
@@ -72,8 +70,6 @@ local function agent_line(p, o)
     if o.effort then parts[#parts + 1] = "-c " .. u.quote("model_reasoning_effort=" .. o.effort) end
     if o.fast then parts[#parts + 1] = "-c " .. u.quote('service_tier="priority"') end
     if o.task then parts[#parts + 1] = "-- " .. u.quote(o.task) end
-  elseif p.id == "opencode" then
-    if o.task then parts[#parts + 1] = "--prompt " .. u.quote(o.task) end
   elseif p.id == "cursor" then
     if o.task then parts[#parts + 1] = "agent -- " .. u.quote(o.task) end
   elseif p.id == "gemini" then
