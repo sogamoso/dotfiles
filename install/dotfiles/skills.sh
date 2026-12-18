@@ -29,7 +29,7 @@ log_heading "Installing agent skills..."
 # ships a Codex plugin later switches over on the next run without an edit here.
 add_source() {
   local repo_dir=$1 link_dir=$2 label=$3 url=${4:-} agents=${5:-}
-  install_skill_plugin "$repo_dir" "$label" "$url" $agents && return 0
+  install_skill_plugin "$repo_dir" "$label" "$url" "$agents" && return 0
   link_skills "$link_dir" "$label"
 }
 
