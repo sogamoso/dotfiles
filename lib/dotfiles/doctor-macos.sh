@@ -192,6 +192,40 @@ doctor_section_rex() {
     else
       bad "Rex config has errors: $(grep -m1 -E '^error' <<<"$rex_check")" "rex config check"
     fi
+    # Skills (~/.claude/skills/rex, ~/.agents/skills/rex) and hook drift against
+    # dotfiles' managed hooks (config/claude/settings.json, /etc/codex/hooks.json).
+    source "$DOTFILES/install/lib/codex-managed-hooks.sh"
+    local rex_status skill_drift hook_drift
+    if [[ -f $CODEX_MANAGED_HOOKS_FILE ]]; then
+      rex_status=$(CODEX_HOME="$(dirname "$CODEX_MANAGED_HOOKS_FILE")" "$rex_cli" --autostart=false skill status --json 2>/dev/null || true)
+    else
+      rex_status=$("$rex_cli" --autostart=false skill status --json 2>/dev/null || true)
+    fi
+    if jq -e '.harnesses' <<<"$rex_status" >/dev/null 2>&1; then
+      skill_drift=$(jq -r --arg home "$HOME" '
+        [.harnesses[]? | select(.detected) | .items[]?
+          | select(.kind == "skill" and .state != "current")
+          | (.path // "unknown") as $p
+          | "\(if ($p | startswith($home)) then "~" + $p[($home | length):] else $p end) (\(.state))"]
+        | unique | join(", ")' <<<"$rex_status" 2>/dev/null || true)
+      if [[ -z $skill_drift ]]; then
+        ok "Rex agent skills current"
+      else
+        bad "Rex agent skills not current: $skill_drift" "bash $DOTFILES/install/macos/rex.sh"
+      fi
+      hook_drift=$(jq -r '
+        [.harnesses[]? | select(.detected)
+          | .id as $id
+          | .items[]? | select(.kind == "hook" and .state != "unsupported" and .state != "current")
+          | "\($id) (\(.state))"]
+        | unique | join(", ")' <<<"$rex_status" 2>/dev/null || true)
+      if [[ -z $hook_drift ]]; then
+        ok "Rex hooks in dotfiles match the installed Rex CLI"
+      else
+        bad "Rex hooks differ from the installed Rex CLI: $hook_drift" \
+          "Update config/claude/settings.json or install/lib/codex-managed-hooks.sh, then dotfiles reload"
+      fi
+    fi
   fi
   # Exits whenever Rex is closed and launchd starts it again, so any exit is fine
   doctor_agent_loaded com.sogamoso.rex-watch any

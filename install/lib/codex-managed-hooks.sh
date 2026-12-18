@@ -62,3 +62,19 @@ codex_drop_user_copies() {
   fi
   rm -f "$tmp"
 }
+
+# Reports Rex or herdr copies left in ~/.codex/hooks.json beside the managed
+# file (returns 0 with their names, 1 when clean).
+codex_user_copy_hooks() {
+  local file="$HOME/.codex/hooks.json" found
+  [[ -f $file ]] || return 1
+  found=$(jq -r '
+    [
+      (.hooks // {} | to_entries[]?.value[]?.hooks[]?.command // empty)
+      | (if test("rex __internal session-start --agent codex") then "Rex"
+         elif test("herdr-agent-state\\.sh") then "herdr"
+         else empty end)
+    ] | unique | join(", ")' "$file" 2>/dev/null) || return 1
+  [[ -n $found ]] || return 1
+  printf '%s\n' "$found"
+}

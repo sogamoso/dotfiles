@@ -92,12 +92,43 @@ if ! launchctl print "gui/$(id -u)/$WATCH_LABEL" >/dev/null 2>&1; then
     log_success "Rex thread watcher loaded"
 fi
 
-# The server reads init.lua only when asked, and look.lua's settings belong to
-# the app, so both wait for a running Rex
 # rex is only on the PATH of terminals Rex starts, so it's called by the path
 # the app keeps its CLI at
-rex() { "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" "$@"; }
-if ! pgrep -xq Rex || [[ ! -x "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" ]]; then
+REX_CLI="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+rex() { "$REX_CLI" "$@"; }
+
+# Keep Rex's agent skill stubs (~/.claude/skills/rex, ~/.agents/skills/rex) in
+# place on every Mac. Hooks stay dotfiles-owned (config/claude/settings.json and
+# /etc/codex/hooks.json), so re-sync Claude's file, strip any Codex user copy,
+# and warn if a Rex upgrade changed the hook command it expects.
+if [[ -x $REX_CLI ]]; then
+  source "$REPO_DIR/install/lib/codex-managed-hooks.sh"
+  if rex --autostart=false skill setup >/dev/null 2>&1; then
+    bash "$REPO_DIR/install/dotfiles/claude-settings.sh"
+    if [[ -f $CODEX_MANAGED_HOOKS_FILE ]]; then
+      codex_drop_user_copies
+      rex_status=$(CODEX_HOME="$(dirname "$CODEX_MANAGED_HOOKS_FILE")" rex --autostart=false skill status --json 2>/dev/null || true)
+    else
+      rex_status=$(rex --autostart=false skill status --json 2>/dev/null || true)
+    fi
+    hook_drift=$(jq -r '
+      [.harnesses[]? | select(.detected)
+        | .id as $id
+        | .items[]? | select(.kind == "hook" and .state != "unsupported" and .state != "current")
+        | "\($id) (\(.state))"] | join(", ")' <<<"$rex_status" 2>/dev/null || true)
+    if [[ -n $hook_drift ]]; then
+      log_warn "Rex hook differs from dotfiles: $hook_drift (update config/claude/settings.json or install/lib/codex-managed-hooks.sh)"
+    else
+      log_success "Rex agent skills current"
+    fi
+  else
+    log_warn "Couldn't run rex skill setup"
+  fi
+fi
+
+# The server reads init.lua only when asked, and look.lua's settings belong to
+# the app, so both wait for a running Rex
+if ! pgrep -xq Rex || [[ ! -x $REX_CLI ]]; then
   log_info "Rex isn't running; its config loads and its look applies the next time this runs with Rex open"
   exit 0
 fi
