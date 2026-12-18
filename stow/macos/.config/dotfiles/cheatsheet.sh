@@ -1,28 +1,40 @@
 #!/usr/bin/env bash
 # Show a cheatsheet (hotkeys, rex, herdr, nvim, zed, tmux) in a window of its
 # own over whatever is on screen: the arrows scroll it, / searches and Esc
-# closes it. It's a one-off Ghostty window titled "Cheatsheet", which
+# closes it. It's a one-off Ghostty window titled "Cheatsheet - <Name>", which
 # aerospace.toml floats and centres, paging the Raycast script command's output
 # with gum, whose pager tells Esc from the arrow keys (less can't). The Raycast
 # script commands stay, for finding a cheatsheet by name.
 #
-# --close, run from aerospace.toml's exec-on-workspace-change, closes any open
-# cheatsheet when you switch workspace. It ends the pager rather than closing
-# the window, which Ghostty would confirm with a running process in it. The
-# window first moves to the workspace you switched to: closed where you left
-# it, macOS hands focus to an app there and AeroSpace takes you back.
+# Opening a cheatsheet closes any other open cheatsheet once the new window is
+# up (so focus stays on the current workspace even if it is otherwise empty).
+# A token in $state also lets a superseded launch exit before starting its
+# pager if two chords fire back to back.
+#
+# --close, run from aerospace.toml's exec-on-workspace-change and
+# on-focus-changed.sh, closes any open cheatsheet when you switch workspace or
+# move focus to another window. It ends the pager rather than closing the
+# window, which Ghostty would confirm with a running process in it. On a
+# workspace switch, the window first moves to the workspace you switched to:
+# closed where you left it, macOS hands focus to an app there and AeroSpace
+# takes you back.
 #
 # Usage: cheatsheet.sh NAME | --close
 set -euo pipefail
 
 pager=(gum pager --show-line-numbers=false --border=none)
+state="${TMPDIR:-/tmp}/dotfiles-cheatsheet"
 
 if [[ ${1:-} == "--close" ]]; then
+  rm -f "$state"
   target=${AEROSPACE_FOCUSED_WORKSPACE:-}
-  for id in $(aerospace list-windows --all --format '%{window-id}|%{window-title}' |
-    sed -n 's/|Cheatsheet$//p'); do
-    [[ -n $target ]] && aerospace move-node-to-workspace --window-id "$id" "$target" || true
-  done
+  if [[ -n $target ]]; then
+    for id in $(aerospace list-windows --monitor all --app-bundle-id com.mitchellh.ghostty \
+      --format '%{window-id}|%{window-title}' 2>/dev/null |
+      sed -En 's/^([0-9]+)\|Cheatsheet( - .*)?$/\1/p'); do
+      aerospace move-node-to-workspace --window-id "$id" "$target" || true
+    done
+  fi
   pkill -f "^${pager[*]}\$" || exit 0
   [[ -n $target ]] || exit 0
 
@@ -54,9 +66,23 @@ fail() {
 
 [[ $name =~ ^[a-z-]+$ && -x $script ]] || fail "No cheatsheet named ${name:-…}"
 
+title=$(awk '/^# @raycast\.title / { sub(/^# @raycast\.title /, ""); print; exit }' "$script")
+[[ $title == Cheatsheet* ]] || title="Cheatsheet - $name"
+
+token="$$.$RANDOM"
+printf '%s\n' "$token" >"$state.tmp.$$"
+mv "$state.tmp.$$" "$state"
+
+# Close any previous cheatsheet from inside the new window once it's open, so
+# macOS keeps focus on the current workspace; exit early if superseded and drop
+# $state on exit only when this launch still owns it.
+cleanup=$(printf '[[ -r %q && $(<%q) == %q ]] && rm -f %q' "$state" "$state" "$token" "$state")
+cmd=$(printf 'trap %q EXIT; trap "exit 0" HUP TERM; out=$(%q) || exit 1; [[ -r %q && $(<%q) == %q ]] || exit 0; pkill -f %q 2>/dev/null || true; printf "%%s\\n" "$out" | %s' \
+  "$cleanup" "$script" "$state" "$state" "$token" "^${pager[*]}\$" "${pager[*]}")
+
 # -n for a Ghostty of its own, which quits when the window closes; the login
 # shell puts gum on PATH
 open -na Ghostty --args --quit-after-last-window-closed=true \
-  --title=Cheatsheet --window-width=100 --window-height=42 \
-  -e /bin/zsh -lc "$(printf '%q' "$script") | ${pager[*]}" ||
+  "--title=$title" --window-width=100 --window-height=42 \
+  -e /bin/zsh -lc "$cmd" ||
   fail "Could not open Ghostty"
