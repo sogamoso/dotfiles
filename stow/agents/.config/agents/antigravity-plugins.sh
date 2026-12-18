@@ -35,7 +35,9 @@ COMPANION_ROOT="$DATA/antigravity-plugins"
 COMPANION="$COMPANION_ROOT/pstack-agents"
 ADAPTER="$SCRIPT_DIR/pstack-antigravity.md"
 SKILLS_DIR="${SKILLS_REPO_DIR:-$HOME/Work/sogamoso/skills}"
+UIDOTSH_LOCAL="${UIDOTSH_ARCHIVE_DIR:-$HOME/Work/sogamoso/uidotsh-archive}/local"
 CONFIG="$HOME/.gemini/config/plugins.json"
+SKILLS_CONFIG="$HOME/.gemini/config/skills.json"
 T3_AGY_DIR="${T3CODE_HOME:-$HOME/.t3}/userdata/providers/antigravity"
 
 export GIT_TERMINAL_PROMPT=0
@@ -130,14 +132,60 @@ except Exception:
     raise
 PY
 
-# Link plugins.json into each T3 Code Antigravity profile, matching T3's own
-# config/mcp_config.json symlink. Leave a real file alone.
-if [[ -f $CONFIG && -d $T3_AGY_DIR ]]; then
+# Declare the offline archived ui.sh skills in skills.json (no plugin wrapper
+# needed: skills.json scans one level deep for <name>/SKILL.md). Preserves any
+# other entries the user adds.
+if [[ -d $UIDOTSH_LOCAL ]]; then
+  python3 - "$SKILLS_CONFIG" "$UIDOTSH_LOCAL" <<'PY'
+import json
+import os
+import sys
+import tempfile
+
+path, local_dir = sys.argv[1], sys.argv[2]
+want = {"path": local_dir}
+
+config = {}
+if os.path.exists(path):
+    with open(path) as fh:
+        text = fh.read()
+    if text.strip():
+        config = json.loads(text)
+
+def owned(entry):
+    p = entry.get("path", "")
+    return p == local_dir or p.endswith("/uidotsh-archive/local")
+
+kept = [e for e in config.get("entries", []) if not owned(e)]
+new = dict(config)
+new["entries"] = kept + [want]
+if new == config:
+    sys.exit(0)
+
+os.makedirs(os.path.dirname(path), exist_ok=True)
+fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
+try:
+    with os.fdopen(fd, "w") as fh:
+        json.dump(new, fh, indent=2)
+        fh.write("\n")
+    os.replace(tmp, path)
+except Exception:
+    os.unlink(tmp)
+    raise
+PY
+fi
+
+# Link plugins.json and skills.json into each T3 Code Antigravity profile,
+# matching T3's own config/mcp_config.json symlink. Leave a real file alone.
+if [[ -d $T3_AGY_DIR ]]; then
   for profile in "$T3_AGY_DIR"/*; do
     [[ -d $profile/config ]] || continue
-    target="$profile/config/plugins.json"
-    if [[ ! -e $target || -L $target ]]; then
-      ln -sfn "$CONFIG" "$target"
-    fi
+    for cfg in "$CONFIG" "$SKILLS_CONFIG"; do
+      [[ -f $cfg ]] || continue
+      target="$profile/config/$(basename "$cfg")"
+      if [[ ! -e $target || -L $target ]]; then
+        ln -sfn "$cfg" "$target"
+      fi
+    done
   done
 fi

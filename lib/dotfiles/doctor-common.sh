@@ -690,18 +690,33 @@ doctor_section_antigravity() {
         ok "$label loads from ${root/#$HOME/~}"
       fi
     done
-    local t3_agy_dir="${T3CODE_HOME:-$HOME/.t3}/userdata/providers/antigravity" t3_profile t3_plugins
+    local agy_skills_cfg="$HOME/.gemini/config/skills.json"
+    local uidotsh_local="${UIDOTSH_ARCHIVE_DIR:-$HOME/Work/sogamoso/uidotsh-archive}/local"
+    if [[ -d $uidotsh_local ]]; then
+      if ! jq -e --arg p "$uidotsh_local" \
+        'any(.entries[]?; .path == $p)' "$agy_skills_cfg" >/dev/null 2>&1; then
+        bad "archived ui.sh skills aren't declared in ${agy_skills_cfg/#$HOME/~}" "dotfiles reload"
+      elif [[ ! -f $uidotsh_local/ui/SKILL.md ]]; then
+        bad "archived ui.sh skills are declared but ${uidotsh_local/#$HOME/~}/ui/SKILL.md is missing" "dotfiles reload"
+      else
+        ok "archived ui.sh skills load from ${uidotsh_local/#$HOME/~}"
+      fi
+    fi
+    local t3_agy_dir="${T3CODE_HOME:-$HOME/.t3}/userdata/providers/antigravity" t3_profile t3_cfg cfg
     if [[ -d $t3_agy_dir ]]; then
       for t3_profile in "$t3_agy_dir"/*; do
         [[ -d $t3_profile/config ]] || continue
-        t3_plugins="$t3_profile/config/plugins.json"
-        if [[ -L $t3_plugins && "$(readlink "$t3_plugins")" == "$agy_plugins" ]]; then
-          ok "T3 Code Antigravity profile links ${agy_plugins/#$HOME/~}"
-        elif [[ -f $t3_plugins ]]; then
-          ok "T3 Code Antigravity profile has its own plugins.json"
-        else
-          bad "T3 Code Antigravity profile isn't linked to ${agy_plugins/#$HOME/~}" "dotfiles reload"
-        fi
+        for cfg in "$agy_plugins" "$agy_skills_cfg"; do
+          [[ -f $cfg ]] || continue
+          t3_cfg="$t3_profile/config/$(basename "$cfg")"
+          if [[ -L $t3_cfg && "$(readlink "$t3_cfg")" == "$cfg" ]]; then
+            ok "T3 Code Antigravity profile links ${cfg/#$HOME/~}"
+          elif [[ -f $t3_cfg ]]; then
+            ok "T3 Code Antigravity profile has its own $(basename "$cfg")"
+          else
+            bad "T3 Code Antigravity profile isn't linked to ${cfg/#$HOME/~}" "dotfiles reload"
+          fi
+        done
       done
     fi
   fi
