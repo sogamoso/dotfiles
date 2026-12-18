@@ -1,0 +1,15 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "scripts": [
+    {
+      "name": "Check",
+      "command": "python3 .github/check.py",
+      "icon": "lint"
+    },
+    {
+      "name": "Doctor",
+      "command": "dotfiles doctor",
+      "icon": "test"
+    }
+  ]
+}
