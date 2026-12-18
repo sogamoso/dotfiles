@@ -323,17 +323,6 @@ doctor_section_hark() {
 
 }
 
-doctor_section_cue() {
-  echo "==> Cue"
-  # No cask; install/macos/apps.sh installs it, then electron-updater keeps it current
-  if [[ -d "/Applications/Cue.app" ]]; then
-    ok "Cue $(defaults read "/Applications/Cue.app/Contents/Info" CFBundleShortVersionString 2>/dev/null)"
-  else
-    bad "Cue isn't installed" "dotfiles reload"
-  fi
-
-}
-
 doctor_section_onepassword() {
   echo "==> 1Password"
   # With this off, closing the window quits 1Password and the next launch asks
