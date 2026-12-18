@@ -381,6 +381,66 @@ doctor_section_figma() {
 
 }
 
+doctor_section_posthog() {
+  echo "==> PostHog MCP"
+  local url="https://mcp.posthog.com/mcp" entry
+  if agent_installed codex; then
+    entry=$(codex mcp get posthog 2>/dev/null || true)
+    if [[ $entry == *"$url"* ]]; then
+      ok "Codex has posthog MCP"
+    else
+      bad "Codex is missing posthog MCP" "bash $DOTFILES/install/dotfiles/posthog.sh"
+    fi
+  fi
+
+  if agent_installed grok; then
+    if [[ $(grok mcp list 2>/dev/null) == *"posthog: $url"* ]]; then
+      ok "Grok has posthog MCP"
+    else
+      bad "Grok is missing posthog MCP" "bash $DOTFILES/install/dotfiles/posthog.sh"
+    fi
+  fi
+
+  if agent_installed agy; then
+    if jq -e --arg url "$url" '.mcpServers.posthog.serverUrl == $url' \
+      "$HOME/.gemini/config/mcp_config.json" >/dev/null 2>&1; then
+      ok "Antigravity has posthog MCP in ~/.gemini/config/mcp_config.json"
+    else
+      bad "Antigravity is missing posthog MCP" "bash $DOTFILES/install/dotfiles/posthog.sh"
+    fi
+  fi
+
+  if agent_installed gemini; then
+    if jq -e --arg url "$url" \
+      '.mcpServers.posthog.url == $url and .mcpServers.posthog.type == "http"' \
+      "$HOME/.gemini/settings.json" >/dev/null 2>&1; then
+      ok "Gemini CLI has posthog MCP in ~/.gemini/settings.json"
+    else
+      bad "Gemini CLI is missing posthog MCP" "bash $DOTFILES/install/dotfiles/posthog.sh"
+    fi
+  fi
+
+  if agent_installed opencode; then
+    if jq -e --arg url "$url" \
+      '.mcp.posthog.type == "remote" and .mcp.posthog.url == $url' \
+      "$HOME/.config/opencode/opencode.json" >/dev/null 2>&1; then
+      ok "OpenCode has posthog MCP in ~/.config/opencode/opencode.json"
+    else
+      bad "OpenCode is missing posthog MCP" "bash $DOTFILES/install/dotfiles/posthog.sh"
+    fi
+  fi
+
+  if agent_installed cursor; then
+    if jq -e --arg url "$url" '.mcpServers.posthog.url == $url' \
+      "$HOME/.cursor/mcp.json" >/dev/null 2>&1; then
+      ok "Cursor has posthog MCP in ~/.cursor/mcp.json"
+    else
+      bad "Cursor is missing posthog MCP" "bash $DOTFILES/install/dotfiles/posthog.sh"
+    fi
+  fi
+
+}
+
 doctor_section_privacy() {
   echo "==> Telemetry opt-outs"
   if command -v brew >/dev/null 2>&1; then
