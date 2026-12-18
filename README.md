@@ -285,6 +285,8 @@ Each opens in a window of its own over whatever is on screen, whatever app has f
 | `Option + - / =` | Resize width |
 | `Option + Shift + - / =` | Resize height |
 | `Option + B` | Balance window sizes |
+| `Cmd + H` | Disabled: swallows macOS Hide Application so tiled apps don't vanish by mistake |
+| `Cmd + Option + H` | Disabled: swallows macOS Hide Others |
 
 ##### Launching apps
 
