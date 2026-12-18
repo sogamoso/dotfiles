@@ -50,7 +50,7 @@ package: stow lands a package in one place, and these need two.
 
 | Source | Holds | How |
 | --- | --- | --- |
-| `stubs/` in sogamoso/uidotsh-archive | The `ui`, `brand-kit` and `markup-from-image` stubs | linked |
+| `local/` in sogamoso/uidotsh-archive | The offline `ui`, `brand-kit` and `markup-from-image` skills built by `restore.py` | linked |
 | [sogamoso/skills](https://github.com/sogamoso/skills) | Personal skills | plugin, in Codex only: Claude Code syncs it from the claude.ai account |
 | [sendasorg/cheque](https://github.com/sendasorg/cheque) | cheque: delivering approved Linear issues through Pstack | plugin, for the user in both agents |
 
@@ -73,9 +73,8 @@ plugin carries `poteto-agent` without the Cursor model slug that makes
 Antigravity skip it, plus a one-line rule pointing at our Antigravity harness
 adapter (`pstack-antigravity.md`) so Cursor tool, model and path names map
 cleanly without relying on a third-party fork. The four-hourly plugin update
-pulls the checkout. cheque and the ui.sh stubs stay out: cheque supports Claude
-Code and Codex only, and the stubs need the ui.sh MCP server, which isn't
-registered in Antigravity.
+pulls the checkout. cheque and the archived ui.sh skills stay out: cheque supports Claude
+Code and Codex only, and the ui.sh skills stay linked into Claude Code and Codex.
 
 A source that ships plugin manifests for **both** agents — `.claude-plugin/` and
 `.agents/plugins/` — is installed as a plugin instead of linked. Plugins
@@ -84,28 +83,13 @@ better than symlinks. A source packaged for one agent only stays linked, so the
 two agents don't end up calling the same skill by different names. The packaging
 decides the mechanism, not a list in the script.
 
-The ui.sh stubs live in the private archive repo, not here: they're what ui.sh's
-installer scaffolds, and its license forbids redistributing that, so they can't
-sit in this public repo. The same repo keeps dated snapshots of the full paid
-skills in case the subscription lapses.
-
-`skills.sh` switches between the two by itself. Each run makes an MCP handshake
-with ui.sh using the license token (no skill is fetched). If ui.sh accepts it, the
-stubs are linked and fetch the current skills. If it refuses it (HTTP 401 or 403,
-meaning the subscription ended or the token changed), the archive's `restore.py`
-builds offline copies from the latest snapshot into its `local/` folder and those
-are linked instead, with a notification. Once ui.sh accepts the token again, the
-next run deletes `local/` and goes back to the stubs. If access can't be checked
-(no token yet, no network, ui.sh down), it keeps whichever is in place.
-`uidotsh.sh` runs before `skills.sh` so the token exists for that check.
-
-They stay linked deliberately, rather than packaged as a plugin. Their names collide with nothing, and
-there is nothing to update — each is seven lines whose only job is to fetch the
-real instructions over MCP. More to the point, ui.sh writes real `SKILL.md`
-files into the skills directory itself, so these have to be locally
-authoritative: linking lets a rerun reassert the checkout, where a plugin
-fetched from a URL would leave the local file and the pushed one disagreeing.
-Links remain the right route for anything locally owned and locally rewritten.
+The ui.sh skills live in the private archive repo, not here: ui.sh's license
+forbids redistributing its skill files, so they can't sit in this public repo.
+Now that the ui.sh subscription has ended and its MCP server is retired,
+`skills.sh` runs the archive's `restore.py` to build self-contained offline
+copies from the latest snapshot into `local/` (rewriting `uidotsh://` links to
+bundled reference files) and links those into `~/.claude/skills` and
+`~/.codex/skills`.
 
 Both agents discover skills exactly one level deep, so every link is flat however
 the source is organized — categories are free on the source side and invisible on
@@ -113,17 +97,10 @@ the agent side. Directories starting with `_` or `.` are scaffolding and are
 ignored. Links this repo made and no longer produces are pruned, so renames and
 deletions don't leave strays behind.
 
-The three ui.sh skills are stubs that fetch their real instructions over MCP, so
-they only work where `uidotsh.sh` has registered that server. It registers with
-both agents; Codex reads the bearer token from `$UIDOTSH_TOKEN`, which the shell
-supplements export from `~/.local/state/dotfiles/uidotsh.env`.
-
-Codex started from ChatGPT.app inherits the launchd session environment rather
-than a shell's, so on macOS the `com.sogamoso.uidotsh-token` agent republishes
-the token there at login. That makes it readable by every GUI process in the
-session via `launchctl getenv`, which is wider than the 0600 file it comes from —
-fine for a personal ui.sh token, not a pattern to reuse for anything with a
-larger blast radius.
+GUI apps opened from the Dock (such as the Codex app) inherit the launchd
+session environment rather than a shell's, so on macOS the
+`com.sogamoso.session-env` LaunchAgent runs `session-env.sh` at login to
+publish the telemetry opt-outs into the session.
 
 ## CLI
 
@@ -169,10 +146,9 @@ The dotfiles setup (`install/dotfiles/all.sh`) runs these scripts in order:
 | `opencode.sh` | Sets OpenCode to follow the terminal theme and leave updates to mise, as Omarchy does, without stowing a config that holds secrets |
 | `grok.sh` | Sets Grok to follow the terminal theme, and its default permission mode to auto, in `~/.grok/config.toml`, and leaves the rest of that file to Grok |
 | `fizzy.sh` | Installs `fizzy` (Linux; macOS uses Brewfile) and authenticates it from 1Password into the system keyring |
-| `mcp.sh` | Syncs every shared hosted OAuth HTTP server (`granola`, `linear`, `figma`, `posthog`, `notion`, `cloudflare`, `wabi`) and local CLI stdio server (`playwright`) listed in `install/lib/mcp-servers.sh` across `MCP_HARNESSES` (Claude Code, Codex, Antigravity, Grok; skipping Claude Code for servers synced via `claude.ai` connectors and restricting `figma` to Figma's OAuth DCR allowlist), mirrors each Mac's local Raycast MCP token into the rest of `MCP_HARNESSES`, links Antigravity's `mcp_config.json` and `mcp_oauth_tokens.json` into T3 Code's Antigravity profiles, and prunes retired servers (`github`, `vercel`, `fizzy`, replaced by CLIs) plus entries from inactive or disallowed harnesses. Edit `MCP_HARNESSES` to add or remove a harness and run `dotfiles reload` |
-| `privacy.sh` | Turns off telemetry kept in a tool's own config: Homebrew analytics, Codex's `[analytics]`, and Antigravity's feedback survey. The environment opt-outs (Vercel CLI, GitHub CLI, Next.js, Homebrew, Claude Code's survey and error reporting) are in the shell supplements, `uidotsh-launchenv.sh` and `config/claude/settings.json`. `dotfiles reload` runs it too |
+| `mcp.sh` | Syncs every shared hosted OAuth HTTP server (`granola`, `linear`, `figma`, `posthog`, `notion`, `cloudflare`, `wabi`) and local CLI stdio server (`playwright`) listed in `install/lib/mcp-servers.sh` across `MCP_HARNESSES` (Claude Code, Codex, Antigravity, Grok; skipping Claude Code for servers synced via `claude.ai` connectors and restricting `figma` to Figma's OAuth DCR allowlist), mirrors each Mac's local Raycast MCP token into the rest of `MCP_HARNESSES`, links Antigravity's `mcp_config.json` and `mcp_oauth_tokens.json` into T3 Code's Antigravity profiles, and prunes retired servers (`github`, `vercel`, `fizzy`, `uidotsh`) plus entries from inactive or disallowed harnesses. Edit `MCP_HARNESSES` to add or remove a harness and run `dotfiles reload` |
+| `privacy.sh` | Turns off telemetry kept in a tool's own config: Homebrew analytics, Codex's `[analytics]`, and Antigravity's feedback survey. The environment opt-outs (Vercel CLI, GitHub CLI, Next.js, Homebrew, Claude Code's survey and error reporting) are in the shell supplements, `session-env.sh` and `config/claude/settings.json`. `dotfiles reload` runs it too |
 | `agents-retired.sh` | Removes the plugins, marketplaces and MCP servers retired from each coding agent, so every machine drops them on its next `dotfiles reload` as well as at bootstrap |
-| `uidotsh.sh` | Registers the [ui.sh](https://ui.sh) MCP server with Claude Code and Codex, and caches its token where the shells can export it |
 | `skills.sh` | Installs the agent skills, as plugins where a source is packaged for them and linked into `~/.claude/skills` and `~/.codex/skills` otherwise — see [Skills](#skills) |
 | `herdr-plugins.sh` | Installs the pinned third-party herdr plugins and links the ones in `herdr-plugins/` — see [herdr plugins](#herdr-plugins) |
 | `herdr-integrations.sh` | Installs herdr's integrations for Claude Code, Codex, Cursor and Grok, so a restart resumes their conversations; `dotfiles agent integrate` runs it for the agents mise just installed — see [herdr plugins](#herdr-plugins) |

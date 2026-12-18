@@ -136,7 +136,7 @@ doctor_section_privacy() {
     local var
     for var in VERCEL_TELEMETRY_DISABLED GH_TELEMETRY NEXT_TELEMETRY_DISABLED HOMEBREW_NO_ANALYTICS; do
       if [[ -z "$(launchctl getenv "$var")" ]]; then
-        bad "$var isn't set for apps opened from the Dock" "bash $HOME/.config/dotfiles/uidotsh-launchenv.sh"
+        bad "$var isn't set for apps opened from the Dock" "bash $HOME/.config/dotfiles/session-env.sh"
         return 0
       fi
     done
@@ -219,9 +219,9 @@ doctor_section_skills() {
       if [[ -z $target || ! -e $dir/$skill/SKILL.md ]]; then
         bad "${dir/#$HOME/~}/$skill is missing or broken" "dotfiles reload"
       elif [[ $target == */local/* ]]; then
-        ok "${dir/#$HOME/~}/$skill → archived copy (ui.sh refused the token)"
+        ok "${dir/#$HOME/~}/$skill → archived copy"
       else
-        ok "${dir/#$HOME/~}/$skill → live ui.sh stub"
+        bad "${dir/#$HOME/~}/$skill still points at a live ui.sh stub" "dotfiles reload"
       fi
     done
   done
@@ -648,7 +648,7 @@ sys.exit(0 if isinstance(entry, dict) and entry.get("enabled", True) else 1)
         ok "Vercel plugin telemetry is off for apps opened from the Dock"
       else
         bad "Vercel plugin telemetry is on for apps opened from the Dock" \
-          "bash $HOME/.config/dotfiles/uidotsh-launchenv.sh"
+          "bash $HOME/.config/dotfiles/session-env.sh"
       fi
     fi
     # Every other hook Codex trusts by a hash of its definition and the files it

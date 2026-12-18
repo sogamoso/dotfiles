@@ -128,7 +128,14 @@ cmd_reload() {
   # value added to it (such as the Vercel telemetry opt-out) would otherwise
   # wait for the next restart. Apps already open keep their old environment.
   if (( IS_DARWIN )); then
-    run "$HOME/.config/dotfiles/uidotsh-launchenv.sh"
+    launchctl bootout "gui/$(id -u)/com.sogamoso.uidotsh-token" 2>/dev/null || true
+    launchctl unsetenv UIDOTSH_TOKEN 2>/dev/null || true
+    if [[ -f "$HOME/Library/LaunchAgents/com.sogamoso.session-env.plist" ]] &&
+      ! launchctl print "gui/$(id -u)/com.sogamoso.session-env" >/dev/null 2>&1; then
+      launchctl enable "gui/$(id -u)/com.sogamoso.session-env" 2>/dev/null || true
+      launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/com.sogamoso.session-env.plist" 2>/dev/null || true
+    fi
+    run "$HOME/.config/dotfiles/session-env.sh"
   fi
   if command -v sketchybar >/dev/null 2>&1; then
     # The agents widget's collectors come from a pinned Omarchy checkout, which

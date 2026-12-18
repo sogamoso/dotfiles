@@ -61,8 +61,7 @@ doctor_section_agents() {
   doctor_agent_loaded com.sogamoso.dotfiles-daily
   doctor_agent_loaded com.sogamoso.agents-update
   doctor_agent_loaded com.sogamoso.aerospace-watch
-  [[ -r ${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/uidotsh.env ]] &&
-    doctor_agent_loaded com.sogamoso.uidotsh-token
+  doctor_agent_loaded com.sogamoso.session-env
   # herdr's server on every Mac: SSH and mosh logins land in herdr, so a stopped
   # server locks them out. The Herdr app's core too, so a connection from
   # another Mac never starts it over SSH

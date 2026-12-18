@@ -6,7 +6,7 @@ source "$DIR/../lib/agent-installed.sh"
 
 # Telemetry opt-outs that live in a tool's own config file rather than in the
 # environment. Environment opt-outs are exported by the shell supplements,
-# published to the launchd session by uidotsh-launchenv.sh for apps opened
+# published to the launchd session by session-env.sh for apps opened
 # from the Dock, and set in Claude Code's settings.json. Each edit here sets
 # one key and leaves the rest of the file to its tool. dotfiles reload runs
 # this too.

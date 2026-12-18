@@ -19,8 +19,6 @@ bash "$DIR/agents-retired.sh"
 bash "$DIR/privacy.sh"
 bash "$DIR/opencode.sh"
 bash "$DIR/grok.sh"
-# uidotsh.sh first: it writes the token skills.sh checks ui.sh access with
-bash "$DIR/uidotsh.sh"
 bash "$DIR/skills.sh"
 bash "$DIR/antigravity.sh"
 bash "$DIR/fizzy.sh"

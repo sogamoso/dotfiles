@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>com.sogamoso.uidotsh-token</string>
+  <string>com.sogamoso.session-env</string>
 
   <key>ProgramArguments</key>
   <array>
     <string>/bin/zsh</string>
     <string>-lc</string>
-    <string>exec "$HOME/.config/dotfiles/uidotsh-launchenv.sh"</string>
+    <string>exec "$HOME/.config/dotfiles/session-env.sh"</string>
   </array>
 
   <key>RunAtLoad</key>

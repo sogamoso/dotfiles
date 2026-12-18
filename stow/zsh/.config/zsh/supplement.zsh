@@ -47,12 +47,6 @@ if [[ -r "$HOME/.config/zsh/plugins/zsh-you-should-use/you-should-use.plugin.zsh
   source "$HOME/.config/zsh/plugins/zsh-you-should-use/you-should-use.plugin.zsh"
 fi
 
-# ui.sh MCP token — Codex reads it from the environment at launch, where Claude
-# Code keeps its own copy. Written by install/dotfiles/uidotsh.sh.
-UIDOTSH_ENV="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/uidotsh.env"
-[[ -r $UIDOTSH_ENV ]] && source "$UIDOTSH_ENV"
-unset UIDOTSH_ENV
-
 # 1Password Service Account token for headless/agent `op` calls (0600, out of git).
 OP_SA_ENV="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/op-service-account.env"
 [[ -r $OP_SA_ENV ]] && source "$OP_SA_ENV"

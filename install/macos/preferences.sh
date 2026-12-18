@@ -285,11 +285,15 @@ reload_agent com.sogamoso.herdr-server
 # disable.
 reload_agent com.sogamoso.herdr-core
 
-# Apply user key remappings via hidutil at login (Lofree mic-mute → F18), check
-# daily that brew autoupdate hasn't left tailscaled or mosh-server blocked, run
-# dotfiles update and doctor daily, notifying the result, upgrade the mise
-# coding agents every four hours, and watch AeroSpace for unexpected exits
-for label in com.sogamoso.keyboard.remap com.sogamoso.firewall-check com.sogamoso.dotfiles-daily com.sogamoso.agents-update com.sogamoso.aerospace-watch; do
+# Drop the retired ui.sh token agent, replaced by com.sogamoso.session-env
+launchctl bootout "gui/$(id -u)/com.sogamoso.uidotsh-token" 2>/dev/null || true
+
+# Apply user key remappings via hidutil at login (Lofree mic-mute → F18), publish
+# GUI session telemetry opt-outs, check daily that brew autoupdate hasn't left
+# tailscaled or mosh-server blocked, run dotfiles update and doctor daily,
+# notifying the result, upgrade the mise coding agents every four hours, and
+# watch AeroSpace for unexpected exits
+for label in com.sogamoso.keyboard.remap com.sogamoso.session-env com.sogamoso.firewall-check com.sogamoso.dotfiles-daily com.sogamoso.agents-update com.sogamoso.aerospace-watch; do
   reload_agent "$label"
 done
 

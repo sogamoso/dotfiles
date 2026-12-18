@@ -34,7 +34,9 @@ if agent_installed claude; then
   # browser-use covers browser control in Claude Code. Codex keeps its own.
   # Retired 2026-12-17: Volt kept its bearer token in plain text in the
   # server's arguments, and is no longer used.
-  claude_mcp_servers=(node_repl volt Volt)
+  # Retired 2026-12-17: ui.sh subscription ended; offline skills live in
+  # uidotsh-archive/local/.
+  claude_mcp_servers=(node_repl volt Volt uidotsh)
 
   # Read what's installed from Claude's own files, so a reload with nothing
   # to remove starts no CLI at all
@@ -138,7 +140,7 @@ if agent_installed codex; then
     codex plugin remove "$plugin" >/dev/null 2>&1 || true
   done
   # Retired 2026-12-17, as in Claude Code above
-  for server in Volt volt; do
+  for server in Volt volt uidotsh; do
     codex mcp remove "$server" >/dev/null 2>&1 || true
   done
   for marketplace in dev-browser-marketplace superpowers-marketplace claude-hud mattpocock cursor-plugins; do

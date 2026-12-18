@@ -127,7 +127,7 @@ doctor_agent_loaded() {
     ok "$label loaded${code:+, last exit $code}"
   else
     # Not every agent logs to .err and .out: some write a .log of their own,
-    # and uidotsh-token keeps no log at all
+    # and session-env keeps no log at all
     local log logs=()
     for log in "/tmp/$label.log" "/tmp/$label.err" "/tmp/$label.out"; do
       [[ -s $log ]] && logs+=("$log")
