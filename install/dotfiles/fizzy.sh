@@ -41,10 +41,10 @@ if ! fizzy auth status --json 2>/dev/null | jq -e '.data.authenticated == true' 
   token="${FIZZY_TOKEN:-}"
   account="${FIZZY_ACCOUNT:-}"
   if [[ -z $token ]] && command -v op >/dev/null 2>&1; then
-    token="$(op read --account "$OP_ACCOUNT" "$OP_ITEM/credential" 2>/dev/null || true)"
+    token="$(env -u OP_SERVICE_ACCOUNT_TOKEN op read --account "$OP_ACCOUNT" "$OP_ITEM/credential" 2>/dev/null || true)"
   fi
   if [[ -z $account ]] && command -v op >/dev/null 2>&1; then
-    account="$(op read --account "$OP_ACCOUNT" "$OP_ITEM/account" 2>/dev/null || true)"
+    account="$(env -u OP_SERVICE_ACCOUNT_TOKEN op read --account "$OP_ACCOUNT" "$OP_ITEM/account" 2>/dev/null || true)"
   fi
   if [[ -n $token && -n $account ]]; then
     fizzy auth login "$token" --profile "$PROFILE" --account "$account" >/dev/null

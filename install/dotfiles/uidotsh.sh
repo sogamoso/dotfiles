@@ -35,7 +35,7 @@ fi
 
 token="${UIDOTSH_TOKEN:-}"
 if [[ -z $token ]] && has op; then
-  token="$(op read --account "$OP_ACCOUNT" "$OP_ITEM" 2>/dev/null || true)"
+  token="$(env -u OP_SERVICE_ACCOUNT_TOKEN op read --account "$OP_ACCOUNT" "$OP_ITEM" 2>/dev/null || true)"
 fi
 
 if [[ -z $token ]]; then

@@ -62,6 +62,46 @@ doctor_section_vercel() {
   fi
 }
 
+doctor_section_op() {
+  echo "==> 1Password CLI (Service Account)"
+  local bin env_file mode
+  bin=$(command -v op 2>/dev/null || true)
+  if [[ -z $bin ]]; then
+    if (( IS_DARWIN )); then
+      bad "op isn't installed" "dotfiles brew"
+    else
+      bad "op isn't installed" "Install 1password-cli and rerun dotfiles doctor op"
+    fi
+    return 0
+  fi
+  ok "op is installed ($bin)"
+
+  env_file="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/op-service-account.env"
+  if [[ ! -r $env_file ]]; then
+    bad "1Password Service Account token file missing (${env_file/#$HOME/~})" \
+      "printf 'export OP_SERVICE_ACCOUNT_TOKEN=%q\\n' '<token>' > $env_file && chmod 600 $env_file"
+    return 0
+  fi
+  if (( IS_DARWIN )); then
+    mode=$(stat -f '%Lp' "$env_file" 2>/dev/null || true)
+  else
+    mode=$(stat -c '%a' "$env_file" 2>/dev/null || true)
+  fi
+  if [[ $mode != "600" ]]; then
+    bad "${env_file/#$HOME/~} permissions are $mode (expected 600)" "chmod 600 $env_file"
+  fi
+  if (
+    # shellcheck disable=SC1090
+    source "$env_file"
+    [[ -n ${OP_SERVICE_ACCOUNT_TOKEN:-} ]] && op whoami --format=json </dev/null >/dev/null 2>&1
+  ); then
+    ok "op Service Account is authenticated"
+  else
+    bad "op Service Account token isn't authenticating" \
+      "Update OP_SERVICE_ACCOUNT_TOKEN in ${env_file/#$HOME/~} (chmod 600) and test: op whoami"
+  fi
+}
+
 doctor_section_mcp() {
   echo "==> Shared MCP servers"
   source "$DOTFILES/install/lib/mcp-servers.sh"
