@@ -1,0 +1,775 @@
+#!/usr/bin/env bash
+# Sourced by install/dotfiles/{mcp,fizzy,github}.sh and lib/dotfiles/doctor-common.sh
+# — never run directly.
+#
+# Single source of truth for shared MCP servers (hosted OAuth HTTP and local CLI
+# stdio) and the harnesses that receive them. Adding or removing a harness is a
+# one-word edit to MCP_HARNESSES followed by `dotfiles reload`.
+
+# Harnesses that receive every shared OAuth and local-CLI MCP server.
+# Supported: claude codex agy grok gemini opencode cursor
+MCP_HARNESSES=(claude codex agy grok)
+
+# Every harness with a registered adapter below. Managed servers are pruned from
+# any harness listed here that is not in MCP_HARNESSES, so removing a harness
+# cleans up its entries on the next `dotfiles reload`.
+MCP_SUPPORTED_HARNESSES=(claude codex agy grok gemini opencode cursor)
+
+# Hosted OAuth HTTP MCP servers: "name|url|flags"
+# Flags (comma-separated, optional):
+#   claude_synced  Claude Code already receives this server via a synced
+#                  claude.ai connector, so skip `claude` to avoid duplicates.
+#   only=a+b+c     Restrict registration to harnesses in this `+`-separated
+#                  allowlist (intersected with MCP_HARNESSES), pruning all
+#                  other supported harnesses. Needed when an OAuth DCR endpoint
+#                  rejects unlisted clients (Figma).
+MCP_OAUTH_SERVERS=(
+  "granola|https://mcp.granola.ai/mcp|"
+  "vercel|https://mcp.vercel.com|claude_synced"
+  "linear|https://mcp.linear.app/mcp|claude_synced"
+  "figma|https://mcp.figma.com/mcp|claude_synced,only=codex+gemini+cursor"
+  "posthog|https://mcp.posthog.com/mcp|claude_synced"
+  "notion|https://mcp.notion.com/mcp|claude_synced"
+  "wabi|https://app.getwabi.ai/api/v1/mcp|"
+)
+
+# Local CLI (stdio) MCP servers: "name|command|arg1|arg2..."
+# A command without `/` is resolved on PATH at sync/check time.
+MCP_LOCAL_SERVERS=(
+  "fizzy|fizzy|mcp|--writes"
+  "github|$HOME/.config/agents/github-mcp.sh"
+)
+
+# Cached `codex mcp list --json` output so repeated checks avoid spawning codex.
+_MCP_CODEX_CACHE=""
+_MCP_CODEX_CACHED=0
+
+mcp_harness_label() {
+  case "$1" in
+    claude)   echo "Claude Code" ;;
+    codex)    echo "Codex" ;;
+    agy)      echo "Antigravity" ;;
+    grok)     echo "Grok" ;;
+    gemini)   echo "Gemini CLI" ;;
+    opencode) echo "OpenCode" ;;
+    cursor)   echo "Cursor" ;;
+    *)        echo "$1" ;;
+  esac
+}
+
+mcp_harness_login_hint() {
+  local harness=$1 name=$2
+  case "$harness" in
+    claude|agy|gemini) echo "sign in from /mcp" ;;
+    codex)             echo "sign in with: codex mcp login $name" ;;
+    grok)              echo "sign in with: grok mcp login $name" ;;
+    opencode)          echo "sign in with: opencode mcp auth $name" ;;
+    *)                 echo "" ;;
+  esac
+}
+
+mcp_harness_active() {
+  local target=$1 h
+  for h in "${MCP_HARNESSES[@]}"; do
+    [[ $h == "$target" ]] && return 0
+  done
+  return 1
+}
+
+mcp_has_flag() {
+  local flags=$1 want=$2
+  [[ ",$flags," == *",$want,"* ]]
+}
+
+# Returns 0 if `harness` is eligible to register an OAuth server with `flags`.
+mcp_oauth_harness_allowed() {
+  local harness=$1 flags=$2 flag allow
+  [[ $harness == "claude" ]] && mcp_has_flag "$flags" claude_synced && return 1
+  local IFS=,
+  for flag in $flags; do
+    if [[ $flag == only=* ]]; then
+      allow=${flag#only=}
+      [[ "+$allow+" == *"+$harness+"* ]] || return 1
+    fi
+  done
+  return 0
+}
+
+mcp_resolve_command() {
+  local cmd=$1
+  if [[ $cmd == */* ]]; then
+    [[ -x $cmd ]] && printf '%s\n' "$cmd"
+  else
+    command -v "$cmd" 2>/dev/null || true
+  fi
+}
+
+mcp_codex_ensure_cache() {
+  if (( ! _MCP_CODEX_CACHED )); then
+    _MCP_CODEX_CACHE=$(codex mcp list --json 2>/dev/null || echo "[]")
+    _MCP_CODEX_CACHED=1
+  fi
+}
+
+mcp_codex_invalidate_cache() {
+  _MCP_CODEX_CACHE=""
+  _MCP_CODEX_CACHED=0
+}
+
+mcp_json_merge_entry() {
+  local path=$1 top_key=$2 name=$3 payload=$4
+  python3 - "$path" "$top_key" "$name" "$payload" <<'PY'
+import json
+import os
+import sys
+import tempfile
+
+path, top_key, name, payload = sys.argv[1:5]
+want = json.loads(payload)
+
+config = {}
+if os.path.exists(path):
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    if text.strip():
+        config = json.loads(text)
+
+section = config.get(top_key)
+if not isinstance(section, dict):
+    section = {}
+if section.get(name) == want:
+    sys.exit(0)
+
+new = dict(config)
+new_section = dict(section)
+new_section[name] = want
+new[top_key] = new_section
+
+os.makedirs(os.path.dirname(path), exist_ok=True)
+fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
+try:
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump(new, fh, indent=2)
+        fh.write("\n")
+    os.replace(tmp, path)
+except Exception:
+    os.unlink(tmp)
+    raise
+PY
+}
+
+mcp_json_delete_entry() {
+  local path=$1 top_key=$2 name=$3
+  [[ -f $path ]] || return 0
+  python3 - "$path" "$top_key" "$name" <<'PY'
+import json
+import os
+import sys
+import tempfile
+
+path, top_key, name = sys.argv[1:4]
+try:
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    config = json.loads(text) if text.strip() else {}
+except Exception:
+    sys.exit(0)
+
+section = config.get(top_key)
+if not isinstance(section, dict) or name not in section:
+    sys.exit(0)
+
+new = dict(config)
+new_section = dict(section)
+del new_section[name]
+new[top_key] = new_section
+
+fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
+try:
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump(new, fh, indent=2)
+        fh.write("\n")
+    os.replace(tmp, path)
+except Exception:
+    os.unlink(tmp)
+    raise
+PY
+}
+
+mcp_link_t3_agy_config() {
+  local mcp_config="$HOME/.gemini/config/mcp_config.json"
+  local t3_agy_dir="${T3CODE_HOME:-$HOME/.t3}/userdata/providers/antigravity"
+  [[ -d $t3_agy_dir ]] || return 0
+  local profile target
+  for profile in "$t3_agy_dir"/*; do
+    [[ -d $profile/config ]] || continue
+    target="$profile/config/mcp_config.json"
+    if [[ ! -e $target || -L $target ]]; then
+      ln -sfn "$mcp_config" "$target"
+    fi
+  done
+}
+
+# Returns 0 if the harness already has `name` configured with the exact OAuth URL.
+mcp_harness_has_oauth() {
+  local harness=$1 name=$2 url=$3
+  case "$harness" in
+    claude)
+      python3 - "$HOME/.claude.json" "$name" "$url" <<'PY'
+import json, sys
+path, name, url = sys.argv[1:4]
+try:
+    entry = (json.load(open(path, encoding="utf-8")).get("mcpServers") or {}).get(name)
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("url") == url and entry.get("type") == "http" else 1)
+PY
+      ;;
+    codex)
+      mcp_codex_ensure_cache
+      python3 -c '
+import json, sys
+name, url = sys.argv[1:3]
+try:
+    items = json.load(sys.stdin)
+except Exception:
+    sys.exit(1)
+for item in items:
+    if item.get("name") == name and item.get("enabled", True):
+        t = item.get("transport") or {}
+        if t.get("url") == url:
+            sys.exit(0)
+sys.exit(1)
+' "$name" "$url" <<<"$_MCP_CODEX_CACHE"
+      ;;
+    agy)
+      python3 - "$HOME/.gemini/config/mcp_config.json" "$name" "$url" <<'PY'
+import json, sys
+path, name, url = sys.argv[1:4]
+try:
+    entry = (json.load(open(path, encoding="utf-8")).get("mcpServers") or {}).get(name)
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("serverUrl") == url else 1)
+PY
+      ;;
+    grok)
+      python3 - "$HOME/.grok/config.toml" "$name" "$url" <<'PY'
+import sys, tomllib
+path, name, url = sys.argv[1:4]
+try:
+    entry = (tomllib.load(open(path, "rb")).get("mcp_servers") or {}).get(name)
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("url") == url and entry.get("enabled", True) else 1)
+PY
+      ;;
+    gemini)
+      python3 - "$HOME/.gemini/settings.json" "$name" "$url" <<'PY'
+import json, sys
+path, name, url = sys.argv[1:4]
+try:
+    entry = (json.load(open(path, encoding="utf-8")).get("mcpServers") or {}).get(name)
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("url") == url and entry.get("type") == "http" else 1)
+PY
+      ;;
+    opencode)
+      python3 - "$HOME/.config/opencode/opencode.json" "$name" "$url" <<'PY'
+import json, sys
+path, name, url = sys.argv[1:4]
+try:
+    entry = (json.load(open(path, encoding="utf-8")).get("mcp") or {}).get(name)
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("type") == "remote" and entry.get("url") == url else 1)
+PY
+      ;;
+    cursor)
+      python3 - "$HOME/.cursor/mcp.json" "$name" "$url" <<'PY'
+import json, sys
+path, name, url = sys.argv[1:4]
+try:
+    entry = (json.load(open(path, encoding="utf-8")).get("mcpServers") or {}).get(name)
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("url") == url else 1)
+PY
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+# Returns 0 if the harness already has `name` configured with the exact local command + args.
+mcp_harness_has_local() {
+  local harness=$1 name=$2 cmd=$3
+  shift 3
+  local args=("$@")
+  case "$harness" in
+    claude)
+      python3 - "$HOME/.claude.json" "$name" "$cmd" ${args[@]+"${args[@]}"} <<'PY'
+import json, sys
+path, name, cmd, args = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+try:
+    entry = (json.load(open(path, encoding="utf-8")).get("mcpServers") or {}).get(name)
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("command") == cmd and (entry.get("args") or []) == args else 1)
+PY
+      ;;
+    codex)
+      mcp_codex_ensure_cache
+      python3 -c '
+import json, sys
+name, cmd, args = sys.argv[1], sys.argv[2], sys.argv[3:]
+try:
+    items = json.load(sys.stdin)
+except Exception:
+    sys.exit(1)
+for item in items:
+    if item.get("name") == name and item.get("enabled", True):
+        t = item.get("transport") or {}
+        if t.get("command") == cmd and (t.get("args") or []) == args:
+            sys.exit(0)
+sys.exit(1)
+' "$name" "$cmd" ${args[@]+"${args[@]}"} <<<"$_MCP_CODEX_CACHE"
+      ;;
+    agy)
+      python3 - "$HOME/.gemini/config/mcp_config.json" "$name" "$cmd" ${args[@]+"${args[@]}"} <<'PY'
+import json, sys
+path, name, cmd, args = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+try:
+    entry = (json.load(open(path, encoding="utf-8")).get("mcpServers") or {}).get(name)
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("command") == cmd and (entry.get("args") or []) == args else 1)
+PY
+      ;;
+    grok)
+      python3 - "$HOME/.grok/config.toml" "$name" "$cmd" ${args[@]+"${args[@]}"} <<'PY'
+import sys, tomllib
+path, name, cmd, args = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+try:
+    entry = (tomllib.load(open(path, "rb")).get("mcp_servers") or {}).get(name)
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("command") == cmd and (entry.get("args") or []) == args and entry.get("enabled", True) else 1)
+PY
+      ;;
+    gemini)
+      python3 - "$HOME/.gemini/settings.json" "$name" "$cmd" ${args[@]+"${args[@]}"} <<'PY'
+import json, sys
+path, name, cmd, args = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+try:
+    entry = (json.load(open(path, encoding="utf-8")).get("mcpServers") or {}).get(name)
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("command") == cmd and (entry.get("args") or []) == args else 1)
+PY
+      ;;
+    opencode)
+      python3 - "$HOME/.config/opencode/opencode.json" "$name" "$cmd" ${args[@]+"${args[@]}"} <<'PY'
+import json, sys
+path, name, cmd, args = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+try:
+    entry = (json.load(open(path, encoding="utf-8")).get("mcp") or {}).get(name)
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("type") == "local" and entry.get("command") == [cmd, *args] else 1)
+PY
+      ;;
+    cursor)
+      python3 - "$HOME/.cursor/mcp.json" "$name" "$cmd" ${args[@]+"${args[@]}"} <<'PY'
+import json, sys
+path, name, cmd, args = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+try:
+    entry = (json.load(open(path, encoding="utf-8")).get("mcpServers") or {}).get(name)
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("command") == cmd and (entry.get("args") or []) == args else 1)
+PY
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+# Returns 0 if `name` is present in the harness's config (regardless of value).
+mcp_harness_has_name() {
+  local harness=$1 name=$2
+  case "$harness" in
+    claude)
+      python3 - "$HOME/.claude.json" "$name" <<'PY'
+import json, sys
+try:
+    sys.exit(0 if sys.argv[2] in (json.load(open(sys.argv[1], encoding="utf-8")).get("mcpServers") or {}) else 1)
+except Exception:
+    sys.exit(1)
+PY
+      ;;
+    codex)
+      python3 - "$HOME/.codex/config.toml" "$name" <<'PY'
+import sys, tomllib
+try:
+    sys.exit(0 if sys.argv[2] in (tomllib.load(open(sys.argv[1], "rb")).get("mcp_servers") or {}) else 1)
+except Exception:
+    sys.exit(1)
+PY
+      ;;
+    agy)
+      python3 - "$HOME/.gemini/config/mcp_config.json" "$name" <<'PY'
+import json, sys
+try:
+    sys.exit(0 if sys.argv[2] in (json.load(open(sys.argv[1], encoding="utf-8")).get("mcpServers") or {}) else 1)
+except Exception:
+    sys.exit(1)
+PY
+      ;;
+    grok)
+      python3 - "$HOME/.grok/config.toml" "$name" <<'PY'
+import sys, tomllib
+try:
+    sys.exit(0 if sys.argv[2] in (tomllib.load(open(sys.argv[1], "rb")).get("mcp_servers") or {}) else 1)
+except Exception:
+    sys.exit(1)
+PY
+      ;;
+    gemini)
+      python3 - "$HOME/.gemini/settings.json" "$name" <<'PY'
+import json, sys
+try:
+    sys.exit(0 if sys.argv[2] in (json.load(open(sys.argv[1], encoding="utf-8")).get("mcpServers") or {}) else 1)
+except Exception:
+    sys.exit(1)
+PY
+      ;;
+    opencode)
+      python3 - "$HOME/.config/opencode/opencode.json" "$name" <<'PY'
+import json, sys
+try:
+    sys.exit(0 if sys.argv[2] in (json.load(open(sys.argv[1], encoding="utf-8")).get("mcp") or {}) else 1)
+except Exception:
+    sys.exit(1)
+PY
+      ;;
+    cursor)
+      python3 - "$HOME/.cursor/mcp.json" "$name" <<'PY'
+import json, sys
+try:
+    sys.exit(0 if sys.argv[2] in (json.load(open(sys.argv[1], encoding="utf-8")).get("mcpServers") or {}) else 1)
+except Exception:
+    sys.exit(1)
+PY
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+mcp_harness_add_oauth() {
+  local harness=$1 name=$2 url=$3
+  local payload
+  case "$harness" in
+    claude)
+      claude mcp remove --scope user "$name" >/dev/null 2>&1 || true
+      claude mcp add --scope user --transport http "$name" "$url" >/dev/null
+      ;;
+    codex)
+      codex mcp remove "$name" >/dev/null 2>&1 || true
+      # `codex mcp add --url` saves the entry, then immediately starts a browser
+      # OAuth flow and blocks until it finishes; stop once the entry is saved.
+      python3 - "$name" "$url" <<'PY' || true
+import select
+import subprocess
+import sys
+import time
+
+name, url = sys.argv[1], sys.argv[2]
+proc = subprocess.Popen(
+    ["codex", "mcp", "add", name, "--url", url],
+    stdin=subprocess.DEVNULL,
+    stdout=subprocess.PIPE,
+    stderr=subprocess.STDOUT,
+    text=True,
+)
+deadline = time.monotonic() + 10
+try:
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            break
+        ready, _, _ = select.select([proc.stdout], [], [], 0.2)
+        if ready:
+            line = proc.stdout.readline()
+            if not line or "Added global MCP server" in line:
+                break
+finally:
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+PY
+      mcp_codex_invalidate_cache
+      mcp_harness_has_oauth codex "$name" "$url"
+      ;;
+    agy)
+      payload=$(python3 -c 'import json, sys; print(json.dumps({"serverUrl": sys.argv[1]}))' "$url")
+      mcp_json_merge_entry "$HOME/.gemini/config/mcp_config.json" mcpServers "$name" "$payload"
+      mcp_link_t3_agy_config
+      ;;
+    grok)
+      grok mcp remove --scope user "$name" >/dev/null 2>&1 || true
+      grok mcp add --scope user "$name" "$url" >/dev/null 2>&1
+      ;;
+    gemini)
+      gemini mcp add --scope user --transport http "$name" "$url" >/dev/null
+      ;;
+    opencode)
+      payload=$(python3 -c 'import json, sys; print(json.dumps({"type": "remote", "url": sys.argv[1]}))' "$url")
+      mcp_json_merge_entry "$HOME/.config/opencode/opencode.json" mcp "$name" "$payload"
+      ;;
+    cursor)
+      payload=$(python3 -c 'import json, sys; print(json.dumps({"url": sys.argv[1]}))' "$url")
+      mcp_json_merge_entry "$HOME/.cursor/mcp.json" mcpServers "$name" "$payload"
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+mcp_harness_add_local() {
+  local harness=$1 name=$2 cmd=$3
+  shift 3
+  local args=("$@")
+  local payload
+  case "$harness" in
+    claude)
+      claude mcp remove --scope user "$name" >/dev/null 2>&1 || true
+      claude mcp add --scope user "$name" -- "$cmd" ${args[@]+"${args[@]}"} >/dev/null
+      ;;
+    codex)
+      codex mcp remove "$name" >/dev/null 2>&1 || true
+      codex mcp add "$name" -- "$cmd" ${args[@]+"${args[@]}"} >/dev/null
+      mcp_codex_invalidate_cache
+      ;;
+    agy)
+      payload=$(python3 -c 'import json, sys; print(json.dumps({"command": sys.argv[1], "args": sys.argv[2:]}))' "$cmd" ${args[@]+"${args[@]}"})
+      mcp_json_merge_entry "$HOME/.gemini/config/mcp_config.json" mcpServers "$name" "$payload"
+      mcp_link_t3_agy_config
+      ;;
+    grok)
+      grok mcp remove --scope user "$name" >/dev/null 2>&1 || true
+      grok mcp add --scope user "$name" -- "$cmd" ${args[@]+"${args[@]}"} >/dev/null 2>&1
+      ;;
+    gemini)
+      gemini mcp add --scope user "$name" -- "$cmd" ${args[@]+"${args[@]}"} >/dev/null
+      ;;
+    opencode)
+      payload=$(python3 -c 'import json, sys; print(json.dumps({"type": "local", "command": sys.argv[1:]}))' "$cmd" ${args[@]+"${args[@]}"})
+      mcp_json_merge_entry "$HOME/.config/opencode/opencode.json" mcp "$name" "$payload"
+      ;;
+    cursor)
+      payload=$(python3 -c 'import json, sys; print(json.dumps({"command": sys.argv[1], "args": sys.argv[2:]}))' "$cmd" ${args[@]+"${args[@]}"})
+      mcp_json_merge_entry "$HOME/.cursor/mcp.json" mcpServers "$name" "$payload"
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+mcp_harness_remove() {
+  local harness=$1 name=$2
+  mcp_harness_has_name "$harness" "$name" || return 1
+  case "$harness" in
+    claude)
+      command -v claude >/dev/null 2>&1 && claude mcp remove --scope user "$name" >/dev/null 2>&1 || true
+      ;;
+    codex)
+      if command -v codex >/dev/null 2>&1; then
+        codex mcp remove "$name" >/dev/null 2>&1 || true
+        mcp_codex_invalidate_cache
+      fi
+      ;;
+    agy)
+      mcp_json_delete_entry "$HOME/.gemini/config/mcp_config.json" mcpServers "$name"
+      ;;
+    grok)
+      command -v grok >/dev/null 2>&1 && grok mcp remove --scope user "$name" >/dev/null 2>&1 || true
+      ;;
+    gemini)
+      mcp_json_delete_entry "$HOME/.gemini/settings.json" mcpServers "$name"
+      ;;
+    opencode)
+      mcp_json_delete_entry "$HOME/.config/opencode/opencode.json" mcp "$name"
+      ;;
+    cursor)
+      mcp_json_delete_entry "$HOME/.cursor/mcp.json" mcpServers "$name"
+      ;;
+    *) return 1 ;;
+  esac
+  return 0
+}
+
+mcp_sync_oauth_entry() {
+  local name=$1 url=$2 flags=$3
+  local harness label hint
+  for harness in "${MCP_HARNESSES[@]}"; do
+    mcp_oauth_harness_allowed "$harness" "$flags" || continue
+    agent_installed "$harness" || continue
+    label=$(mcp_harness_label "$harness")
+    if mcp_harness_has_oauth "$harness" "$name" "$url"; then
+      [[ $harness == "agy" ]] && mcp_link_t3_agy_config
+      continue
+    fi
+    if mcp_harness_add_oauth "$harness" "$name" "$url"; then
+      hint=$(mcp_harness_login_hint "$harness" "$name")
+      if [[ -n $hint ]]; then
+        log_item "$label: registered $name MCP ($hint)"
+      else
+        log_item "$label: registered $name MCP"
+      fi
+    else
+      log_warn "Couldn't register $name MCP with $label"
+      return 1
+    fi
+  done
+}
+
+mcp_sync_local_entry() {
+  local name=$1 raw_cmd=$2
+  shift 2
+  local args=("$@")
+  local cmd harness label
+  cmd=$(mcp_resolve_command "$raw_cmd")
+  if [[ -z $cmd ]]; then
+    log_warn "Skipping $name MCP: $raw_cmd isn't installed or executable"
+    return 0
+  fi
+  for harness in "${MCP_HARNESSES[@]}"; do
+    agent_installed "$harness" || continue
+    label=$(mcp_harness_label "$harness")
+    if mcp_harness_has_local "$harness" "$name" "$cmd" ${args[@]+"${args[@]}"}; then
+      [[ $harness == "agy" ]] && mcp_link_t3_agy_config
+      continue
+    fi
+    if mcp_harness_add_local "$harness" "$name" "$cmd" ${args[@]+"${args[@]}"}; then
+      log_item "$label: registered $name MCP"
+    else
+      log_warn "Couldn't register $name MCP with $label"
+      return 1
+    fi
+  done
+}
+
+mcp_sync_local_server() {
+  local want=$1 entry name raw_cmd
+  local parts=() args=()
+  for entry in "${MCP_LOCAL_SERVERS[@]}"; do
+    IFS='|' read -r -a parts <<<"$entry"
+    name=${parts[0]}
+    [[ $name == "$want" ]] || continue
+    raw_cmd=${parts[1]}
+    args=("${parts[@]:2}")
+    mcp_sync_local_entry "$name" "$raw_cmd" ${args[@]+"${args[@]}"}
+    return
+  done
+  log_warn "Unknown local MCP server: $want"
+  return 1
+}
+
+mcp_prune_inactive_harnesses() {
+  local harness label entry name url flags
+  local parts=()
+  for harness in "${MCP_SUPPORTED_HARNESSES[@]}"; do
+    label=$(mcp_harness_label "$harness")
+    for entry in "${MCP_OAUTH_SERVERS[@]}"; do
+      IFS='|' read -r name url flags <<<"$entry"
+      if mcp_harness_active "$harness" && mcp_oauth_harness_allowed "$harness" "$flags"; then
+        continue
+      fi
+      if mcp_harness_remove "$harness" "$name"; then
+        log_item "$label: removed $name MCP"
+      fi
+    done
+    if ! mcp_harness_active "$harness"; then
+      for entry in "${MCP_LOCAL_SERVERS[@]}"; do
+        IFS='|' read -r -a parts <<<"$entry"
+        name=${parts[0]}
+        if mcp_harness_remove "$harness" "$name"; then
+          log_item "$label: removed $name MCP"
+        fi
+      done
+    fi
+  done
+}
+
+mcp_sync_all() {
+  local entry name url flags raw_cmd
+  local parts=() args=()
+  for entry in "${MCP_OAUTH_SERVERS[@]}"; do
+    IFS='|' read -r name url flags <<<"$entry"
+    mcp_sync_oauth_entry "$name" "$url" "$flags"
+  done
+  for entry in "${MCP_LOCAL_SERVERS[@]}"; do
+    IFS='|' read -r -a parts <<<"$entry"
+    name=${parts[0]}
+    raw_cmd=${parts[1]}
+    args=("${parts[@]:2}")
+    mcp_sync_local_entry "$name" "$raw_cmd" ${args[@]+"${args[@]}"}
+  done
+  mcp_prune_inactive_harnesses
+}
+
+# Doctor helpers — expect `ok` and `bad` from lib/dotfiles/doctor.sh.
+mcp_doctor_all() {
+  local entry name url flags raw_cmd cmd harness label
+  local parts=() args=()
+  local missing_harnesses=()
+
+  for entry in "${MCP_OAUTH_SERVERS[@]}"; do
+    IFS='|' read -r name url flags <<<"$entry"
+    missing_harnesses=()
+    for harness in "${MCP_HARNESSES[@]}"; do
+      mcp_oauth_harness_allowed "$harness" "$flags" || continue
+      agent_installed "$harness" || continue
+      if ! mcp_harness_has_oauth "$harness" "$name" "$url"; then
+        missing_harnesses+=("$(mcp_harness_label "$harness")")
+      fi
+    done
+    if (( ${#missing_harnesses[@]} == 0 )); then
+      ok "$name MCP registered on all active harnesses"
+    else
+      local joined
+      joined=$(IFS=', '; printf '%s' "${missing_harnesses[*]}")
+      bad "$name MCP missing on: $joined" "bash $DOTFILES/install/dotfiles/mcp.sh"
+    fi
+  done
+
+  for entry in "${MCP_LOCAL_SERVERS[@]}"; do
+    IFS='|' read -r -a parts <<<"$entry"
+    name=${parts[0]}
+    raw_cmd=${parts[1]}
+    args=("${parts[@]:2}")
+    cmd=$(mcp_resolve_command "$raw_cmd")
+    if [[ -z $cmd ]]; then
+      bad "$name MCP command not found ($raw_cmd)" "dotfiles reload"
+      continue
+    fi
+    missing_harnesses=()
+    for harness in "${MCP_HARNESSES[@]}"; do
+      agent_installed "$harness" || continue
+      if ! mcp_harness_has_local "$harness" "$name" "$cmd" ${args[@]+"${args[@]}"}; then
+        missing_harnesses+=("$(mcp_harness_label "$harness")")
+      fi
+    done
+    if (( ${#missing_harnesses[@]} == 0 )); then
+      ok "$name MCP registered on all active harnesses ($cmd)"
+    else
+      local joined
+      joined=$(IFS=', '; printf '%s' "${missing_harnesses[*]}")
+      bad "$name MCP missing on: $joined" "bash $DOTFILES/install/dotfiles/mcp.sh"
+    fi
+  done
+
+  if agent_installed claude && mcp_harness_has_name claude node_repl; then
+    bad "Claude Code still has Codex's node_repl MCP" "bash $DOTFILES/install/dotfiles/agents-retired.sh"
+  fi
+}

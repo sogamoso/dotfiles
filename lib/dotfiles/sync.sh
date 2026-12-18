@@ -121,12 +121,7 @@ cmd_reload() {
   run "$DOTFILES/install/dotfiles/antigravity.sh"
   # MCP servers and retired plugins, so every machine converges on the repo
   # without a bootstrap. Both are local and quick; installs stay in bootstrap.
-  run "$DOTFILES/install/dotfiles/github.sh"
-  run "$DOTFILES/install/dotfiles/granola.sh"
-  run "$DOTFILES/install/dotfiles/vercel.sh"
-  run "$DOTFILES/install/dotfiles/linear.sh"
-  run "$DOTFILES/install/dotfiles/figma.sh"
-  run "$DOTFILES/install/dotfiles/posthog.sh"
+  run "$DOTFILES/install/dotfiles/mcp.sh"
   run "$DOTFILES/install/dotfiles/agents-retired.sh"
   run "$DOTFILES/install/dotfiles/privacy.sh"
   # The login agent publishes the session environment only at login, so a
