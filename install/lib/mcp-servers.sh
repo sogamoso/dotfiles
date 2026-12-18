@@ -36,9 +36,12 @@ MCP_OAUTH_SERVERS=(
 
 # Local CLI (stdio) MCP servers: "name|command|arg1|arg2..."
 # A command without `/` is resolved on PATH at sync/check time.
+# playwright uses mise's npx shim directly so GUI-launched agents find `node`
+# even under launchd's minimal APP_PATH.
 MCP_LOCAL_SERVERS=(
   "fizzy|fizzy|mcp|--writes"
   "github|$HOME/.config/agents/github-mcp.sh"
+  "playwright|${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims/npx|-y|@playwright/mcp@latest"
 )
 
 # Cached `codex mcp list --json` output so repeated checks avoid spawning codex.
