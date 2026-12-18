@@ -81,6 +81,9 @@ if [[ $(uname -s) == "Darwin" ]]; then
   fi
 fi
 
+bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/t3-settings.sh"
+log_item "T3 Code's managed settings synced"
+
 # On macOS pgrep sees the app's whole executable path as its name, so -x on
 # "T3 Code (Beta)" never matches; the path does, and only the main process.
 t3_app_open() {

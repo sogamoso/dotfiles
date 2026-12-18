@@ -416,6 +416,16 @@ doctor_section_t3_code() {
       else
         bad "T3 Code doesn't show the omarchy theme" "install/dotfiles/t3-code.sh"
       fi
+      local t3_settings="$HOME/.t3/userdata/settings.json" t3_drift
+      if [[ -L $t3_settings ]]; then
+        bad "$t3_settings is a link, so T3 Code's writes land in the repo" "dotfiles reload"
+      elif [[ ! -f $t3_settings ]]; then
+        bad "$t3_settings is missing" "dotfiles reload"
+      elif ! t3_drift=$(bash "$DOTFILES/install/dotfiles/t3-settings.sh" --check 2>/dev/null); then
+        bad "$t3_settings has drifted from config/t3code/settings.json (${t3_drift:-unparseable})" "dotfiles reload"
+      else
+        ok "T3 Code's managed settings in sync"
+      fi
     else
       bad "The standalone t3 CLI isn't installed" "install/dotfiles/t3-code.sh"
     fi
