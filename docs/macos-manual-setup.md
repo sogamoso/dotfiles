@@ -264,7 +264,7 @@ Left out on purpose: Translate and Google Chrome, which went unused. Vicinae's A
 Raycast's MCP server lets Claude Code and Codex use Raycast: its settings, clipboard history, snippets, quicklinks, browser tabs and Focus. It's off on each Mac, and each agent gets a token of its own on each Mac, so neither can come from this public repo:
 
 1. Settings → MCP → Raycast MCP Server: turn the switch on.
-2. Connect App → **Claude Code**, then Connect App → **Codex**. Each writes the server and its token into that agent's own config.
+2. Connect App → **Claude Code**, then Connect App → **Codex**. Each writes the server and its token into that agent's own config. Running `dotfiles reload` then mirrors Claude Code's local token into Antigravity and Grok (zero secrets in this repo).
 3. Under Shared Extensions, share Raycast Settings, Snippets, Quicklinks, Browser, Calculator, Manual, Changelog and Automations, and leave the rest off. The server has no setting for this list, so an agent can't set it. Raycast doesn't ask before a connected agent calls a tool, so the agent's own approval prompts are the only check, and an agent reading a web page or an email could be steered into calling one. Clipboard History, Contacts, Calendar, File Search, Memory, Applications (it can move apps to the Trash), Store, Developer and Send Feedback would hand that agent private data or a way to act on the Mac. Automations is shared anyway, to manage automations from an agent, though an automation it creates runs later without asking. Settings changes are the exception: Raycast asks to confirm each one.
 
 Restart open agent sessions to pick the server up. `dotfiles doctor` warns when the server isn't answering or an agent isn't connected to it. It needs Raycast Pro.

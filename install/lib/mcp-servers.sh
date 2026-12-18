@@ -679,6 +679,162 @@ mcp_prune_inactive_harnesses() {
   done
 }
 
+mcp_raycast_auth_header() {
+  python3 - "$HOME/.claude.json" "$HOME/.codex/config.toml" <<'PY'
+import json, os, sys, tomllib
+
+claude_path, codex_path = sys.argv[1:3]
+try:
+    entry = (json.load(open(claude_path, encoding="utf-8")).get("mcpServers") or {}).get("raycast")
+    if isinstance(entry, dict) and "127.0.0.1:8267" in (entry.get("url") or ""):
+        auth = (entry.get("headers") or {}).get("Authorization")
+        if isinstance(auth, str) and auth:
+            print(auth)
+            sys.exit(0)
+except Exception:
+    pass
+
+try:
+    entry = (tomllib.load(open(codex_path, "rb")).get("mcp_servers") or {}).get("raycast")
+    if isinstance(entry, dict) and "127.0.0.1:8267" in (entry.get("url") or ""):
+        auth = (entry.get("http_headers") or {}).get("Authorization")
+        if isinstance(auth, str) and auth:
+            print(auth)
+            sys.exit(0)
+except Exception:
+    pass
+PY
+}
+
+mcp_harness_has_raycast() {
+  local harness=$1 url=$2 auth=$3
+  case "$harness" in
+    claude)
+      MCP_AUTH="$auth" python3 - "$HOME/.claude.json" "$url" <<'PY'
+import json, os, sys
+path, url, auth = sys.argv[1], sys.argv[2], os.environ["MCP_AUTH"]
+try:
+    entry = (json.load(open(path, encoding="utf-8")).get("mcpServers") or {}).get("raycast")
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("url") == url and bool((entry.get("headers") or {}).get("Authorization")) else 1)
+PY
+      ;;
+    codex)
+      MCP_AUTH="$auth" python3 - "$HOME/.codex/config.toml" "$url" <<'PY'
+import os, sys, tomllib
+path, url = sys.argv[1], sys.argv[2]
+try:
+    entry = (tomllib.load(open(path, "rb")).get("mcp_servers") or {}).get("raycast")
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("url") == url and bool((entry.get("http_headers") or {}).get("Authorization")) and entry.get("enabled", True) else 1)
+PY
+      ;;
+    agy)
+      MCP_AUTH="$auth" python3 - "$HOME/.gemini/config/mcp_config.json" "$url" <<'PY'
+import json, os, sys
+path, url, auth = sys.argv[1], sys.argv[2], os.environ["MCP_AUTH"]
+try:
+    entry = (json.load(open(path, encoding="utf-8")).get("mcpServers") or {}).get("raycast")
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("serverUrl") == url and (entry.get("headers") or {}).get("Authorization") == auth else 1)
+PY
+      ;;
+    grok)
+      MCP_AUTH="$auth" python3 - "$HOME/.grok/config.toml" "$url" <<'PY'
+import os, sys, tomllib
+path, url, auth = sys.argv[1], sys.argv[2], os.environ["MCP_AUTH"]
+try:
+    entry = (tomllib.load(open(path, "rb")).get("mcp_servers") or {}).get("raycast")
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("url") == url and (entry.get("headers") or {}).get("Authorization") == auth and entry.get("enabled", True) else 1)
+PY
+      ;;
+    gemini)
+      MCP_AUTH="$auth" python3 - "$HOME/.gemini/settings.json" "$url" <<'PY'
+import json, os, sys
+path, url, auth = sys.argv[1], sys.argv[2], os.environ["MCP_AUTH"]
+try:
+    entry = (json.load(open(path, encoding="utf-8")).get("mcpServers") or {}).get("raycast")
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("url") == url and (entry.get("headers") or {}).get("Authorization") == auth else 1)
+PY
+      ;;
+    cursor)
+      MCP_AUTH="$auth" python3 - "$HOME/.cursor/mcp.json" "$url" <<'PY'
+import json, os, sys
+path, url, auth = sys.argv[1], sys.argv[2], os.environ["MCP_AUTH"]
+try:
+    entry = (json.load(open(path, encoding="utf-8")).get("mcpServers") or {}).get("raycast")
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(entry, dict) and entry.get("url") == url and (entry.get("headers") or {}).get("Authorization") == auth else 1)
+PY
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+# Mirrors this Mac's local Raycast MCP Bearer token (written by Raycast's
+# Connect App into Claude Code or Codex) into the rest of MCP_HARNESSES.
+# Keeps Claude Code and Codex's own tokens intact when already connected;
+# macOS-only and never stores a token in the repo.
+mcp_sync_raycast() {
+  [[ $(uname -s) == "Darwin" ]] || return 0
+  local url="http://127.0.0.1:8267/mcp" auth harness label payload
+  auth=$(mcp_raycast_auth_header)
+  [[ -n $auth ]] || return 0
+
+  for harness in "${MCP_HARNESSES[@]}"; do
+    agent_installed "$harness" || continue
+    label=$(mcp_harness_label "$harness")
+    if mcp_harness_has_raycast "$harness" "$url" "$auth"; then
+      [[ $harness == "agy" ]] && mcp_link_t3_agy_config
+      continue
+    fi
+    case "$harness" in
+      claude)
+        claude mcp remove --scope user raycast >/dev/null 2>&1 || true
+        claude mcp add --scope user --transport http raycast "$url" --header "Authorization: $auth" >/dev/null
+        ;;
+      codex)
+        # Codex gets its own token via Raycast Settings → MCP → Connect App → Codex
+        continue
+        ;;
+      agy)
+        payload=$(MCP_AUTH="$auth" python3 -c 'import json, os, sys; print(json.dumps({"serverUrl": sys.argv[1], "headers": {"Authorization": os.environ["MCP_AUTH"]}}))' "$url")
+        mcp_json_merge_entry "$HOME/.gemini/config/mcp_config.json" mcpServers raycast "$payload"
+        mcp_link_t3_agy_config
+        ;;
+      grok)
+        grok mcp remove --scope user raycast >/dev/null 2>&1 || true
+        grok mcp add --scope user --transport http raycast "$url" --header "Authorization: $auth" >/dev/null 2>&1
+        ;;
+      gemini)
+        payload=$(MCP_AUTH="$auth" python3 -c 'import json, os, sys; print(json.dumps({"type": "http", "url": sys.argv[1], "headers": {"Authorization": os.environ["MCP_AUTH"]}}))' "$url")
+        mcp_json_merge_entry "$HOME/.gemini/settings.json" mcpServers raycast "$payload"
+        ;;
+      cursor)
+        payload=$(MCP_AUTH="$auth" python3 -c 'import json, os, sys; print(json.dumps({"url": sys.argv[1], "headers": {"Authorization": os.environ["MCP_AUTH"]}}))' "$url")
+        mcp_json_merge_entry "$HOME/.cursor/mcp.json" mcpServers raycast "$payload"
+        ;;
+      *) continue ;;
+    esac
+    log_item "$label: synced raycast MCP"
+  done
+
+  for harness in "${MCP_SUPPORTED_HARNESSES[@]}"; do
+    mcp_harness_active "$harness" && continue
+    if mcp_harness_remove "$harness" raycast; then
+      log_item "$(mcp_harness_label "$harness"): removed raycast MCP"
+    fi
+  done
+}
+
 mcp_sync_all() {
   local entry name url flags raw_cmd
   local parts=() args=()
@@ -693,6 +849,7 @@ mcp_sync_all() {
     args=("${parts[@]:2}")
     mcp_sync_local_entry "$name" "$raw_cmd" ${args[@]+"${args[@]}"}
   done
+  mcp_sync_raycast
   mcp_prune_inactive_harnesses
 }
 

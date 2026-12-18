@@ -255,6 +255,21 @@ doctor_section_raycast() {
   else
     bad "Codex isn't connected to Raycast MCP" "Raycast Settings → MCP → Connect App → Codex"
   fi
+  if agent_installed agy; then
+    if jq -e '.mcpServers.raycast.serverUrl == "http://127.0.0.1:8267/mcp" and ((.mcpServers.raycast.headers.Authorization // "") != "")' \
+      "$HOME/.gemini/config/mcp_config.json" >/dev/null 2>&1; then
+      ok "Antigravity is connected to Raycast MCP"
+    else
+      bad "Antigravity isn't connected to Raycast MCP" "bash $DOTFILES/install/dotfiles/mcp.sh"
+    fi
+  fi
+  if agent_installed grok; then
+    if grep -q '127.0.0.1:8267' "$HOME/.grok/config.toml" 2>/dev/null; then
+      ok "Grok is connected to Raycast MCP"
+    else
+      bad "Grok isn't connected to Raycast MCP" "bash $DOTFILES/install/dotfiles/mcp.sh"
+    fi
+  fi
 
 }
 
