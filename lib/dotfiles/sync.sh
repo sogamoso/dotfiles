@@ -121,6 +121,7 @@ cmd_reload() {
   run "$DOTFILES/install/dotfiles/antigravity.sh"
   # MCP servers and retired plugins, so every machine converges on the repo
   # without a bootstrap. Both are local and quick; installs stay in bootstrap.
+  run "$DOTFILES/install/dotfiles/github.sh"
   run "$DOTFILES/install/dotfiles/granola.sh"
   run "$DOTFILES/install/dotfiles/vercel.sh"
   run "$DOTFILES/install/dotfiles/agents-retired.sh"

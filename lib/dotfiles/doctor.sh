@@ -157,8 +157,8 @@ if (( IS_DARWIN )); then
   source "$DOTFILES/lib/dotfiles/doctor-macos.sh"
 fi
 
-DOCTOR_SECTIONS_DARWIN=(fly resend fizzy granola vercel privacy tailscale ssh firewall agents coding-agents agent-usage skills herdr herdr-app rex raycast wabi hark cue t3-code stow onepassword hotkeys screensaver pwas aerospace app-path login-items git-signing gh mail screen-sharing languagetool cleanshot superwhisper btop claude grok codex antigravity homebrew)
-DOCTOR_SECTIONS_LINUX=(fly resend fizzy granola vercel privacy tailscale coding-agents skills herdr t3-code stow git-signing gh claude grok codex antigravity)
+DOCTOR_SECTIONS_DARWIN=(fly resend fizzy github granola vercel privacy tailscale ssh firewall agents coding-agents agent-usage skills herdr herdr-app rex raycast wabi hark cue t3-code stow onepassword hotkeys screensaver pwas aerospace app-path login-items git-signing gh mail screen-sharing languagetool cleanshot superwhisper btop claude grok codex antigravity homebrew)
+DOCTOR_SECTIONS_LINUX=(fly resend fizzy github granola vercel privacy tailscale coding-agents skills herdr t3-code stow git-signing gh claude grok codex antigravity)
 
 doctor_available_sections() {
   if (( IS_DARWIN )); then

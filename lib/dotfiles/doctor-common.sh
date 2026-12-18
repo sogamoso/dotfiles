@@ -73,6 +73,91 @@ doctor_section_fizzy() {
 
 }
 
+doctor_section_github() {
+  echo "==> GitHub MCP"
+  local bin wrapper="$HOME/.config/agents/github-mcp.sh" entry
+  bin=$(command -v github-mcp-server 2>/dev/null || true)
+  if [[ -z $bin ]]; then
+    if (( IS_DARWIN )); then
+      bad "github-mcp-server isn't installed" "dotfiles brew"
+    else
+      bad "github-mcp-server isn't installed" "bash $DOTFILES/install/dotfiles/github.sh"
+    fi
+    return 0
+  fi
+  ok "github-mcp-server is installed ($bin)"
+
+  if [[ ! -x $wrapper ]]; then
+    bad "${wrapper/#$HOME/~} isn't stowed or executable" "dotfiles stow"
+    return 0
+  fi
+  ok "${wrapper/#$HOME/~} is executable"
+
+  if agent_installed claude; then
+    entry=$(claude mcp get github 2>/dev/null || true)
+    if [[ $entry == *"$wrapper"* ]]; then
+      ok "Claude Code has github MCP"
+    else
+      bad "Claude Code is missing github MCP" "bash $DOTFILES/install/dotfiles/github.sh"
+    fi
+  fi
+
+  if agent_installed codex; then
+    entry=$(codex mcp get github 2>/dev/null || true)
+    if [[ $entry == *"$wrapper"* ]]; then
+      ok "Codex has github MCP"
+    else
+      bad "Codex is missing github MCP" "bash $DOTFILES/install/dotfiles/github.sh"
+    fi
+  fi
+
+  if agent_installed grok; then
+    if [[ $(grok mcp list 2>/dev/null) == *"github: $wrapper"* ]]; then
+      ok "Grok has github MCP"
+    else
+      bad "Grok is missing github MCP" "bash $DOTFILES/install/dotfiles/github.sh"
+    fi
+  fi
+
+  if agent_installed agy; then
+    if jq -e --arg cmd "$wrapper" '.mcpServers.github.command == $cmd' \
+      "$HOME/.gemini/config/mcp_config.json" >/dev/null 2>&1; then
+      ok "Antigravity has github MCP in ~/.gemini/config/mcp_config.json"
+    else
+      bad "Antigravity is missing github MCP" "bash $DOTFILES/install/dotfiles/github.sh"
+    fi
+  fi
+
+  if agent_installed gemini; then
+    if jq -e --arg cmd "$wrapper" '.mcpServers.github.command == $cmd' \
+      "$HOME/.gemini/settings.json" >/dev/null 2>&1; then
+      ok "Gemini CLI has github MCP in ~/.gemini/settings.json"
+    else
+      bad "Gemini CLI is missing github MCP" "bash $DOTFILES/install/dotfiles/github.sh"
+    fi
+  fi
+
+  if agent_installed opencode; then
+    if jq -e --arg cmd "$wrapper" \
+      '.mcp.github.type == "local" and .mcp.github.command == [$cmd]' \
+      "$HOME/.config/opencode/opencode.json" >/dev/null 2>&1; then
+      ok "OpenCode has github MCP in ~/.config/opencode/opencode.json"
+    else
+      bad "OpenCode is missing github MCP" "bash $DOTFILES/install/dotfiles/github.sh"
+    fi
+  fi
+
+  if agent_installed cursor; then
+    if jq -e --arg cmd "$wrapper" '.mcpServers.github.command == $cmd' \
+      "$HOME/.cursor/mcp.json" >/dev/null 2>&1; then
+      ok "Cursor has github MCP in ~/.cursor/mcp.json"
+    else
+      bad "Cursor is missing github MCP" "bash $DOTFILES/install/dotfiles/github.sh"
+    fi
+  fi
+
+}
+
 doctor_section_granola() {
   echo "==> Granola MCP"
   local url="https://mcp.granola.ai/mcp" entry
