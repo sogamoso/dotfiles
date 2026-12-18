@@ -11,6 +11,12 @@ TAILSCALE_MINI="sogamoso-m4-mac-mini"
 DOCTOR_FAILED=0
 
 ok() { echo "  ✓ $1"; }
+# Couldn't be checked from this session; reported without failing the run.
+skip() {
+  echo "  – $1"
+  [[ -n ${2:-} ]] && echo "    → $2"
+  return 0
+}
 bad() {
   echo "  ✗ $1"
   [[ -n ${2:-} ]] && echo "    → $2"
