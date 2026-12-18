@@ -321,6 +321,66 @@ doctor_section_linear() {
 
 }
 
+doctor_section_figma() {
+  echo "==> Figma MCP"
+  local url="https://mcp.figma.com/mcp" entry
+  if agent_installed codex; then
+    entry=$(codex mcp get figma 2>/dev/null || true)
+    if [[ $entry == *"$url"* ]]; then
+      ok "Codex has figma MCP"
+    else
+      bad "Codex is missing figma MCP" "bash $DOTFILES/install/dotfiles/figma.sh"
+    fi
+  fi
+
+  if agent_installed grok; then
+    if [[ $(grok mcp list 2>/dev/null) == *"figma: $url"* ]]; then
+      ok "Grok has figma MCP"
+    else
+      bad "Grok is missing figma MCP" "bash $DOTFILES/install/dotfiles/figma.sh"
+    fi
+  fi
+
+  if agent_installed agy; then
+    if jq -e --arg url "$url" '.mcpServers.figma.serverUrl == $url' \
+      "$HOME/.gemini/config/mcp_config.json" >/dev/null 2>&1; then
+      ok "Antigravity has figma MCP in ~/.gemini/config/mcp_config.json"
+    else
+      bad "Antigravity is missing figma MCP" "bash $DOTFILES/install/dotfiles/figma.sh"
+    fi
+  fi
+
+  if agent_installed gemini; then
+    if jq -e --arg url "$url" \
+      '.mcpServers.figma.url == $url and .mcpServers.figma.type == "http"' \
+      "$HOME/.gemini/settings.json" >/dev/null 2>&1; then
+      ok "Gemini CLI has figma MCP in ~/.gemini/settings.json"
+    else
+      bad "Gemini CLI is missing figma MCP" "bash $DOTFILES/install/dotfiles/figma.sh"
+    fi
+  fi
+
+  if agent_installed opencode; then
+    if jq -e --arg url "$url" \
+      '.mcp.figma.type == "remote" and .mcp.figma.url == $url' \
+      "$HOME/.config/opencode/opencode.json" >/dev/null 2>&1; then
+      ok "OpenCode has figma MCP in ~/.config/opencode/opencode.json"
+    else
+      bad "OpenCode is missing figma MCP" "bash $DOTFILES/install/dotfiles/figma.sh"
+    fi
+  fi
+
+  if agent_installed cursor; then
+    if jq -e --arg url "$url" '.mcpServers.figma.url == $url' \
+      "$HOME/.cursor/mcp.json" >/dev/null 2>&1; then
+      ok "Cursor has figma MCP in ~/.cursor/mcp.json"
+    else
+      bad "Cursor is missing figma MCP" "bash $DOTFILES/install/dotfiles/figma.sh"
+    fi
+  fi
+
+}
+
 doctor_section_privacy() {
   echo "==> Telemetry opt-outs"
   if command -v brew >/dev/null 2>&1; then
