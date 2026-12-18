@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Runs the 1Password CLI (`op`) with the machine's scoped Service Account token
+# injected only for this process, keeping OP_SERVICE_ACCOUNT_TOKEN out of the
+# ambient shell environment (so npm/build scripts cannot read it) and leaving
+# plain `op` untouched for interactive Private-vault desktop access.
+set -euo pipefail
+
+env_file="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/op-service-account.env"
+if [[ ! -r $env_file ]]; then
+  echo "op-agent: missing $env_file (chmod 600, exporting OP_SERVICE_ACCOUNT_TOKEN)" >&2
+  exit 1
+fi
+
+# shellcheck disable=SC1090
+source "$env_file"
+if [[ -z ${OP_SERVICE_ACCOUNT_TOKEN:-} ]]; then
+  echo "op-agent: OP_SERVICE_ACCOUNT_TOKEN is empty in $env_file" >&2
+  exit 1
+fi
+
+export OP_SERVICE_ACCOUNT_TOKEN
+exec op "$@"

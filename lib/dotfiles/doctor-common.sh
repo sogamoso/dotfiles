@@ -69,7 +69,7 @@ doctor_section_vercel() {
 
 doctor_section_op() {
   echo "==> 1Password CLI (Service Account)"
-  local bin env_file mode
+  local bin wrapper env_file mode
   bin=$(command -v op 2>/dev/null || true)
   if [[ -z $bin ]]; then
     if (( IS_DARWIN )); then
@@ -81,10 +81,17 @@ doctor_section_op() {
   fi
   ok "op is installed ($bin)"
 
+  wrapper=$(command -v op-agent 2>/dev/null || true)
+  if [[ -z $wrapper ]]; then
+    bad "op-agent wrapper isn't stowed on PATH" "dotfiles stow"
+    return 0
+  fi
+  ok "op-agent wrapper is stowed ($wrapper)"
+
   env_file="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/op-service-account.env"
   if [[ ! -r $env_file ]]; then
     bad "1Password Service Account token file missing (${env_file/#$HOME/~})" \
-      "printf 'export OP_SERVICE_ACCOUNT_TOKEN=%q\\n' '<token>' > $env_file && chmod 600 $env_file"
+      "mkdir -p \"$(dirname "$env_file")\" && printf 'export OP_SERVICE_ACCOUNT_TOKEN=%q\\n' '<token>' > $env_file && chmod 600 $env_file"
     return 0
   fi
   if (( IS_DARWIN )); then
@@ -95,15 +102,11 @@ doctor_section_op() {
   if [[ $mode != "600" ]]; then
     bad "${env_file/#$HOME/~} permissions are $mode (expected 600)" "chmod 600 $env_file"
   fi
-  if (
-    # shellcheck disable=SC1090
-    source "$env_file"
-    [[ -n ${OP_SERVICE_ACCOUNT_TOKEN:-} ]] && op whoami --format=json </dev/null >/dev/null 2>&1
-  ); then
-    ok "op Service Account is authenticated"
+  if "$wrapper" whoami --format=json </dev/null >/dev/null 2>&1; then
+    ok "op-agent Service Account is authenticated"
   else
-    bad "op Service Account token isn't authenticating" \
-      "Update OP_SERVICE_ACCOUNT_TOKEN in ${env_file/#$HOME/~} (chmod 600) and test: op whoami"
+    bad "op-agent Service Account token isn't authenticating" \
+      "Update OP_SERVICE_ACCOUNT_TOKEN in ${env_file/#$HOME/~} (chmod 600) and test: op-agent whoami"
   fi
 }
 

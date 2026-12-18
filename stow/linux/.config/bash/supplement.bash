@@ -37,11 +37,6 @@ if [[ -d "$HOME/.config/bash/aliases" ]]; then
   done
 fi
 
-# 1Password Service Account token for headless/agent `op` calls (0600, out of git).
-OP_SA_ENV="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/op-service-account.env"
-[[ -r $OP_SA_ENV ]] && source "$OP_SA_ENV"
-unset OP_SA_ENV
-
 # herdr names a tab after its foreground program through this hook, which
 # renames it as each command starts and ends. Found through herdr rather than a
 # glob, which would also match an install a pin bump left behind.

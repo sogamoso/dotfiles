@@ -39,7 +39,7 @@ Prefer these pre-installed CLIs over looking for MCP servers (each machine keeps
 - `fizzy`: Basecamp Fizzy boards, cards, and comments (supports `--json`, authenticated).
 - `flyctl`: Fly.io apps, deploys, logs, and secrets.
 - `resend`: Resend email and domains.
-- `op`: 1Password CLI authenticated via a scoped Service Account (`OP_SERVICE_ACCOUNT_TOKEN`). Prefer `op run --env-file=.env -- <cmd>` to inject secrets into subprocesses without printing raw values; avoid `op read` unless a raw value is explicitly required.
+- `op-agent`: 1Password CLI wrapper authenticated via a scoped read-only Service Account (keeps `OP_SERVICE_ACCOUNT_TOKEN` out of the ambient shell env). Prefer `op-agent run --env-file=.env -- <cmd>` to inject secrets into subprocesses without printing raw values; avoid `op-agent read` unless a raw value is explicitly required.
 
 ## Delegation and model selection
 
