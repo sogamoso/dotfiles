@@ -38,7 +38,7 @@ doctor_section_fizzy() {
   if fizzy auth status --json 2>/dev/null | jq -e '.data.authenticated == true' >/dev/null 2>&1; then
     ok "fizzy is authenticated"
   elif (( IS_DARWIN )) && [[ -n ${SSH_CONNECTION:-} ]] &&
-    ! security show-keychain-info >/dev/null 2>&1; then
+    ! security show-keychain-info "$HOME/Library/Keychains/login.keychain-db" >/dev/null 2>&1; then
     # fizzy keeps its token in the login Keychain, which stays closed to an
     # SSH session, so a signed-in Mac would read as signed out from here.
     skip "fizzy sign-in can't be checked over SSH (Keychain closed)" "Run dotfiles doctor fizzy on the Mac itself"
