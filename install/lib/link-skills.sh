@@ -152,6 +152,16 @@ install_skill_plugin() {
       failed="$failed codex"
     fi
   fi
+  if [[ " $agents " == *" grok "* ]] && agent_installed grok; then
+    local grok_plugin="${id%@*}"
+    if [[ $(grok plugin list 2>/dev/null || true) == *": $grok_plugin "* ]]; then
+      installed=1
+    elif grok plugin install --trust "$url" >/dev/null 2>&1; then
+      installed=1
+    else
+      failed="$failed grok"
+    fi
+  fi
 
   if [[ -n $failed ]]; then
     log_warn "$label: plugin $id failed on:$failed"

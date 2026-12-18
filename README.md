@@ -51,7 +51,7 @@ package: stow lands a package in one place, and these need two.
 | Source | Holds | How |
 | --- | --- | --- |
 | `local/` in sogamoso/uidotsh-archive | The offline `ui`, `brand-kit` and `markup-from-image` skills built by `restore.py` | linked |
-| [sogamoso/skills](https://github.com/sogamoso/skills) | Personal skills | plugin, in Codex only: Claude Code syncs it from the claude.ai account |
+| [sogamoso/skills](https://github.com/sogamoso/skills) | Personal skills | plugin in Codex and Grok (Claude Code syncs it from the claude.ai account; Antigravity declares it in `plugins.json`) |
 | [sendasorg/cheque](https://github.com/sendasorg/cheque) | cheque: delivering approved Linear issues through Pstack | plugin, for the user in both agents |
 
 All three are cloned over HTTPS (authenticated through `gh`), so an

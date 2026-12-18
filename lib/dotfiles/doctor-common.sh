@@ -593,6 +593,11 @@ doctor_section_grok() {
         bad "Auto mode isn't the default" "dotfiles reload"
       fi
     fi
+    if [[ $(grok plugin list 2>/dev/null || true) == *": sogamoso-skills "* ]]; then
+      ok "sogamoso-skills plugin installed"
+    else
+      bad "sogamoso-skills plugin isn't installed" "dotfiles reload"
+    fi
   fi
 
 }

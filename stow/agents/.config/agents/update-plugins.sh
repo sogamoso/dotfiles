@@ -42,9 +42,10 @@ if [[ -d $HOME/.local/share/mise/shims && ":$PATH:" != *":$HOME/.local/share/mis
   export PATH="$HOME/.local/share/mise/shims:$PATH"
 fi
 
-# Marketplaces whose plugins update without review.
+# Marketplaces/plugins that update without review.
 CLAUDE_TRUSTED=(claude-plugins-official cursor-plugins sendas)
 CODEX_TRUSTED=(claude-plugins-official pstack-codex sendas sogamoso)
+GROK_TRUSTED=(sogamoso-skills)
 
 HELD_SEEN="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/plugins-held.txt"
 
@@ -97,6 +98,19 @@ if agent_installed codex; then
     for m in "${CODEX_TRUSTED[@]}"; do
       echo "=== $(date '+%F %T') codex plugin marketplace upgrade $m"
       codex plugin marketplace upgrade "$m" || step_failed=1
+    done
+    exit "$step_failed"
+  ) || failed=1
+fi
+
+if agent_installed grok; then
+  (
+    step_failed=0
+    installed_grok=$(grok plugin list 2>/dev/null || true)
+    for p in "${GROK_TRUSTED[@]}"; do
+      [[ $installed_grok == *": $p "* ]] || continue
+      echo "=== $(date '+%F %T') grok plugin update $p"
+      grok plugin update "$p" || step_failed=1
     done
     exit "$step_failed"
   ) || failed=1

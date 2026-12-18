@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/log.sh"
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/agent-installed.sh"
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/link-skills.sh"
 
 OWN_URL="https://github.com/sogamoso/skills.git"
@@ -69,12 +70,13 @@ if sync_checkout "$UIDOTSH_URL" "$UIDOTSH_DIR" "uidotsh-archive"; then
 fi
 
 # Cloned because it's a repo you work in; the plugin itself comes from the URL,
-# so the skills still land on a machine where the clone was skipped. Codex only:
-# Claude Code gets this plugin by syncing it from the claude.ai account it's
-# installed on, and a CLI install next to that loads every skill twice.
-# Antigravity loads it from this checkout, declared by antigravity.sh.
+# so the skills still land on a machine where the clone was skipped. Codex and
+# Grok only: Claude Code gets this plugin by syncing it from the claude.ai
+# account it's installed on (a CLI install next to that loads every skill
+# twice), and Grok doesn't inherit claude.ai synced plugins. Antigravity loads
+# it from this checkout, declared by antigravity.sh.
 if sync_checkout "$OWN_URL" "$OWN_DIR" "sogamoso/skills"; then
-  add_source "$OWN_DIR" "$OWN_DIR" "sogamoso/skills" "$OWN_URL" "codex"
+  add_source "$OWN_DIR" "$OWN_DIR" "sogamoso/skills" "$OWN_URL" "codex grok"
   # Git won't enable a versioned hooks directory on its own, and the hook is
   # what enforces the repo's checks and version bumps.
   git -C "$OWN_DIR" config core.hooksPath .githooks
