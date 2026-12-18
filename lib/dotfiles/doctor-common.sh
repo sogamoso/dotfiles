@@ -436,6 +436,38 @@ doctor_section_t3_code() {
 
 }
 
+doctor_section_repos() {
+  echo "==> Repos"
+  local manifest rel url dest actual total=0 missing=() mismatched=()
+  if ! manifest=$(repos_manifest 2>/dev/null); then
+    ok "No repos manifest present (optional)"
+    return 0
+  fi
+  while read -r rel url _; do
+    [[ -z $rel || $rel == "#"* ]] && continue
+    [[ -z $url ]] && url="https://github.com/$rel.git"
+    total=$((total + 1))
+    dest="$HOME/Work/$rel"
+    if [[ ! -d $dest/.git && ! -f $dest/.git ]]; then
+      missing+=("$rel")
+    else
+      actual=$(git -C "$dest" remote get-url origin 2>/dev/null || true)
+      if [[ ${actual%.git} != "${url%.git}" ]]; then
+        mismatched+=("$rel")
+      fi
+    fi
+  done <"$manifest"
+  if (( ${#missing[@]} )); then
+    bad "Missing ${#missing[@]} repo(s) from $(basename "$manifest"): ${missing[*]}" "dotfiles repos sync"
+  fi
+  if (( ${#mismatched[@]} )); then
+    bad "Origin remote mismatch in ${#mismatched[@]} repo(s): ${mismatched[*]}" "dotfiles repos status"
+  fi
+  if (( ! ${#missing[@]} && ! ${#mismatched[@]} )); then
+    ok "All $total manifest repos present under ~/Work with matching remotes"
+  fi
+}
+
 doctor_section_stow() {
   echo "==> Stow"
   # A file added to a package stays unlinked until the next stow, and whatever

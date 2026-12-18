@@ -253,3 +253,57 @@ cmd_aerospace() {
       ;;
   esac
 }
+
+repos_manifest() {
+  local candidate
+  for candidate in \
+    "${DOTFILES_REPOS_MANIFEST:-}" \
+    "$HOME/Work/sogamoso/personal-os/repos.txt" \
+    "$HOME/.config/dotfiles/repos.txt"; do
+    [[ -n $candidate && -f $candidate ]] && { echo "$candidate"; return 0; }
+  done
+  return 1
+}
+
+cmd_repos() {
+  local action="${1:-status}" manifest rel url dest actual issues=0 cloned=0
+  case "$action" in
+    status|sync) ;;
+    *)
+      echo "Usage: dotfiles repos [status | sync]" >&2
+      return 64
+      ;;
+  esac
+
+  if ! manifest=$(repos_manifest); then
+    echo "No repos manifest found (set DOTFILES_REPOS_MANIFEST or add ~/Work/sogamoso/personal-os/repos.txt)" >&2
+    return 1
+  fi
+
+  while read -r rel url _; do
+    [[ -z $rel || $rel == "#"* ]] && continue
+    [[ -z $url ]] && url="https://github.com/$rel.git"
+    dest="$HOME/Work/$rel"
+    if [[ -d $dest/.git || -f $dest/.git ]]; then
+      actual=$(git -C "$dest" remote get-url origin 2>/dev/null || true)
+      if [[ ${actual%.git} != "${url%.git}" ]]; then
+        echo "MISMATCH $rel: origin is ${actual:-<none>}, expected $url"
+        issues=$((issues + 1))
+      elif [[ $action == "status" ]]; then
+        echo "OK       $rel"
+      fi
+    elif [[ $action == "sync" ]]; then
+      mkdir -p "$(dirname "$dest")"
+      git clone "$url" "$dest"
+      cloned=$((cloned + 1))
+    else
+      echo "MISSING  $rel ($url)"
+      issues=$((issues + 1))
+    fi
+  done <"$manifest"
+
+  if [[ $action == "sync" ]]; then
+    echo "Repos synced ($cloned cloned, $issues remote mismatch(es))"
+  fi
+  (( issues == 0 ))
+}
