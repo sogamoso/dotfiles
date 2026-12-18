@@ -42,14 +42,18 @@ drop_monitor() {
 }
 
 recenter_if_monitor_changed() {
-  local id=$1 bundle=$2 new_mon=$3 new_screen=$4 prev_mon=""
+  local id=$1 bundle=$2 new_mon=$3 new_screen=$4 title_regex=${5:-} prev_mon=""
   [[ -n $new_mon ]] || return 0
   if [[ -f $MON_STATE ]]; then
     prev_mon=$(awk -v id="$id" '$1 == id {print $2; exit}' "$MON_STATE")
   fi
   record_monitor "$id" "$new_mon"
   if [[ -n $prev_mon && $prev_mon != "$new_mon" ]]; then
-    "$CENTRE" --clamp --screen "$new_screen" "$bundle" 2>/dev/null || true
+    local args=(--clamp --screen "$new_screen")
+    if [[ -n $title_regex ]]; then
+      args+=(--title "$title_regex")
+    fi
+    "$CENTRE" "${args[@]}" "$bundle" 2>/dev/null || true
   fi
 }
 
@@ -75,18 +79,27 @@ toggle() {
 # Runs on every workspace change, so it drops windows that have since closed and
 # never fails the hook over one window it can't move.
 follow() {
-  local workspace target_mon target_screen id app
+  local workspace target_mon target_screen id title app title_regex
   workspace="${AEROSPACE_FOCUSED_WORKSPACE:-$(aerospace list-workspaces --focused)}"
   IFS=$'\t' read -r target_mon target_screen < <(
     aerospace list-monitors --focused --format $'%{monitor-id}\t%{monitor-name}' 2>/dev/null || true
   )
 
   for app in "${PINNED_APPS[@]}"; do
-    while read -r id; do
+    title_regex=""
+    # Granola's Dictation pill, Nub, etc. position themselves and stay visible
+    # on all workspaces natively; only pin and recenter the main window.
+    if [[ $app == "com.granola.app" ]]; then
+      title_regex='^(Granola|Main window)$'
+    fi
+    while IFS=$'\t' read -r id title; do
       [[ -n $id ]] || continue
+      if [[ -n $title_regex && ! $title =~ $title_regex ]]; then
+        continue
+      fi
       aerospace move-node-to-workspace --window-id "$id" "$workspace" 2>/dev/null || true
-      recenter_if_monitor_changed "$id" "$app" "${target_mon:-}" "${target_screen:-}"
-    done < <(aerospace list-windows --monitor all --app-bundle-id "$app" --format '%{window-id}' 2>/dev/null || true)
+      recenter_if_monitor_changed "$id" "$app" "${target_mon:-}" "${target_screen:-}" "$title_regex"
+    done < <(aerospace list-windows --monitor all --app-bundle-id "$app" --format $'%{window-id}\t%{window-title}' 2>/dev/null || true)
   done
 
   [[ -s $STATE ]] || return 0

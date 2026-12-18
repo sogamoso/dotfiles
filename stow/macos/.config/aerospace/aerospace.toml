@@ -246,9 +246,17 @@ if.app-id = 'com.1password.1password'
 run = ['layout floating', 'exec-and-forget $HOME/.config/dotfiles/centre-window.sh --size 875x600 com.1password.1password']
 
 [[on-window-detected]]
-# Floating, centred, and pinned to every workspace (window-pop.sh's PINNED_APPS)
+# Floating, centred, and pinned to every workspace (window-pop.sh's PINNED_APPS).
+# Match only the main window so Granola's self-positioned panels (the Dictation
+# recording pill at the bottom of the screen, Nub, Notification, etc.) stay put.
 if.app-id = 'com.granola.app'
-run = ['layout floating', 'exec-and-forget $HOME/.config/dotfiles/centre-window.sh com.granola.app']
+if.window-title-regex-substring = '^(Granola|Main window)$'
+run = ['layout floating', "exec-and-forget $HOME/.config/dotfiles/centre-window.sh --title '^(Granola|Main window)$' com.granola.app"]
+
+[[on-window-detected]]
+# Granola's Dictation pill and other self-positioned panels: float in place.
+if.app-id = 'com.granola.app'
+run = ['layout floating']
 
 [[on-window-detected]]
 # X: floating at the pop-out height and a single column's width, centred on its
