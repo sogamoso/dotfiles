@@ -42,25 +42,24 @@ doctor_section_fizzy() {
   fi
 }
 
-doctor_section_github() {
-  echo "==> GitHub MCP"
-  local bin wrapper="$HOME/.config/agents/github-mcp.sh"
-  bin=$(command -v github-mcp-server 2>/dev/null || true)
+doctor_section_vercel() {
+  echo "==> Vercel CLI"
+  local bin
+  bin=$(command -v vercel 2>/dev/null || true)
   if [[ -z $bin ]]; then
     if (( IS_DARWIN )); then
-      bad "github-mcp-server isn't installed" "dotfiles brew"
+      bad "vercel isn't installed" "dotfiles brew"
     else
-      bad "github-mcp-server isn't installed" "bash $DOTFILES/install/dotfiles/github.sh"
+      bad "vercel isn't installed" "mise use -g npm:vercel"
     fi
     return 0
   fi
-  ok "github-mcp-server is installed ($bin)"
-
-  if [[ ! -x $wrapper ]]; then
-    bad "${wrapper/#$HOME/~} isn't stowed or executable" "dotfiles stow"
-    return 0
+  ok "vercel is installed ($bin)"
+  if vercel whoami </dev/null >/dev/null 2>&1; then
+    ok "vercel is authenticated"
+  else
+    bad "vercel isn't authenticated" "vercel login"
   fi
-  ok "${wrapper/#$HOME/~} is executable"
 }
 
 doctor_section_mcp() {

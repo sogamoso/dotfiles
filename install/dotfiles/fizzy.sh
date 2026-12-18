@@ -2,20 +2,16 @@
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$DIR/../lib/log.sh"
-source "$DIR/../lib/agent-installed.sh"
-source "$DIR/../lib/mcp-servers.sh"
 
-# Basecamp's official Fizzy CLI ships a built-in MCP server (`fizzy mcp`) backed
-# by the system keyring, so registering it per agent puts no secret in any MCP
-# config. On macOS, Homebrew installs the CLI from Brewfile; on Linux this
-# script installs it via yay or upstream's release installer. Credentials live
-# in 1Password by opaque item UUID so neither token nor account ID enters this
-# public repo.
+# Basecamp's official Fizzy CLI backed by the system keyring. On macOS,
+# Homebrew installs the CLI from Brewfile; on Linux this script installs it via
+# yay or upstream's release installer. Credentials live in 1Password by opaque
+# item UUID so neither token nor account ID enters this public repo.
 OP_ACCOUNT="${FIZZY_OP_ACCOUNT:-my.1password.com}"
 OP_ITEM="${FIZZY_OP_ITEM:-op://Private/nfc4n4oadezmybryv5esgygaxa}"
 PROFILE="${FIZZY_PROFILE:-personal-os}"
 
-log_heading "Setting up Fizzy CLI and MCP server..."
+log_heading "Setting up Fizzy CLI..."
 
 if ! command -v fizzy >/dev/null 2>&1; then
   case "$(uname -s)" in
@@ -61,6 +57,4 @@ else
   log_item "fizzy already authenticated"
 fi
 
-mcp_sync_local_server fizzy
-
-log_success "Fizzy CLI and MCP server ready"
+log_success "Fizzy CLI ready"

@@ -25,7 +25,6 @@ MCP_SUPPORTED_HARNESSES=(claude codex agy grok gemini opencode cursor)
 #                  rejects unlisted clients (Figma).
 MCP_OAUTH_SERVERS=(
   "granola|https://mcp.granola.ai/mcp|"
-  "vercel|https://mcp.vercel.com|claude_synced"
   "linear|https://mcp.linear.app/mcp|claude_synced"
   "figma|https://mcp.figma.com/mcp|claude_synced,only=codex+gemini+cursor"
   "posthog|https://mcp.posthog.com/mcp|claude_synced"
@@ -39,10 +38,13 @@ MCP_OAUTH_SERVERS=(
 # playwright uses mise's npx shim directly so GUI-launched agents find `node`
 # even under launchd's minimal APP_PATH.
 MCP_LOCAL_SERVERS=(
-  "fizzy|fizzy|mcp|--writes"
-  "github|$HOME/.config/agents/github-mcp.sh"
   "playwright|${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims/npx|-y|@playwright/mcp@latest"
 )
+
+# Retired MCP servers pruned from every supported harness on `dotfiles reload`
+# and flagged by `dotfiles doctor mcp`. Replaced by installed CLIs listed in
+# stow/agents/.config/agents/AGENTS.md (`gh`, `vercel`, `fizzy`).
+MCP_RETIRED_SERVERS=(github vercel fizzy)
 
 # Cached `codex mcp list --json` output so repeated checks avoid spawning codex.
 _MCP_CODEX_CACHE=""
@@ -713,6 +715,11 @@ mcp_prune_inactive_harnesses() {
         fi
       done
     fi
+    for name in ${MCP_RETIRED_SERVERS[@]+"${MCP_RETIRED_SERVERS[@]}"}; do
+      if mcp_harness_remove "$harness" "$name"; then
+        log_item "$label: removed retired $name MCP"
+      fi
+    done
   done
 }
 
@@ -781,6 +788,21 @@ mcp_doctor_all() {
       local joined
       joined=$(IFS=', '; printf '%s' "${missing_harnesses[*]}")
       bad "$name MCP missing on: $joined" "bash $DOTFILES/install/dotfiles/mcp.sh"
+    fi
+  done
+
+  for name in ${MCP_RETIRED_SERVERS[@]+"${MCP_RETIRED_SERVERS[@]}"}; do
+    local present_harnesses=()
+    for harness in "${MCP_HARNESSES[@]}"; do
+      agent_installed "$harness" || continue
+      if mcp_harness_has_name "$harness" "$name"; then
+        present_harnesses+=("$(mcp_harness_label "$harness")")
+      fi
+    done
+    if (( ${#present_harnesses[@]} > 0 )); then
+      local joined
+      joined=$(IFS=', '; printf '%s' "${present_harnesses[*]}")
+      bad "Retired $name MCP still present on: $joined" "bash $DOTFILES/install/dotfiles/mcp.sh"
     fi
   done
 

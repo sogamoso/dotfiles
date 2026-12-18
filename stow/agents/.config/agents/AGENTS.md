@@ -30,6 +30,16 @@ Always-on (distilled from `ayghri/i-have-adhd`; turn off for a session when the 
   - Real ambiguity or "what are my options": ask one short clarifying question, or give 2 to 4 ranked options with one-line trade-offs (recommendation first).
   - Harness/system constraints outrank style rules. Keep the shape, honor the constraint.
 
+## Installed CLIs
+
+Prefer these pre-installed CLIs over looking for MCP servers (each machine keeps them installed and verified by `dotfiles doctor`):
+
+- `gh`: GitHub PRs, issues, CI checks, and releases (authenticated).
+- `vercel`: Vercel deployments, logs, env vars, domains, and projects.
+- `fizzy`: Basecamp Fizzy boards, cards, and comments (supports `--json`, authenticated).
+- `flyctl`: Fly.io apps, deploys, logs, and secrets.
+- `resend`: Resend email and domains.
+
 ## Delegation and model selection
 
 Delegate independent tasks when doing so materially improves speed or quality.

@@ -85,6 +85,12 @@
     },
     {
       "serverName": "plugin:vercel:vercel"
+    },
+    {
+      "serverName": "claude.ai Vercel"
+    },
+    {
+      "serverName": "claude.ai Fizzy"
     }
   ],
   "extraKnownMarketplaces": {
