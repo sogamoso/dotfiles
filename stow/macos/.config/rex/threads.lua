@@ -20,9 +20,13 @@ local PROVIDERS = {
   { id = "codex", title = "Codex", bin = "codex", cmd = "cy",
     efforts = { "low", "medium", "high", "xhigh", "max" },
     fast = true, login = "codex login", status = "codex login status" },
+  { id = "antigravity", title = "Antigravity", bin = "agy", cmd = "agy --mode auto",
+    models = { "gemini-4-neon", "gemini-pro-orchestrator-neon", "gemini-4-carbon", "gemini-4-hydrogen", "claude-opus-5-5" },
+    efforts = { "low", "medium", "high", "xhigh" },
+    login = "agy login", status = "agy usage" },
   { id = "cursor", title = "Cursor", bin = "cursor-agent", cmd = "cursor-agent",
     login = "cursor-agent login", status = "cursor-agent status" },
-  { id = "grok", title = "Grok", bin = "grok", cmd = "grok" },
+  { id = "grok", title = "Grok Build", bin = "grok", cmd = "grok" },
   { id = "gemini", title = "Gemini", bin = "gemini", cmd = "gemini" },
 }
 
@@ -37,6 +41,7 @@ end
 local function provider_of(agent)
   local app = (agent.app or ""):gsub("%-code$", "")
   if app == "cursor-agent" then app = "cursor" end
+  if app == "agy" then app = "antigravity" end
   return provider(app)
 end
 
@@ -70,6 +75,12 @@ local function agent_line(p, o)
     if o.effort then parts[#parts + 1] = "-c " .. u.quote("model_reasoning_effort=" .. o.effort) end
     if o.fast then parts[#parts + 1] = "-c " .. u.quote('service_tier="priority"') end
     if o.task then parts[#parts + 1] = "-- " .. u.quote(o.task) end
+  elseif p.id == "antigravity" then
+    if o.model then parts[#parts + 1] = "--model " .. u.quote(o.model) end
+    if o.effort and not (o.model and o.model:find("orchestrator")) then
+      parts[#parts + 1] = "--effort " .. u.quote(o.effort)
+    end
+    if o.task then parts[#parts + 1] = "--prompt-interactive " .. u.quote(o.task) end
   elseif p.id == "cursor" then
     if o.task then parts[#parts + 1] = "agent -- " .. u.quote(o.task) end
   elseif p.id == "gemini" then
