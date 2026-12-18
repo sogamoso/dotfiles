@@ -261,6 +261,66 @@ doctor_section_vercel() {
 
 }
 
+doctor_section_linear() {
+  echo "==> Linear MCP"
+  local url="https://mcp.linear.app/mcp" entry
+  if agent_installed codex; then
+    entry=$(codex mcp get linear 2>/dev/null || true)
+    if [[ $entry == *"$url"* ]]; then
+      ok "Codex has linear MCP"
+    else
+      bad "Codex is missing linear MCP" "bash $DOTFILES/install/dotfiles/linear.sh"
+    fi
+  fi
+
+  if agent_installed grok; then
+    if [[ $(grok mcp list 2>/dev/null) == *"linear: $url"* ]]; then
+      ok "Grok has linear MCP"
+    else
+      bad "Grok is missing linear MCP" "bash $DOTFILES/install/dotfiles/linear.sh"
+    fi
+  fi
+
+  if agent_installed agy; then
+    if jq -e --arg url "$url" '.mcpServers.linear.serverUrl == $url' \
+      "$HOME/.gemini/config/mcp_config.json" >/dev/null 2>&1; then
+      ok "Antigravity has linear MCP in ~/.gemini/config/mcp_config.json"
+    else
+      bad "Antigravity is missing linear MCP" "bash $DOTFILES/install/dotfiles/linear.sh"
+    fi
+  fi
+
+  if agent_installed gemini; then
+    if jq -e --arg url "$url" \
+      '.mcpServers.linear.url == $url and .mcpServers.linear.type == "http"' \
+      "$HOME/.gemini/settings.json" >/dev/null 2>&1; then
+      ok "Gemini CLI has linear MCP in ~/.gemini/settings.json"
+    else
+      bad "Gemini CLI is missing linear MCP" "bash $DOTFILES/install/dotfiles/linear.sh"
+    fi
+  fi
+
+  if agent_installed opencode; then
+    if jq -e --arg url "$url" \
+      '.mcp.linear.type == "remote" and .mcp.linear.url == $url' \
+      "$HOME/.config/opencode/opencode.json" >/dev/null 2>&1; then
+      ok "OpenCode has linear MCP in ~/.config/opencode/opencode.json"
+    else
+      bad "OpenCode is missing linear MCP" "bash $DOTFILES/install/dotfiles/linear.sh"
+    fi
+  fi
+
+  if agent_installed cursor; then
+    if jq -e --arg url "$url" '.mcpServers.linear.url == $url' \
+      "$HOME/.cursor/mcp.json" >/dev/null 2>&1; then
+      ok "Cursor has linear MCP in ~/.cursor/mcp.json"
+    else
+      bad "Cursor is missing linear MCP" "bash $DOTFILES/install/dotfiles/linear.sh"
+    fi
+  fi
+
+}
+
 doctor_section_privacy() {
   echo "==> Telemetry opt-outs"
   if command -v brew >/dev/null 2>&1; then

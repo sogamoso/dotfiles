@@ -124,6 +124,7 @@ cmd_reload() {
   run "$DOTFILES/install/dotfiles/github.sh"
   run "$DOTFILES/install/dotfiles/granola.sh"
   run "$DOTFILES/install/dotfiles/vercel.sh"
+  run "$DOTFILES/install/dotfiles/linear.sh"
   run "$DOTFILES/install/dotfiles/agents-retired.sh"
   run "$DOTFILES/install/dotfiles/privacy.sh"
   # The login agent publishes the session environment only at login, so a
