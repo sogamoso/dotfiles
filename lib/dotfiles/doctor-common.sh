@@ -552,6 +552,13 @@ doctor_section_gh() {
   else
     bad "GitHub SSH URLs aren't rewritten to HTTPS" "dotfiles stow"
   fi
+  local gh_ssh
+  gh_ssh=$(ssh -G github.com 2>/dev/null || true)
+  if grep -Fxq 'identityagent none' <<<"$gh_ssh" && grep -Eq '^pubkeyauthentication (no|false)$' <<<"$gh_ssh"; then
+    ok "GitHub SSH skips agent and pubkey auth"
+  else
+    bad "GitHub SSH can still prompt the SSH agent" "dotfiles stow"
+  fi
 
 }
 
