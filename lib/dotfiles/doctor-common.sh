@@ -333,23 +333,6 @@ doctor_section_figma() {
     fi
   fi
 
-  if agent_installed grok; then
-    if [[ $(grok mcp list 2>/dev/null) == *"figma: $url"* ]]; then
-      ok "Grok has figma MCP"
-    else
-      bad "Grok is missing figma MCP" "bash $DOTFILES/install/dotfiles/figma.sh"
-    fi
-  fi
-
-  if agent_installed agy; then
-    if jq -e --arg url "$url" '.mcpServers.figma.serverUrl == $url' \
-      "$HOME/.gemini/config/mcp_config.json" >/dev/null 2>&1; then
-      ok "Antigravity has figma MCP in ~/.gemini/config/mcp_config.json"
-    else
-      bad "Antigravity is missing figma MCP" "bash $DOTFILES/install/dotfiles/figma.sh"
-    fi
-  fi
-
   if agent_installed gemini; then
     if jq -e --arg url "$url" \
       '.mcpServers.figma.url == $url and .mcpServers.figma.type == "http"' \
@@ -357,16 +340,6 @@ doctor_section_figma() {
       ok "Gemini CLI has figma MCP in ~/.gemini/settings.json"
     else
       bad "Gemini CLI is missing figma MCP" "bash $DOTFILES/install/dotfiles/figma.sh"
-    fi
-  fi
-
-  if agent_installed opencode; then
-    if jq -e --arg url "$url" \
-      '.mcp.figma.type == "remote" and .mcp.figma.url == $url' \
-      "$HOME/.config/opencode/opencode.json" >/dev/null 2>&1; then
-      ok "OpenCode has figma MCP in ~/.config/opencode/opencode.json"
-    else
-      bad "OpenCode is missing figma MCP" "bash $DOTFILES/install/dotfiles/figma.sh"
     fi
   fi
 

@@ -6,10 +6,13 @@ source "$DIR/../lib/agent-installed.sh"
 
 # Figma's hosted MCP server signs in through the browser (OAuth) and each agent
 # keeps its own token, so nothing secret passes through this repo or 1Password.
-# Claude Code already reaches https://mcp.figma.com/mcp signed in via the
-# synced claude.ai Figma connector (and design@synced is disabled in
-# config/claude/settings.json), so Claude Code isn't registered here. First
-# sign-in per machine is still a manual step in each agent.
+# Figma's DCR endpoint (https://api.figma.com/v1/oauth/mcp/register) restricts
+# registration to allowlisted clients, so this script only registers Codex,
+# Gemini CLI and Cursor. Claude Code already reaches https://mcp.figma.com/mcp
+# signed in via the synced claude.ai Figma connector (and design@synced is
+# disabled in config/claude/settings.json). Unlisted clients (T3 Code, Grok,
+# Antigravity, OpenCode) are left out so they don't carry broken OAuth entries.
+# First sign-in per machine is still a manual step in each agent.
 URL="https://mcp.figma.com/mcp"
 
 log_heading "Registering the Figma MCP server..."
@@ -104,33 +107,6 @@ PY
   fi
 fi
 
-if agent_installed grok; then
-  if [[ $(grok mcp list 2>/dev/null) != *"figma: $URL"* ]]; then
-    grok mcp remove --scope user figma >/dev/null 2>&1 || true
-    grok mcp add --scope user figma "$URL" >/dev/null 2>&1
-    log_item "Registered with Grok (sign in with: grok mcp login figma)"
-  else
-    log_item "Grok already has figma MCP"
-  fi
-fi
-
-if agent_installed agy; then
-  mcp_config="$HOME/.gemini/config/mcp_config.json"
-  merge_json_entry "$mcp_config" mcpServers "{\"serverUrl\":\"$URL\"}"
-  log_item "Registered figma MCP in ~/.gemini/config/mcp_config.json"
-
-  t3_agy_dir="${T3CODE_HOME:-$HOME/.t3}/userdata/providers/antigravity"
-  if [[ -d $t3_agy_dir ]]; then
-    for profile in "$t3_agy_dir"/*; do
-      [[ -d $profile/config ]] || continue
-      target="$profile/config/mcp_config.json"
-      if [[ ! -e $target || -L $target ]]; then
-        ln -sfn "$mcp_config" "$target"
-      fi
-    done
-  fi
-fi
-
 if agent_installed gemini; then
   gemini_settings="$HOME/.gemini/settings.json"
   if ! jq -e --arg url "$URL" \
@@ -141,12 +117,6 @@ if agent_installed gemini; then
   else
     log_item "Gemini CLI already has figma MCP"
   fi
-fi
-
-if agent_installed opencode; then
-  opencode_config="$HOME/.config/opencode/opencode.json"
-  merge_json_entry "$opencode_config" mcp "{\"type\":\"remote\",\"url\":\"$URL\"}"
-  log_item "Registered figma MCP in ~/.config/opencode/opencode.json (sign in with: opencode mcp auth figma)"
 fi
 
 if agent_installed cursor; then
