@@ -27,16 +27,20 @@ state="${TMPDIR:-/tmp}/dotfiles-cheatsheet"
 
 if [[ ${1:-} == "--close" ]]; then
   rm -f "$state"
-  target=${AEROSPACE_FOCUSED_WORKSPACE:-}
+  target=${AEROSPACE_FOCUSED_WORKSPACE:-$(aerospace list-workspaces --focused 2>/dev/null || true)}
+  moved=0
   if [[ -n $target ]]; then
-    for id in $(aerospace list-windows --monitor all --app-bundle-id com.mitchellh.ghostty \
-      --format '%{window-id}|%{window-title}' 2>/dev/null |
-      sed -En 's/^([0-9]+)\|Cheatsheet( - .*)?$/\1/p'); do
-      aerospace move-node-to-workspace --window-id "$id" "$target" || true
-    done
+    while IFS='|' read -r id ws title; do
+      [[ -n $id && ($title == "Cheatsheet" || $title == "Cheatsheet - "*) ]] || continue
+      if [[ $ws != "$target" ]]; then
+        aerospace move-node-to-workspace --window-id "$id" "$target" || true
+        moved=1
+      fi
+    done < <(aerospace list-windows --monitor all --app-bundle-id com.mitchellh.ghostty \
+      --format '%{window-id}|%{workspace}|%{window-title}' 2>/dev/null || true)
   fi
   pkill -f "^${pager[*]}\$" || exit 0
-  [[ -n $target ]] || exit 0
+  (( moved )) || exit 0
 
   # On an empty workspace, nothing takes focus from the closed window, so macOS
   # gives it to some other app and AeroSpace follows it to its workspace. For a

@@ -14,12 +14,12 @@ IFS=$'\t' read -r WINDOW_WS WINDOW_APP WINDOW_TITLE < <(
   aerospace list-windows --focused --format $'%{workspace}\t%{app-bundle-id}\t%{window-title}' 2>/dev/null | head -1
 )
 
-if [[ -f ${TMPDIR:-/tmp}/dotfiles-cheatsheet && -n $WINDOW_APP ]] &&
-  ! [[ $WINDOW_APP == "com.mitchellh.ghostty" && ($WINDOW_TITLE == "Cheatsheet" || $WINDOW_TITLE == "Cheatsheet - "*) ]]; then
-  "$HOME/.config/dotfiles/cheatsheet.sh" --close >/dev/null 2>&1 &
+if [[ -n $WINDOW_WS && $WINDOW_WS != "$CURRENT_WS" ]]; then
+  aerospace workspace "$WINDOW_WS"
+  CURRENT_WS=$WINDOW_WS
 fi
 
-[[ -z $WINDOW_WS ]] && exit 0
-[[ $WINDOW_WS == "$CURRENT_WS" ]] && exit 0
-
-aerospace workspace "$WINDOW_WS"
+if [[ -f ${TMPDIR:-/tmp}/dotfiles-cheatsheet && -n $WINDOW_APP ]] &&
+  ! [[ $WINDOW_APP == "com.mitchellh.ghostty" && ($WINDOW_TITLE == "Cheatsheet" || $WINDOW_TITLE == "Cheatsheet - "*) ]]; then
+  AEROSPACE_FOCUSED_WORKSPACE="$CURRENT_WS" "$HOME/.config/dotfiles/cheatsheet.sh" --close >/dev/null 2>&1 &
+fi
