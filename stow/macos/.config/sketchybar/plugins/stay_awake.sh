@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Show an indicator while something is holding the machine awake — either the
-# workhours LaunchAgents or a manual `caffeinate`.
+# Show an indicator while a manual `caffeinate` is holding the machine awake.
 # Omarchy parity: Quattro's "stay awake" manual-state indicator.
 set -u
 

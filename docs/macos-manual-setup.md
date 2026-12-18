@@ -641,7 +641,7 @@ dotfiles doctor
 ```
 
 It checks everything the README's `dotfiles doctor` row lists, from Tailscale
-SSH and the firewall to the LaunchAgents (work hours on laptops only) and
+SSH and the firewall to the LaunchAgents, power settings, and
 Screen Sharing (off on every Mac). Anything wrong
 comes with the command that fixes it. `dotfiles update` and the daily run end
 with it too; run it again whenever something seems off.

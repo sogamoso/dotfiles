@@ -69,13 +69,8 @@ doctor_section_agents() {
   doctor_agent_loaded com.sogamoso.herdr-core
   local label
   for label in com.sogamoso.workhours.caffeinate-watch com.sogamoso.workhours.caffeinate-run com.sogamoso.workhours.sleep-if-idle; do
-    if (( desktop )); then
-      doctor_agent_disabled "$label"
-    elif [[ $label == *caffeinate-run ]]; then
-      # The watcher starts and kills this one, so any exit status is normal
-      doctor_agent_loaded "$label" any
-    else
-      doctor_agent_loaded "$label"
+    if launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1; then
+      bad "$label is retired but still loaded" "dotfiles reload"
     fi
   done
 
@@ -403,6 +398,77 @@ print("none" if not found else all(b"degr.saver" in c for c in found))
     ok "degr"
   else
     bad "Not degr on every display" "System Settings → Wallpaper → Screen Saver → degr"
+  fi
+
+  local idle_time ask_pw pw_delay
+  idle_time=$(defaults -currentHost read com.apple.screensaver idleTime 2>/dev/null || true)
+  ask_pw=$(defaults read com.apple.screensaver askForPassword 2>/dev/null || true)
+  pw_delay=$(defaults read com.apple.screensaver askForPasswordDelay 2>/dev/null || true)
+  if [[ $idle_time == "300" && $ask_pw == "1" && $pw_delay == "0" ]]; then
+    ok "Idle 5 min, immediate lock"
+  else
+    bad "Screensaver idle/lock settings drifted (idleTime=${idle_time:-?}, askForPassword=${ask_pw:-?}, delay=${pw_delay:-?})" \
+      "bash $DOTFILES/install/macos/preferences.sh"
+  fi
+
+}
+
+doctor_section_power() {
+  echo "==> Power"
+  local pmset_custom ac_pmset sleep_ac disksleep_ac displaysleep_ac
+  pmset_custom=$(pmset -g custom 2>/dev/null || true)
+  ac_pmset=$(awk '
+    /^AC Power:/ { in_ac=1; next }
+    /^[^[:space:]]/ { in_ac=0 }
+    in_ac { print }
+  ' <<<"$pmset_custom")
+
+  sleep_ac=$(awk '$1 == "sleep" && NF == 2 { print $2; exit }' <<<"$ac_pmset")
+  disksleep_ac=$(awk '$1 == "disksleep" && NF == 2 { print $2; exit }' <<<"$ac_pmset")
+  displaysleep_ac=$(awk '$1 == "displaysleep" && NF == 2 { print $2; exit }' <<<"$ac_pmset")
+
+  if [[ $sleep_ac == "0" && $disksleep_ac == "0" ]]; then
+    ok "AC sleep disabled (sleep 0, disksleep 0)"
+  else
+    local fix="sudo pmset -c sleep 0 disksleep 0"
+    (( desktop )) && fix="sudo pmset -a sleep 0 disksleep 0 autorestart 1"
+    bad "AC sleep is sleep=${sleep_ac:-?}, disksleep=${disksleep_ac:-?} (expected 0, 0)" "$fix"
+  fi
+
+  if [[ $displaysleep_ac == "30" ]]; then
+    ok "Display sleep after 30 min"
+  else
+    bad "Display sleep on AC is ${displaysleep_ac:-?} min (expected 30)" "sudo pmset -a displaysleep 30"
+  fi
+
+  if (( desktop )); then
+    local autorestart_ac
+    autorestart_ac=$(awk '$1 == "autorestart" && NF == 2 { print $2; exit }' <<<"$ac_pmset")
+    if [[ $autorestart_ac == "1" ]]; then
+      ok "Auto-restart after power failure enabled"
+    else
+      bad "Auto-restart after power failure is ${autorestart_ac:-off}" "sudo pmset -a autorestart 1"
+    fi
+  else
+    local batt_pmset sleep_batt sched
+    batt_pmset=$(awk '
+      /^Battery Power:/ { in_batt=1; next }
+      /^[^[:space:]]/ { in_batt=0 }
+      in_batt { print }
+    ' <<<"$pmset_custom")
+    sleep_batt=$(awk '$1 == "sleep" && NF == 2 { print $2; exit }' <<<"$batt_pmset")
+    if [[ $sleep_batt == "0" ]]; then
+      bad "Battery sleep is disabled (sleep 0)" "sudo pmset -b sleep 1"
+    else
+      ok "Battery sleep enabled (sleep ${sleep_batt:-default})"
+    fi
+
+    sched=$(pmset -g sched 2>/dev/null || true)
+    if [[ $sched == *"wakeorpoweron"* ]]; then
+      bad "Old repeating wakeorpoweron schedule still active" "sudo pmset repeat cancel"
+    else
+      ok "No repeating wake schedule"
+    fi
   fi
 
 }

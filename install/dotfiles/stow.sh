@@ -40,10 +40,7 @@ case "$(uname -s)" in
       "$HOME/.config/tmux/tmux.conf" \
       "$HOME/.config/starship.toml" \
       "$HOME/.config/ghostty/config" \
-      "$HOME/.config/zed/settings.json" \
-      "$HOME/Library/LaunchAgents/com.sogamoso.workhours.caffeinate-run.plist" \
-      "$HOME/Library/LaunchAgents/com.sogamoso.workhours.caffeinate-watch.plist" \
-      "$HOME/Library/LaunchAgents/com.sogamoso.workhours.sleep-if-idle.plist"
+      "$HOME/.config/zed/settings.json"
     ;;
   Linux)
     # Omarchy seeds this as a real file from /etc/skel.

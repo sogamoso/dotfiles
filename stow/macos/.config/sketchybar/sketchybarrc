@@ -163,7 +163,7 @@ sketchybar --add item mic right \
     script="$PLUGIN_DIR/mic.sh" \
   --subscribe mic dotfiles_mic_change
 
-# Stay awake — drawn while a caffeinate assertion is held (workhours or manual)
+# Stay awake — drawn while a manual caffeinate assertion is held
 sketchybar --add item stay_awake right \
   --set stay_awake \
     icon="󰅶" \

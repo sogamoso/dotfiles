@@ -128,7 +128,10 @@ cmd_reload() {
   # value added to it (such as the Vercel telemetry opt-out) would otherwise
   # wait for the next restart. Apps already open keep their old environment.
   if (( IS_DARWIN )); then
-    launchctl bootout "gui/$(id -u)/com.sogamoso.uidotsh-token" 2>/dev/null || true
+    local label
+    for label in com.sogamoso.uidotsh-token com.sogamoso.workhours.caffeinate-run com.sogamoso.workhours.caffeinate-watch com.sogamoso.workhours.sleep-if-idle; do
+      launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+    done
     launchctl unsetenv UIDOTSH_TOKEN 2>/dev/null || true
     if [[ -f "$HOME/Library/LaunchAgents/com.sogamoso.session-env.plist" ]] &&
       ! launchctl print "gui/$(id -u)/com.sogamoso.session-env" >/dev/null 2>&1; then

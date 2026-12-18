@@ -2,9 +2,8 @@
 # Sourced by dotfiles — doctor helpers and section runner.
 
 # Things that broke silently before: Tailscale signed out, Remote Login on,
-# mosh-server blocked after an upgrade, the work-hours agents loaded on the Mac
-# mini, sleep-if-idle crashing on every run. Each check names its fix, and the
-# exit status says whether anything failed.
+# mosh-server blocked after an upgrade, power sleep drifted on AC. Each check
+# names its fix, and the exit status says whether anything failed.
 TAILSCALE_LOGIN="sebastian@sogamo.so"
 # The Mac mini's Tailscale name; Rex's server joins as a node of its own, named
 # after it with -rex
@@ -140,24 +139,12 @@ doctor_agent_loaded() {
   fi
 }
 
-doctor_agent_disabled() {
-  local label=$1
-  if launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1; then
-    bad "$label is loaded but shouldn't run on this Mac" \
-      "launchctl bootout gui/$(id -u)/$label && launchctl disable gui/$(id -u)/$label"
-  elif [[ "$(launchctl print-disabled "gui/$(id -u)")" != *"\"$label\" => disabled"* ]]; then
-    bad "$label isn't disabled, so it loads at the next login" "launchctl disable gui/$(id -u)/$label"
-  else
-    ok "$label disabled"
-  fi
-}
-
 source "$DOTFILES/lib/dotfiles/doctor-common.sh"
 if (( IS_DARWIN )); then
   source "$DOTFILES/lib/dotfiles/doctor-macos.sh"
 fi
 
-DOCTOR_SECTIONS_DARWIN=(fly resend fizzy vercel op mcp privacy tailscale ssh firewall agents coding-agents agent-usage skills herdr herdr-app rex raycast wabi hark cue t3-code stow onepassword hotkeys screensaver pwas aerospace app-path login-items git-signing gh mail screen-sharing languagetool cleanshot superwhisper btop claude grok codex antigravity homebrew)
+DOCTOR_SECTIONS_DARWIN=(fly resend fizzy vercel op mcp privacy tailscale ssh firewall agents coding-agents agent-usage skills herdr herdr-app rex raycast wabi hark cue t3-code stow onepassword hotkeys screensaver power pwas aerospace app-path login-items git-signing gh mail screen-sharing languagetool cleanshot superwhisper btop claude grok codex antigravity homebrew)
 DOCTOR_SECTIONS_LINUX=(fly resend fizzy vercel op mcp privacy tailscale coding-agents skills herdr t3-code stow git-signing gh claude grok codex antigravity)
 
 doctor_available_sections() {
@@ -221,7 +208,7 @@ cmd_doctor() {
   else
     for s in "${sections[@]}"; do
       case $s in
-        agents|languagetool) need_host=1 ;;
+        languagetool|power) need_host=1 ;;
       esac
     done
   fi

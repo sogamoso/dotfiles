@@ -180,7 +180,7 @@ The macOS setup (`install/macos/all.sh`) runs these scripts in order:
 | `onepassword.sh` | Opens 1Password for sign-in and SSH agent setup |
 | `../dotfiles/stow.sh` | Stows the cross-platform packages plus `zsh` and `macos` into `$HOME` |
 | `~/.config/dotfiles/firewall.sh` | Lets the current `tailscaled` and `mosh-server` through the macOS firewall and restarts a `tailscaled` left on an old binary. Upgrades re-block them, so `--install` adds a root LaunchDaemon (`com.sogamoso.firewall-sync`) that does this after every Homebrew upgrade, running a root-owned copy from `/usr/local/libexec/dotfiles`. A daily user-level `--check` (`com.sogamoso.firewall-check`) notifies if that ever fails |
-| `preferences.sh` | macOS system defaults: dark mode, scrolling not natural, 24-hour clock, key repeat, the system keyboard shortcuts, an auto-hidden menu bar with trimmed controls, an emptied Dock on the right that auto-hides, a screen saver after 5 minutes with an immediate password, display sleep after 30. Laptops wake at 08:00 on weekdays and get the work-hours agents (kept awake during work hours, put to sleep at 19:00 on weekdays if idle); the Mac mini never sleeps and restarts after a power failure. It quits and reopens CleanShot, LanguageTool and Superwhisper to write their settings (Superwhisper also gets Filesync, so modes and vocabulary follow the license between Macs), then loads the LaunchAgents |
+| `preferences.sh` | macOS system defaults: dark mode, scrolling not natural, 24-hour clock, key repeat, the system keyboard shortcuts, an auto-hidden menu bar with trimmed controls, an emptied Dock on the right that auto-hides, a screen saver after 5 minutes with an immediate password, display sleep after 30. Laptops stay awake on AC power (lid open, or clamshell with an external display) while keeping normal battery sleep; the Mac mini never sleeps and restarts after a power failure. It quits and reopens CleanShot, LanguageTool and Superwhisper to write their settings (Superwhisper also gets Filesync, so modes and vocabulary follow the license between Macs), then loads the LaunchAgents |
 | `pwas.sh` | Opens the Chrome PWAs not yet installed, listed in `install/lib/pwas.sh` (Audible, Gmail, Google Calendar, Grok, X) |
 | `mailto.sh` | Builds the Gmail `mailto:` handler and sets it as the system default |
 | `sketchybar.sh` | Configures SketchyBar status bar |
@@ -226,7 +226,7 @@ Move the pointer to the top edge to reveal the macOS menu bar. SketchyBar hides 
 | Battery | Charge, plus time remaining under 20%; click opens Battery settings, right-click toggles the percentage | While discharging or charging |
 | Mic | Microphone is muted; click toggles | While muted |
 | Timers | A Raycast timer is running or ringing, with the count when there are several; click opens Manage Timers | While one runs |
-| Stay awake | A caffeinate assertion is held (workhours or manual) | While held |
+| Stay awake | A manual caffeinate assertion is held | While held |
 | Agents | Usage for every agent Omarchy's own collectors cover, run from a pinned Omarchy checkout (Claude Code, Codex, Cursor and Grok here), plus Gemini CLI (signed in with Google; an API key shows with no meters); the icon turns red once any limit reaches 90%. Click shows what today's and the week's tokens add up to, then each agent's plan, limits, balance and time until reset; right-click starts Claude Code in `~/Work` with auto-approval, middle-click checks again | Always |
 | Dotfiles update | Commits behind origin; click runs `dotfiles update` | While behind |
 

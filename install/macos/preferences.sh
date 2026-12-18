@@ -225,16 +225,15 @@ if $is_mac_mini; then
   # Mac mini: never sleep (desktop, always on AC), restart after power failure
   sudo pmset -a sleep 0 disksleep 0 autorestart 1
 else
-  # Mac laptop: wake at 8 AM weekdays (no forced 7 PM sleep — handled by idle-aware agent)
-  sudo pmset repeat wakeorpoweron MTWRF 08:00:00
+  # Mac laptop: stay awake on AC (lid open, or clamshell with an external display)
+  # while screensaver, immediate lock and displaysleep still run and battery keeps
+  # normal sleep. Clear any old repeating weekday wake schedule.
+  sudo pmset -c sleep 0 disksleep 0
+  sudo pmset repeat cancel
 fi
 
 killall Dock 2>/dev/null || true
 
-# Work hours agents run on laptops only; the Mac mini stays awake via pmset.
-# Stow puts the plists in ~/Library/LaunchAgents on every Mac and launchd loads
-# that folder at each login, so the Mac mini has to disable them outright:
-# launchctl disable persists, and launchd then skips them despite the plists.
 # Reload a LaunchAgent from its stowed plist. Enabled first, since bootstrap
 # refuses a disabled service. bootout can return before launchd has torn the
 # job down, and a bootstrap that lands in that window fails (often as "5:
@@ -250,17 +249,10 @@ reload_agent() {
   launchctl bootstrap "gui/$(id -u)" "$plist"
 }
 
-workhours_labels=(com.sogamoso.workhours.caffeinate-run com.sogamoso.workhours.caffeinate-watch com.sogamoso.workhours.sleep-if-idle)
-if $is_mac_mini; then
-  for label in "${workhours_labels[@]}"; do
-    launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
-    launchctl disable "gui/$(id -u)/$label"
-  done
-else
-  for label in "${workhours_labels[@]}"; do
-    reload_agent "$label"
-  done
-fi
+# Drop the retired workhours agents, replaced by pmset -c sleep 0 on laptops
+for label in com.sogamoso.workhours.caffeinate-run com.sogamoso.workhours.caffeinate-watch com.sogamoso.workhours.sleep-if-idle; do
+  launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+done
 
 # Every Mac runs herdr's server from a LaunchAgent of its own, in this login
 # session so its panes can reach the keychain (see herdr-server.sh); herdr's
