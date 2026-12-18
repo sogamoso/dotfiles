@@ -5,9 +5,10 @@
 # mosh-server blocked after an upgrade, power sleep drifted on AC. Each check
 # names its fix, and the exit status says whether anything failed.
 TAILSCALE_LOGIN="sebastian@sogamo.so"
-# The Mac mini's Tailscale name; Rex's server joins as a node of its own, named
-# after it with -rex
-TAILSCALE_MINI="sogamoso-m4-mac-mini"
+# Always-on Macs whose Tailscale node keys shouldn't expire, plus each Mac's
+# optional Rex server node (checked only when present on the tailnet).
+TAILSCALE_ALWAYS_ON=(sogamoso-m4-mac-mini sogamoso-m5-pro-macbook sogamoso-m3-pro-macbook)
+TAILSCALE_ALWAYS_ON_REX=(sogamoso-m4-mac-mini-rex sebastians-m5-pro-macbook-rex sebastians-m3-pro-macbook-rex)
 DOCTOR_FAILED=0
 
 ok() { echo "  ✓ $1"; }

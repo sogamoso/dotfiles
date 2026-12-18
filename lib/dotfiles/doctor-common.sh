@@ -158,9 +158,10 @@ doctor_section_tailscale() {
   if ! command -v tailscale >/dev/null 2>&1; then
     bad "tailscale isn't installed" "dotfiles brew"
   else
-    local state login run_ssh
-    state=$(tailscale status --json 2>/dev/null | jq -r '.BackendState // empty')
-    login=$(tailscale status --json 2>/dev/null | jq -r '.User[(.Self.UserID|tostring)].LoginName // empty')
+    local ts_json state login run_ssh
+    ts_json=$(tailscale status --json 2>/dev/null || true)
+    state=$(jq -r '.BackendState // empty' <<<"$ts_json")
+    login=$(jq -r '.User[(.Self.UserID|tostring)].LoginName // empty' <<<"$ts_json")
     run_ssh=$(tailscale debug prefs 2>/dev/null | jq -r '.RunSSH // false')
     if [[ $state != "Running" ]]; then
       bad "Not connected (${state:-daemon not responding})" "tailscale up --ssh"
@@ -180,21 +181,22 @@ doctor_section_tailscale() {
         ok "tailscaled runs only as the root daemon"
       fi
     fi
-    # The mini runs agents with no one in front of it. An expired key drops it
-    # off the tailnet until someone signs in there, taking herdr's connection
-    # from the laptops and Rex from the phone with it. Only the admin console
-    # can turn expiry off, so every Mac checks the mini's nodes as peers.
+    # Always-on Macs run agents unattended. An expired node key drops a Mac off
+    # the tailnet until someone signs in interactively, breaking Tailscale SSH,
+    # herdr, and Rex. Only the admin console can turn expiry off, so every host
+    # checks all always-on nodes (and their optional Rex nodes) as peers.
     if [[ $state == "Running" ]]; then
-      local node expiry
-      for node in "$TAILSCALE_MINI" "$TAILSCALE_MINI-rex"; do
-        expiry=$(tailscale status --json 2>/dev/null | jq -r --arg node "$node" '
+      local node expiry required
+      for node in "${TAILSCALE_ALWAYS_ON[@]}" "${TAILSCALE_ALWAYS_ON_REX[@]}"; do
+        required=1
+        [[ $node == *-rex ]] && required=0
+        expiry=$(jq -r --arg node "$node" '
           [.Self, (.Peer // {} | .[])] | map(select((.DNSName // "") | startswith($node + ".")))
-          | if length == 0 then "missing" else (.[0].KeyExpiry // "off") end')
+          | if length == 0 then "missing" else (.[0].KeyExpiry // "off") end' <<<"$ts_json")
         case $expiry in
           off) ok "$node key expiry off" ;;
           missing)
-            # Rex's node exists only where Rex's server signed in
-            [[ $node == "$TAILSCALE_MINI" ]] && bad "$node isn't on the tailnet" "Sign in to Tailscale on the Mac mini"
+            (( required )) && bad "$node isn't on the tailnet" "Sign in to Tailscale on $node"
             ;;
           *) bad "$node key expires ${expiry%%T*}" \
             "https://login.tailscale.com/admin/machines → $node → ⋯ → Disable key expiry" ;;

@@ -7,9 +7,9 @@
 # a missed day on the next wake anyway. Doctor runs even when the update fails,
 # since a broken update is exactly when its checks matter, so no `set -e`.
 # Nothing here can answer a password prompt, so the update runs unattended:
-# Homebrew only installs new Brewfile entries and leaves upgrades to brew
-# autoupdate, which can prompt in a window. A step that still needs sudo fails
-# rather than waits, and the notification says to run `dotfiles brew`.
+# Homebrew only installs new Brewfile entries and leaves background upgrades to
+# brew autoupdate (without --sudo). A step that still needs sudo fails rather
+# than waits, and the notification says to run `dotfiles brew`.
 set -uo pipefail
 
 GROUP_ID="dotfiles-daily"

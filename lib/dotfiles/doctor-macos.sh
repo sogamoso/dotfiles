@@ -494,6 +494,15 @@ doctor_section_power() {
     fi
   fi
 
+  local auto_os_update
+  auto_os_update=$(defaults read /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstallMacOSUpdates 2>/dev/null || echo 0)
+  if [[ $auto_os_update == "0" ]]; then
+    ok "Automatic macOS update reboots off"
+  else
+    bad "Automatic macOS update installs are on (unattended reboots stall at FileVault)" \
+      "sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstallMacOSUpdates -bool false"
+  fi
+
 }
 
 doctor_section_pwas() {

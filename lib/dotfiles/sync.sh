@@ -67,8 +67,8 @@ cmd_brew() {
   # One cask failing (often one that needs sudo) shouldn't skip the firewall
   # and autoupdate steps below; report it at the end instead
   # Unattended (the daily agent), only install what's missing: upgrades are
-  # brew autoupdate's job, and it can ask for a password in a window, which a
-  # run with no terminal can't
+  # brew autoupdate's job at 04:00 (without --sudo, so neither run blocks on a
+  # password prompt; .pkg casks that need sudo upgrade on interactive `dotfiles brew`)
   local bundle_args=(--file="$DOTFILES/Brewfile")
   [[ -n ${DOTFILES_UNATTENDED:-} ]] && bundle_args+=(--no-upgrade)
   run brew bundle install "${bundle_args[@]}" || bundle_failed=1

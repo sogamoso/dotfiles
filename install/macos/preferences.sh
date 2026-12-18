@@ -232,6 +232,14 @@ else
   sudo pmset repeat cancel
 fi
 
+# Download macOS updates and install background security data automatically,
+# but leave OS update installs manual so an overnight reboot never strands an
+# unattended Mac at the pre-boot FileVault unlock screen.
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticDownload -bool true
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate ConfigDataInstall -bool true
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate CriticalUpdateInstall -bool true
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstallMacOSUpdates -bool false
+
 killall Dock 2>/dev/null || true
 
 # Reload a LaunchAgent from its stowed plist. Enabled first, since bootstrap
