@@ -30,6 +30,7 @@ MCP_OAUTH_SERVERS=(
   "figma|https://mcp.figma.com/mcp|claude_synced,only=codex+gemini+cursor"
   "posthog|https://mcp.posthog.com/mcp|claude_synced"
   "notion|https://mcp.notion.com/mcp|claude_synced"
+  "cloudflare|https://mcp.cloudflare.com/mcp|claude_synced"
   "wabi|https://app.getwabi.ai/api/v1/mcp|"
 )
 
@@ -198,14 +199,25 @@ PY
 
 mcp_link_t3_agy_config() {
   local mcp_config="$HOME/.gemini/config/mcp_config.json"
+  local oauth_tokens="$HOME/.gemini/antigravity-cli/mcp_oauth_tokens.json"
   local t3_agy_dir="${T3CODE_HOME:-$HOME/.t3}/userdata/providers/antigravity"
   [[ -d $t3_agy_dir ]] || return 0
   local profile target
   for profile in "$t3_agy_dir"/*; do
-    [[ -d $profile/config ]] || continue
-    target="$profile/config/mcp_config.json"
-    if [[ ! -e $target || -L $target ]]; then
-      ln -sfn "$mcp_config" "$target"
+    if [[ -d $profile/config ]]; then
+      target="$profile/config/mcp_config.json"
+      if [[ ! -e $target || -L $target ]]; then
+        ln -sfn "$mcp_config" "$target"
+      fi
+    fi
+    # T3 runs `agy acp` with its own app-data dir, separate from standalone
+    # `agy`'s `~/.gemini/antigravity-cli`. Symlinking the OAuth token store lets
+    # browser logins done via `/mcp` in `agy` carry straight into T3 threads.
+    if [[ -f $oauth_tokens && -d $profile/antigravity-acp ]]; then
+      target="$profile/antigravity-acp/mcp_oauth_tokens.json"
+      if [[ ! -e $target || -L $target ]]; then
+        ln -sfn "$oauth_tokens" "$target"
+      fi
     fi
   done
 }
