@@ -62,7 +62,6 @@
   "agentFeedback": {
     "mode": "on-request"
   },
-  "linkedEnvironmentsEnabled": true,
   "enableDeviceSupport": true,
   "enableAgentDeviceAccess": true,
   "sidebarAutoSettleAfterDays": 30,

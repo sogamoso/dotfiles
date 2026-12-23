@@ -50,6 +50,7 @@ if os.path.exists(target_path):
 # Keys whose built-in T3 default is omitted by T3's serializer on save.
 DEFAULT_OMITTED = {
     "ghqCloneLayout": False,
+    "promptSuggestionsEnabled": True,
 }
 
 # Dict keys merged one level deep so host-local entries survive reloads.
