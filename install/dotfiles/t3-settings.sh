@@ -49,6 +49,7 @@ if os.path.exists(target_path):
 
 # Keys whose built-in T3 default is omitted by T3's serializer on save.
 DEFAULT_OMITTED = {
+    "defaultRuntimeMode": "full-access",
     "ghqCloneLayout": False,
     "promptSuggestionsEnabled": True,
 }
