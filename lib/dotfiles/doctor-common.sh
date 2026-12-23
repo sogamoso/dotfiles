@@ -570,7 +570,11 @@ doctor_section_git_signing() {
   if [[ ! -f $sign_key || -L $sign_key ]]; then
     bad "Per-machine signing key $sign_key is missing" "dotfiles reload"
   else
-    sign_perms=$(stat -f %Lp "$sign_key" 2>/dev/null || true)
+    if (( IS_DARWIN )); then
+      sign_perms=$(stat -f '%Lp' "$sign_key" 2>/dev/null || true)
+    else
+      sign_perms=$(stat -c '%a' "$sign_key" 2>/dev/null || true)
+    fi
     if [[ $sign_perms == "600" ]]; then
       ok "Signing key present (0600)"
     else
