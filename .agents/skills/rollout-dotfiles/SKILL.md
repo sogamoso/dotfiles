@@ -1,6 +1,6 @@
 ---
 name: rollout-dotfiles
-description: Finalize a dotfiles change and roll it out across your machines (Macs today, Omarchy hosts once added) over Tailscale SSH with full verification. Use when asked to roll out or sync dotfiles across machines, Macs, laptops, or Omarchy, check fresh-machine or Omarchy impact on a dotfiles change, or finish and verify a dotfiles update on every host.
+description: Finalize a dotfiles change and roll it out across your machines (Macs and Omarchy Linux hosts) over Tailscale SSH with full verification. Use when asked to roll out or sync dotfiles across machines, Macs, laptops, or Omarchy, check fresh-machine or Omarchy impact on a dotfiles change, or finish and verify a dotfiles update on every host.
 ---
 
 # Roll out dotfiles across machines
@@ -25,7 +25,7 @@ Verify a dotfiles change against every repo invariant, land it on `main`, and co
    - Fast-forward `~/Work/sogamoso/dotfiles` with `git fetch -q && git merge --ff-only @{u}`. If a host has uncommitted changes blocking fast-forward, stop on that host and report it instead of stashing or resetting.
    - Run `dotfiles stow` (or `bash install/dotfiles/stow.sh`) if any file under `stow/` changed.
    - Run only the targeted install script(s) touched by the change (for example `bash install/dotfiles/antigravity.sh` or `bash install/dotfiles/codex.sh`), or `dotfiles reload` on macOS when a broader reload is needed.
-   - Run the relevant `dotfiles doctor` section(s) on each macOS host (and platform checks on Linux hosts once configured) and read the output.
+   - Run the relevant `dotfiles doctor` section(s) on every host (macOS and Omarchy Linux) and read the output.
 5. **Report a host table.** Show one row per target host with OS, commit SHA, applied steps, and verification result, plus any unreachable host or remaining manual step.
 
 ## Completion criterion
