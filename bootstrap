@@ -17,8 +17,8 @@ if [[ "$(uname -s)" == "Linux" ]] &&
   exit 1
 fi
 
-# Cache sudo credentials upfront: some casks need them. On Omarchy the step
-# that needs root (T3 Code) asks when it gets there.
+# Cache sudo credentials upfront: some casks need them. On Omarchy the steps
+# that need root (Codex's managed hooks, T3 Code) ask when they get there.
 if [[ "$(uname -s)" == "Darwin" ]]; then
   sudo true
   log_success "Granted"

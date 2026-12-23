@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sourced by install/macos/codex-managed-hooks.sh and `dotfiles doctor` — never
+# Sourced by install/dotfiles/codex-managed-hooks.sh and `dotfiles doctor` — never
 # run directly.
 
 # Codex trusts a hook from ~/.codex/hooks.json by a hash of its definition and
@@ -12,7 +12,8 @@ CODEX_MANAGED_HOOKS_FILE="/etc/codex/hooks.json"
 
 # The commands match what Rex and herdr write to ~/.codex/hooks.json, apart
 # from herdr's script path, which goes through $HOME here since the file serves
-# every account on the Mac. Each one no-ops when its tool is missing.
+# every account on the machine. Rex is macOS only, so on Omarchy
+# its hook is one of those no-ops. Each one no-ops when its tool is missing.
 codex_managed_hooks() {
   cat <<'JSON'
 {

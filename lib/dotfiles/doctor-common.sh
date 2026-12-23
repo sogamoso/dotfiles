@@ -728,23 +728,23 @@ sys.exit(0 if isinstance(entry, dict) and entry.get("enabled", True) else 1)
 ' "$codex_config" 2>/dev/null; then
       bad "Codex has upstream's pstack next to pstack-codex: skills load twice, unasked" "bash $DOTFILES/install/dotfiles/agents-retired.sh"
     fi
+    # Rex's and herdr's hooks run from the system file, where Codex trusts them
+    # by policy, so their upgrades can't leave them stale and silently off.
+    source "$DOTFILES/install/lib/codex-managed-hooks.sh"
+    if [[ "$(codex_managed_hooks)" == "$(cat "$CODEX_MANAGED_HOOKS_FILE" 2>/dev/null)" ]]; then
+      ok "Rex and herdr hooks are managed in $CODEX_MANAGED_HOOKS_FILE"
+    else
+      bad "$CODEX_MANAGED_HOOKS_FILE is missing or out of date, so Rex's and herdr's Codex hooks can go stale" \
+        "bash $DOTFILES/install/dotfiles/codex-managed-hooks.sh"
+    fi
+    local dup_hooks
+    if dup_hooks=$(codex_user_copy_hooks); then
+      bad "~/.codex/hooks.json also carries $dup_hooks hook(s) beside $CODEX_MANAGED_HOOKS_FILE (don't approve in /hooks, drop the duplicate)" \
+        "bash $DOTFILES/install/dotfiles/codex-managed-hooks.sh"
+    else
+      ok "No duplicate Rex or herdr hooks in ~/.codex/hooks.json"
+    fi
     if (( IS_DARWIN )); then
-      # Rex's and herdr's hooks run from the system file, where Codex trusts them
-      # by policy, so their upgrades can't leave them stale and silently off.
-      source "$DOTFILES/install/lib/codex-managed-hooks.sh"
-      if [[ "$(codex_managed_hooks)" == "$(cat "$CODEX_MANAGED_HOOKS_FILE" 2>/dev/null)" ]]; then
-        ok "Rex and herdr hooks are managed in $CODEX_MANAGED_HOOKS_FILE"
-      else
-        bad "$CODEX_MANAGED_HOOKS_FILE is missing or out of date, so Rex's and herdr's Codex hooks can go stale" \
-          "bash $DOTFILES/install/macos/codex-managed-hooks.sh"
-      fi
-      local dup_hooks
-      if dup_hooks=$(codex_user_copy_hooks); then
-        bad "~/.codex/hooks.json also carries $dup_hooks hook(s) beside $CODEX_MANAGED_HOOKS_FILE (don't approve in /hooks, drop the duplicate)" \
-          "bash $DOTFILES/install/macos/codex-managed-hooks.sh"
-      else
-        ok "No duplicate Rex or herdr hooks in ~/.codex/hooks.json"
-      fi
       if [[ "$(launchctl getenv VERCEL_PLUGIN_TELEMETRY)" == "off" ]]; then
         ok "Vercel plugin telemetry is off for apps opened from the Dock"
       else

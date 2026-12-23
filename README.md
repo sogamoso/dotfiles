@@ -154,6 +154,7 @@ The dotfiles setup (`install/dotfiles/all.sh`) runs these scripts in order:
 | `skills.sh` | Installs the agent skills, as plugins where a source is packaged for them and linked into `~/.claude/skills` and `~/.codex/skills` otherwise — see [Skills](#skills) |
 | `herdr-plugins.sh` | Installs the pinned third-party herdr plugins and links the ones in `herdr-plugins/` — see [herdr plugins](#herdr-plugins) |
 | `herdr-integrations.sh` | Installs herdr's integrations for Claude Code, Codex, Cursor and Grok, so a restart resumes their conversations; `dotfiles agent integrate` runs it for the agents mise just installed — see [herdr plugins](#herdr-plugins) |
+| `codex-managed-hooks.sh` | Writes Rex's and herdr's Codex hooks to the root-owned `/etc/codex/hooks.json`, where Codex trusts them by policy rather than by a hash their upgrades invalidate, and drops their copies from `~/.codex/hooks.json`. Rex's hook no-ops on Omarchy. Asks for sudo |
 | `t3-code.sh` | Installs [T3 Code](#t3-code) the way Omarchy does, plus its standalone `t3` CLI and background service on every host |
 | `herdr-machines.sh` | Saves the other hosts (`mini`, `m5`, `m3`, and `xps`) as herdr machines on every host, so their workspaces and agents show in the same herdr window, and in the Herdr app's core too where the app is installed, so its sidebar shows them as well |
 

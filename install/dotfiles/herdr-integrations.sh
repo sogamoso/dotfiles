@@ -50,7 +50,7 @@ for agent in "${agents[@]}"; do
     fi
     rm -rf "$scratch"
   elif herdr integration install "$agent" >/dev/null 2>&1; then
-    # On macOS Codex runs herdr's hook from /etc/codex/hooks.json instead,
+    # Codex runs herdr's hook from /etc/codex/hooks.json instead,
     # managed and so never stale (see install/lib/codex-managed-hooks.sh).
     if [[ $agent == "codex" && -f /etc/codex/hooks.json ]]; then
       source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/codex-managed-hooks.sh"

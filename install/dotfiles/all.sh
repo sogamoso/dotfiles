@@ -26,5 +26,8 @@ bash "$DIR/mcp.sh"
 bash "$DIR/herdr-plugins.sh"
 bash "$DIR/herdr-integrations.sh"
 bash "$DIR/herdr-machines.sh"
-# Last: on Omarchy it runs Omarchy's T3 Code installer, which asks for sudo
+# Both ask for sudo on Omarchy, which bootstrap doesn't cache there: the
+# managed hooks write /etc/codex, and T3 Code runs Omarchy's installer. After
+# herdr-integrations, so the managed file replaces the copy herdr just wrote.
+bash "$DIR/codex-managed-hooks.sh"
 bash "$DIR/t3-code.sh"
