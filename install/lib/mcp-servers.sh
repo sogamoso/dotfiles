@@ -43,7 +43,7 @@ MCP_LOCAL_SERVERS=(
 
 # Retired MCP servers pruned from every supported harness on `dotfiles reload`
 # and flagged by `dotfiles doctor mcp`. `github`, `vercel`, and `fizzy` were
-# replaced by installed CLIs listed in stow/agents/.config/agents/AGENTS.md;
+# replaced by installed CLIs listed in stow/agents/.agents/AGENTS.md;
 # `uidotsh` was retired when the ui.sh subscription ended (offline skills live
 # in sogamoso/uidotsh-archive/local/).
 MCP_RETIRED_SERVERS=(github vercel fizzy uidotsh)

@@ -20,13 +20,13 @@ mkdir -p "$HOME/.ssh"
 # two agents, so skills.sh links them and handles what ui.sh leaves behind. The
 # herdr worktree plugin writes its example config on first use.
 take_ownership \
-  "$HOME/.config/agents/AGENTS.md" \
+  "$HOME/.agents/AGENTS.md" \
   "$HOME/.claude/CLAUDE.md" \
   "$HOME/.claude/keybindings.json" \
   "$HOME/.codex/AGENTS.md" \
   "$HOME/.grok/AGENTS.md" \
   "$HOME/.gemini/GEMINI.md" \
-  "$HOME/.gemini/config/rules/AGENTS.md" \
+  "$HOME/.gemini/config/AGENTS.md" \
   "$HOME/.config/opencode/AGENTS.md" \
   "$HOME/.config/herdr/plugins/config/worktree/config.json" \
   "$HOME/.config/mise/config.toml"
@@ -46,6 +46,15 @@ case "$(uname -s)" in
     # Omarchy seeds this as a real file from /etc/skel.
     # omarchy-reinstall-configs restores the original if you ever want it back.
     take_ownership "$HOME/.config/hypr/bindings.lua"
+    # `omarchy agent instructions` links each harness to ~/.agents/AGENTS.md
+    # by absolute path, which stow won't replace. Ours end at the same file,
+    # and Omarchy leaves a link that does alone, so this clears them once.
+    for link in "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md" "$HOME/.grok/AGENTS.md" \
+      "$HOME/.config/opencode/AGENTS.md" "$HOME/.gemini/config/AGENTS.md"; do
+      if [[ -L $link && $(readlink "$link") == "$HOME/.agents/AGENTS.md" ]]; then
+        rm "$link"
+      fi
+    done
     ;;
 esac
 

@@ -1,8 +1,8 @@
 # Global instructions
 
-Shared instructions live in `~/.config/agents/AGENTS.md`. Claude Code loads it through
-`~/.claude/CLAUDE.md`; `~/.codex/AGENTS.md`, `~/.grok/AGENTS.md`, `~/.gemini/GEMINI.md`,
-`~/.gemini/config/rules/AGENTS.md`, and `~/.config/opencode/AGENTS.md` symlink to it.
+Shared instructions live in `~/.agents/AGENTS.md`, Omarchy's path for them.
+`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.grok/AGENTS.md`, `~/.gemini/GEMINI.md`,
+`~/.gemini/config/AGENTS.md`, and `~/.config/opencode/AGENTS.md` symlink to it.
 Keep the contents agent neutral.
 
 ## Direct feedback and consistency

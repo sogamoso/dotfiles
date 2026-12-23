@@ -251,6 +251,24 @@ doctor_section_coding_agents() {
     ok "Only mise installs the coding agents"
   fi
 
+  # One instructions file for every harness, at Omarchy's path. On Omarchy,
+  # `omarchy agent instructions` relinks any harness file that doesn't already
+  # end at it, so a stray copy here would be moved aside as .bak there.
+  local canonical="$HOME/.agents/AGENTS.md" link drifted=()
+  if [[ ! $canonical -ef "$DOTFILES/stow/agents/.agents/AGENTS.md" ]]; then
+    bad "~/.agents/AGENTS.md isn't the shared instructions in dotfiles" "dotfiles stow"
+  else
+    for link in .claude/CLAUDE.md .codex/AGENTS.md .grok/AGENTS.md .config/opencode/AGENTS.md \
+      .gemini/GEMINI.md .gemini/config/AGENTS.md; do
+      [[ "$HOME/$link" -ef $canonical ]] || drifted+=("~/$link")
+    done
+    if (( ${#drifted[@]} )); then
+      bad "Not linked to ~/.agents/AGENTS.md: ${drifted[*]}" "dotfiles stow"
+    else
+      ok "Every harness reads ~/.agents/AGENTS.md"
+    fi
+  fi
+
 }
 
 doctor_section_skills() {

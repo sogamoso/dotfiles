@@ -673,7 +673,7 @@ The Omarchy setup (`install/omarchy/all.sh`) runs these scripts in order:
 
 | Script | What it does |
 |--------|-------------|
-| `../dotfiles/stow.sh` | Stows the cross-platform packages plus `omarchy`, taking `~/.config/hypr/bindings.lua` over from `/etc/skel` |
+| `../dotfiles/stow.sh` | Stows the cross-platform packages plus `omarchy`, taking `~/.config/hypr/bindings.lua` over from `/etc/skel` and `~/.agents/AGENTS.md` over from Omarchy's placeholder |
 | `bashrc.sh` | Appends the personal supplement source to `.bashrc` |
 | `terminal.sh` | Makes Ghostty the default terminal, in place of Omarchy's foot, through `omarchy-default-terminal`, which installs it if missing and writes `~/.config/xdg-terminals.list` |
 | `herdr-keys.sh` | Adds the agent keys (`prefix + a`, `prefix + Shift + A`, `prefix + f`), the worktree plugin's `prefix + u` and the [pull request status](#pull-request-status) (its timer in the tab bar, the agent rows, `prefix + Shift + U`, `prefix + Shift + B`) to Omarchy's herdr config |
@@ -685,6 +685,7 @@ The Omarchy setup (`install/omarchy/all.sh`) runs these scripts in order:
 | Area | Approach |
 |---|---|
 | Keybindings | `~/.config/hypr/bindings.lua` — only the app deltas, via `o.rebind` / `o.bind` |
+| Agent instructions | `~/.agents/AGENTS.md`, Omarchy's path, on both OSes. Every harness file links to it, so `omarchy agent instructions` leaves them alone and links the harnesses we don't stow to the same rules |
 | Shell | `~/.config/bash/supplement.bash` plus per-tool aliases, sourced from Omarchy's own bashrc slot |
 | Theme | Stock `tokyo-night`; Omarchy already ships it and the colors match |
 | Terminal | Ghostty, as on macOS, instead of Omarchy's default foot. Set with Omarchy's own `omarchy-default-terminal`, so Super + Return and every other terminal launch follow it; its config is Omarchy's |
