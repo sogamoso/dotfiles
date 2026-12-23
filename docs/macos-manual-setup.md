@@ -467,7 +467,7 @@ System Settings → Notifications → **terminal-notifier** → enable **Allow N
    - **Remember key approval** → until 1Password quits
    - **Display key names when authorizing connections** → on. Only item titles are stored unencrypted, and seeing which key a prompt is for makes an unexpected request stand out.
    - **Generate SSH config file with bookmarked hosts** → on. 1Password writes `~/.ssh/1Password/config`, which the stowed `~/.ssh/config` includes.
-   - **Open SSH URLs with** → Ghostty
+   - **Open SSH URLs with** → Rex (or Terminal if 1Password doesn't list Rex)
 3. **Developer Integrations** → enable **Integrate with 1Password CLI** and **Integrate with MCP clients**. Leave **Integrate with 1Password SDKs** and **Provision OpenShell providers** off.
 4. **Watchtower** → enable **SSH keys** and **.env files**
 

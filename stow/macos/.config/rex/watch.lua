@@ -11,11 +11,12 @@ package.path = os.getenv("HOME") .. "/.config/rex/?.lua;" .. package.path
 local u = require("util")
 local threads = require("threads")
 
--- What Claude Code and Codex print when a limit stops them. A monthly spend
--- limit or cap doesn't reset on its own, so it isn't here.
+-- What Claude Code, Codex and Antigravity print when a limit stops them. A
+-- monthly spend limit or cap doesn't reset on its own, so it isn't here.
 local LIMIT = {
   "hit your usage limit", "hit your session limit", "hit your weekly limit",
-  "hit your fast limit", "usage limit reached",
+  "hit your fast limit", "usage limit reached", "quota limit reached",
+  "you have reached your",
 }
 local SELF_RESUMING = "continues automatically"
 local RETRY = 15 * 60
@@ -48,12 +49,28 @@ local function reset_time(provider_id)
   for _, l in ipairs(data and data.limits or {}) do
     if l.resetsAt and (best == nil or (l.percent or 0) > (best.percent or 0)) then best = l end
   end
-  return best and parse_time(best.resetsAt)
+  if best then return parse_time(best.resetsAt) end
+  if provider_id == "agy" then
+    local agy = u.sh("agy usage", { timeout = 20 })
+    local lowest_pct, reset_iso
+    if agy.ok then
+      for line in (agy.stdout or ""):gmatch("[^\n]+") do
+        local pct, iso = line:match("\t(%d+)%%\t(%d%d%d%d%-%d%d%-%d%dT[^\t]+)$")
+        local n = tonumber(pct)
+        if n and iso and (lowest_pct == nil or n < lowest_pct) then
+          lowest_pct, reset_iso = n, iso
+        end
+      end
+    end
+    return reset_iso and parse_time(reset_iso)
+  end
+  return nil
 end
 
 local function provider_id(app)
   app = (app or ""):gsub("%-code$", "")
   if app == "cursor-agent" then return "cursor" end
+  if app == "antigravity" or app == "antigravity-cli" then return "agy" end
   return app ~= "" and app or nil
 end
 

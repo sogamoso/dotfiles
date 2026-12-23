@@ -91,7 +91,19 @@ choose_agent() {
 # Asks for the rest of a new thread and starts it. $1 is a link, if one is
 # already known.
 new_thread() {
-  local link=${1:-} task where=here branch="" placeholder
+  local link=${1:-} task where=here branch="" placeholder target_dir="$PWD"
+  if ! git -C "$target_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1 && [[ -d $HOME/Work ]]; then
+    local repos="" d
+    while IFS= read -r d; do
+      d=${d%/.git}
+      repos+="${d#"$HOME/Work/"}:$d"$'\n'
+    done < <(find "$HOME/Work" -maxdepth 3 -name .git \( -type d -o -type f \) 2>/dev/null | sort)
+    if [[ -n $repos ]]; then
+      choose "Project" <<<"${repos}This directory ($target_dir):$target_dir"
+      target_dir=$REPLY
+    fi
+  fi
+
   choose_agent
   if [[ -z $link ]]; then
     ask "Link" "A GitHub or Linear issue or pull request (optional)"
@@ -100,8 +112,8 @@ new_thread() {
   ask "Task" "The agent's first prompt (blank to start without one)" "${link:+Work on $link}"
   task=$REPLY
 
-  if git -C "$PWD" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    choose "Where" <<<$'New worktree off origin/main:worktree\nThis checkout:here'
+  if git -C "$target_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    choose "Where" <<<$'New worktree off default branch:worktree\nThis checkout:here'
     where=$REPLY
     if [[ $where == "worktree" && ! $link =~ github\.com/[^/]+/[^/]+/pull/ ]]; then
       placeholder="Blank for $PROVIDER-<n>"
@@ -115,7 +127,7 @@ new_thread() {
 
   run "Starting the thread" dotfiles_new_agent "$(jq -nc --arg provider "$PROVIDER" \
     --arg model "$MODEL" --arg effort "$EFFORT" --argjson fast "$FAST" --arg link "$link" \
-    --arg task "$task" --arg where "$where" --arg branch "$branch" --arg dir "$PWD" \
+    --arg task "$task" --arg where "$where" --arg branch "$branch" --arg dir "$target_dir" \
     --arg client "${REX_THREAD_CLIENT:-}" '
     {provider: $provider, model: $model, effort: $effort, fast: $fast, link: $link,
      task: $task, where: $where, branch: $branch, dir: $dir, client: $client}

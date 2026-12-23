@@ -294,7 +294,7 @@ Each opens in a window of its own over whatever is on screen, whatever app has f
 | Hotkey | Action |
 |---|---|
 | `Option + Enter` | Open or focus Rex |
-| `Option + Grave` | Quick terminal: Ghostty's drop-down console, under Esc (toggle). A fresh console starts the default agent (`dotfiles agent`) in `~/Work`, as Omarchy's Quake console does; when the agent exits the console closes, and the next toggle starts another |
+| `Option + Grave` | Quick terminal: Rex's drop-down console over any app, under Esc (toggle) |
 | `Option + Shift + Enter` | New Chrome window |
 | `Option + Shift + N` | Neovim in a new Rex tab |
 | `Option + Shift + C` | Open Google Calendar |
@@ -424,12 +424,13 @@ The keys are herdr's: the same `Ctrl + Space` prefix and the same direct `Comman
 | `prefix + [` | Copy mode (`v` select, `y` copy) |
 | `prefix + c` | New tab |
 | `prefix + 1-9`, `Cmd + 1-9` | Switch tab |
-| `Cmd + Left/Right` | Previous / next tab (also `prefix + p / n`) |
+| `Cmd + Left/Right`, `Ctrl + Tab` / `Ctrl + Shift + Tab` | Previous / next tab (also `prefix + p / n`) |
 | `Cmd + Shift + Left/Right` | Move tab left / right |
 | `Cmd + Up/Down` | Previous / next session (`prefix + Shift + P/N`) |
-| `prefix + Shift + 1-9` | Switch to session 1–9 |
+| `prefix + Shift + 1-9`, `Ctrl + 1-9` | Switch to session 1–9 |
+| `F2` / `Shift + F2` | Rename tab / session |
 | `Option + Cmd + Up/Down` | Previous / next prompt |
-| `prefix + w / b` | Session picker / toggle sidebar |
+| `prefix + w / b`, `Cmd + B` | Session picker / toggle sidebar |
 | `prefix + Shift + F` | Float pane |
 | `prefix + /` | Filter tabs |
 | `prefix + ?` | Command palette |
@@ -506,7 +507,8 @@ In more detail: a new thread asks for the provider, model, effort and fast mode 
 | `prefix + k` | Continue a thread: fork it or hand it over |
 | `prefix + m` | Switch this agent's provider, in a new tab |
 | `prefix + l` | Link an issue or pull request to this thread |
-| `prefix + Shift + B` | Open the linked issue or pull request |
+| `prefix + Shift + U` | Open the linked issue or pull request in terminal-browser |
+| `prefix + Shift + B` | Open the linked issue or pull request in the default browser |
 | `prefix + g` | Go to an agent, from every session |
 | `prefix + o` | Go to the agent waiting on you |
 | `prefix + .` | Providers: sign-in, usage and limits |
@@ -516,13 +518,13 @@ In more detail: a new thread asks for the provider, model, effort and fast mode 
 
 The questions are [gum](https://github.com/charmbracelet/gum) menus, the same prompts Omarchy's scripts use, in a floating pane over the tab the key was pressed in: [`bin/thread`](stow/macos/.config/rex/bin/thread) asks, then runs the action with the answers as arguments. `Escape` closes the menu at any question. The actions themselves ask nothing, so the same thing can be scripted without the menu, as in `rex do dotfiles_new_agent provider=claude model=sonnet effort=low dir=$PWD`; reached from a key or the palette without its answers, an action opens its menu instead. The result, such as the new thread's session, opens in the app whose key opened the menu, or in this Mac's app when a script ran the action.
 
-Model and effort are passed as each CLI takes them (`--model` and `--effort` for Claude Code, `-m` and `model_reasoning_effort` for Codex), and Codex's models come from its own cache, so the list stays current. Fast mode is `fastMode` in Claude Code's settings and the `priority` service tier in Codex. Claude Code's own suggested next prompt is its `promptSuggestionEnabled` setting. Worktrees go where herdr and tmux put theirs, under `~/.herdr/worktrees`, and get the herdr worktrees plugin's setup: mise trusted and the main checkout's env files copied in.
+Model and effort are passed as each CLI takes them (`--model` and `--effort` for Antigravity and Claude Code, `-m` and `model_reasoning_effort` for Codex); Antigravity's models come from `agy models` and Codex's from its cache, so both lists stay current. Fast mode is `fastMode` in Claude Code's settings and the `priority` service tier in Codex. Claude Code's own suggested next prompt is its `promptSuggestionEnabled` setting. Starting a thread outside a git repo offers a project picker of `~/Work` repositories. Worktrees branch off `origin`'s default branch, go where herdr and tmux put theirs under `~/.herdr/worktrees`, and get the herdr worktrees plugin's setup: mise trusted and the main checkout's env files copied in.
 
 The layouts herdr's shell functions build are actions here: Review Layout Here (`hrl`: agent in the left 60%, hunk in the top 60% of the right side, a terminal below) and Dev Layout Here (`hdl`: editor, agent in a 30% column, terminal strip along the bottom), each around the focused pane, from the palette or `rex do dotfiles_review_layout`.
 
 `watch.lua` runs from the `com.sogamoso.rex-watch` LaunchAgent and does what needs a clock. An agent stopped by a usage limit is snoozed: its tab shows `zz` and the time the limit resets, read from Omarchy's usage collectors, and at that time it's sent `continue`. Claude Code agents that say they'll continue on their own are left to it, and a woken agent is only snoozed again once it reports another stop. Every five minutes a thread whose branch's pull request has merged is settled. With Rex closed the watcher exits and launchd starts it again a minute later.
 
-`look.lua` sets the app's look closer to herdr's: tabs down the left like herdr's sidebar, compact panes with headers on hover, inactive panes dimmed, sounds off, and a hint for the key after the prefix. They're app settings rather than config, so `install/macos/rex.sh` applies them when Rex is open, and Apply Dotfiles Look does it from the palette.
+`look.lua` sets the app's look to match herdr and Ghostty: dark appearance, 12pt font, steady block cursor, copy on select, tabs down the left like herdr's sidebar, compact panes with headers on hover, inactive panes dimmed, sounds off, and a hint for the key after the prefix. They're app settings rather than config, so `install/macos/rex.sh` applies them when Rex is open, and Apply Dotfiles Look does it from the palette.
 
 #### tmux
 

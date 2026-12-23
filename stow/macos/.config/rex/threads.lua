@@ -24,9 +24,9 @@ local PROVIDERS = {
     models = { "gemini-4-neon", "gemini-pro-orchestrator-neon", "gemini-4-carbon", "gemini-4-hydrogen", "claude-opus-5-5" },
     efforts = { "low", "medium", "high", "xhigh" },
     login = "agy login", status = "agy usage" },
-  { id = "cursor", title = "Cursor", bin = "cursor-agent", cmd = "cursor-agent",
+  { id = "cursor", title = "Cursor", bin = "cursor-agent", cmd = "cursor-agent --yolo --trust",
     login = "cursor-agent login", status = "cursor-agent status" },
-  { id = "grok", title = "Grok Build", bin = "grok", cmd = "grok" },
+  { id = "grok", title = "Grok Build", bin = "grok", cmd = "grok --permission-mode bypassPermissions" },
   { id = "gemini", title = "Gemini", bin = "gemini", cmd = "gemini" },
 }
 
@@ -41,8 +41,35 @@ end
 local function provider_of(agent)
   local app = (agent.app or ""):gsub("%-code$", "")
   if app == "cursor-agent" then app = "cursor" end
-  if app == "agy" then app = "antigravity" end
+  if app == "agy" or app == "antigravity-cli" then app = "antigravity" end
   return provider(app)
+end
+
+-- Antigravity's models come from `agy models` (`<slug>\t<label>`). Strip the
+-- trailing effort suffix so base slugs pair cleanly with `--effort`, falling
+-- back to the provider's static list when offline.
+local function agy_models(fallback)
+  local r = u.sh("agy models", { timeout = 15 })
+  local out, seen = {}, {}
+  if r.ok then
+    for line in (r.stdout or ""):gmatch("[^\n]+") do
+      local slug = line:match("^([a-z0-9][a-z0-9._-]+)\t")
+      if slug then
+        local base = slug:gsub("%-[a-z]+$", function(sfx)
+          if sfx == "-none" or sfx == "-low" or sfx == "-medium" or sfx == "-high" or sfx == "-xhigh" or sfx == "-max" then
+            return ""
+          end
+          return sfx
+        end)
+        if not seen[base] then
+          seen[base] = true
+          out[#out + 1] = base
+        end
+      end
+    end
+  end
+  if #out > 0 then return out end
+  return fallback or {}
 end
 
 -- Codex's models come from its own cache, which it refreshes from the API, so
@@ -170,9 +197,19 @@ local function free_branch(repo, prefix)
   return prefix .. "-" .. n
 end
 
--- A worktree off origin/main, or a pull request's own branch, where herdr and
--- tmux put theirs, set up by the same hook herdr runs: mise trusted and the main
--- checkout's env files copied in
+-- Default branch on origin, falling back to main
+local function default_branch(repo)
+  local r = u.sh("git -C " .. u.quote(repo) .. " symbolic-ref --quiet --short refs/remotes/origin/HEAD")
+  if r.ok and r.stdout ~= "" then
+    local base = r.stdout:gsub("^origin/", "")
+    if base ~= "" then return base end
+  end
+  return "main"
+end
+
+-- A worktree off origin's default branch, or a pull request's own branch, where
+-- herdr and tmux put theirs, set up by the same hook herdr runs: mise trusted
+-- and the main checkout's env files copied in
 local function make_worktree(repo, branch, link)
   local q = u.quote
   local dir = u.home .. "/.herdr/worktrees/" .. repo:match("([^/]+)$") .. "/" .. branch:gsub("/", "-")
@@ -181,10 +218,11 @@ local function make_worktree(repo, branch, link)
     steps = "git -C " .. q(repo) .. " fetch --quiet origin pull/" .. link.number .. "/head:" .. q(branch) ..
       " && git -C " .. q(repo) .. " worktree add --quiet " .. q(dir) .. " " .. q(branch)
   else
-    steps = "git -C " .. q(repo) .. " fetch --quiet origin main && " ..
+    local base = default_branch(repo)
+    steps = "git -C " .. q(repo) .. " fetch --quiet origin " .. q(base) .. " && " ..
       "if git -C " .. q(repo) .. " show-ref --verify --quiet refs/heads/" .. q(branch) .. "; then " ..
       "git -C " .. q(repo) .. " worktree add --quiet " .. q(dir) .. " " .. q(branch) .. "; else " ..
-      "git -C " .. q(repo) .. " worktree add --quiet -b " .. q(branch) .. " " .. q(dir) .. " origin/main; fi"
+      "git -C " .. q(repo) .. " worktree add --quiet -b " .. q(branch) .. " " .. q(dir) .. " origin/" .. q(base) .. "; fi"
   end
   local r = u.sh(steps)
   if not r.ok then fail("git worktree failed: " .. (r.stderr or "")) end
@@ -319,6 +357,7 @@ rex.action{
       for _, p in ipairs(installed()) do
         local models = p.models
         if p.id == "codex" then models = codex_models() end
+        if p.id == "antigravity" then models = agy_models(p.models) end
         out[#out + 1] = {
           id = p.id, title = p.title, cmd = p.cmd, models = models or {},
           efforts = p.efforts or {}, fast = p.fast or false,
@@ -346,9 +385,10 @@ rex.action{
     elseif args.what == "status" then
       local out = {}
       for _, p in ipairs(installed()) do
-        local signed_in, check
+        local signed_in, check, status_out
         if p.status then
           local r = u.sh(p.status, { timeout = 15 })
+          status_out = r.ok and r.stdout or nil
           local text = (r.stdout .. " " .. (r.stderr or "")):lower()
           if r.ok == nil then
             check = "status check didn't answer"
@@ -358,12 +398,22 @@ rex.action{
             signed_in = false
           end
         end
+        local collector = p.id == "antigravity" and "agy" or p.id
         local usage = u.sh("OMARCHY_PATH=$HOME/.local/share/omarchy /opt/homebrew/bin/python3 " ..
-          "$HOME/.local/share/omarchy/bin/omarchy-agent-usage-" .. p.id, { timeout = 20 })
+          "$HOME/.local/share/omarchy/bin/omarchy-agent-usage-" .. collector, { timeout = 20 })
         local data = usage.ok and rex.json.decode(usage.stdout)
         local bits = {}
         for _, l in ipairs(data and data.limits or {}) do
           bits[#bits + 1] = l.label .. " " .. math.floor((l.percent or 0) * 100 + 0.5) .. "%"
+        end
+        if #bits == 0 and p.id == "antigravity" and status_out then
+          for line in status_out:gmatch("[^\n]+") do
+            local group, label, pct = line:match("^([^\t]+)\t([^\t]+)\t(%d+%%)")
+            if group and label and pct then
+              local short = label:gsub(" Limit Remaining$", "")
+              bits[#bits + 1] = group:gsub(" Models$", "") .. " " .. short .. " " .. pct .. " left"
+            end
+          end
         end
         out[#out + 1] = {
           id = p.id, title = p.title, signed_in = signed_in, check = check, can_login = p.login ~= nil,
@@ -546,18 +596,44 @@ rex.action{
   end,
 }
 
+local function resolve_link(ctx)
+  local t = u.read_state("threads")[ctx.session_id] or {}
+  local url = t.link
+  if not url then
+    -- The branch's own pull request, as herdr's prefix+shift+b/u open it
+    local dir = ctx.block_id and u.pwd(ctx.session_id, ctx.block_id) or nil
+    local r = dir and u.sh("cd " .. u.quote(dir) .. " && gh pr view --json url -q .url")
+    url = r and r.ok and r.stdout ~= "" and r.stdout or nil
+  end
+  if not url then fail("No link, and this branch has no pull request") end
+  return url
+end
+
 rex.action{
   name = "dotfiles_open_link", title = "Open Linked Issue or Pull Request", category = "Agents",
   run = function(ctx)
-    local t = u.read_state("threads")[ctx.session_id] or {}
-    local url = t.link
-    if not url then
-      -- The branch's own pull request, as herdr's prefix+shift+b opens it
-      local dir = u.pwd(ctx.session_id, ctx.block_id)
-      local r = dir and u.sh("cd " .. u.quote(dir) .. " && gh pr view --json url -q .url")
-      url = r and r.ok and r.stdout ~= "" and r.stdout or nil
+    local url = resolve_link(ctx)
+    u.app("client.url.open", { url = url }, ctx.client_id)
+  end,
+}
+
+-- Matches herdr's prefix+shift+u: open the linked pull request or issue in
+-- terminal-browser in a right split beside the focused pane (Ctrl+Q closes it),
+-- falling back to the default browser when terminal-browser isn't installed.
+rex.action{
+  name = "dotfiles_open_link_browser", title = "Open Link in Terminal Browser", category = "Agents",
+  run = function(ctx)
+    local url = resolve_link(ctx)
+    local check = u.sh("command -v terminal-browser || { [ -x \"$HOME/.local/bin/terminal-browser\" ] && echo \"$HOME/.local/bin/terminal-browser\"; }")
+    local browser = check.ok and check.stdout ~= "" and check.stdout or nil
+    if browser and ctx.block_id then
+      local cwd = u.pwd(ctx.session_id, ctx.block_id) or u.home
+      rex.session.new_split{
+        anchor_id = ctx.block_id, direction = "horizontal", side = "after", ratio = 0.5,
+        layout = pane(cwd, "exec " .. u.quote(browser) .. " open " .. u.quote(url), "browser"),
+      }
+      return
     end
-    if not url then fail("No link, and this branch has no pull request") end
     u.app("client.url.open", { url = url }, ctx.client_id)
   end,
 }

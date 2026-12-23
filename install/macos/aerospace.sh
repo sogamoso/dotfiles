@@ -13,7 +13,7 @@ fi
 
 log_heading "Workspaces:"
 log_info " 1    Browse            — Chrome"
-log_info " 2    Dev               — Ghostty"
+log_info " 2    Dev               — Rex"
 log_info " 3    Chat              — Slack, WhatsApp, Discord"
 log_info " 4    Mail & calendar   — Gmail, Google Calendar"
 log_info " 5    AI                — Claude, ChatGPT, Grok, Wabi"
