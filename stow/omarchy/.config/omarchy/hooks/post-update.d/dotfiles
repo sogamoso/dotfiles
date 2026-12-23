@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# Brings this machine's dotfiles up to date after every `omarchy-update`, as the
+# com.sogamoso.dotfiles-daily LaunchAgent does on macOS each day: pull, restow,
+# resync settings, then doctor. Updating alongside Omarchy keeps the two from
+# drifting apart. A failure is reported but doesn't fail Omarchy's update, which
+# has already finished by the time this runs.
+
+cli="$HOME/.local/bin/dotfiles"
+[[ -x $cli ]] || exit 0
+
+if ! "$cli" update; then
+  echo "dotfiles update reported problems; see the output above, then run: dotfiles update" >&2
+fi
+exit 0

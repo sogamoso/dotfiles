@@ -109,7 +109,7 @@ A `dotfiles` command is installed to `~/.local/bin/dotfiles` for day-to-day main
 
 | Command | Action |
 |---|---|
-| `dotfiles update` | Pull, sync Brewfile, restow, reload services, update every installed mise tool (`mise up`, as `omarchy update` does), then run `dotfiles doctor`. Also runs daily at 10:30, followed by `mise prune` (which clears the old versions each upgrade leaves, keeping any still running or pinned by a project) and `dotfiles doctor`, from the `com.sogamoso.dotfiles-daily` agent (skipped on battery). That run only installs new Brewfile entries and leaves background upgrades to brew autoupdate (run without `--sudo` so it never blocks on a password dialog); a notification gives the result and opens the log at `/tmp/com.sogamoso.dotfiles-daily.log` |
+| `dotfiles update` | Pull, sync Brewfile, restow, reload services, update every installed mise tool (`mise up`, as `omarchy update` does), then run `dotfiles doctor`. On Omarchy it runs after every `omarchy-update`, from the `dotfiles` post-update hook. On macOS it also runs daily at 10:30, followed by `mise prune` (which clears the old versions each upgrade leaves, keeping any still running or pinned by a project) and `dotfiles doctor`, from the `com.sogamoso.dotfiles-daily` agent (skipped on battery). That run only installs new Brewfile entries and leaves background upgrades to brew autoupdate (run without `--sudo` so it never blocks on a password dialog); a notification gives the result and opens the log at `/tmp/com.sogamoso.dotfiles-daily.log` |
 | `dotfiles pull` | Fetch and fast-forward only (`git merge --ff-only`, never `git pull`'s rebase), refusing when local commits or a rewritten upstream are in the way |
 | `dotfiles brew` | Sync Brewfile via `brew bundle`, keep brew autoupdate current |
 | `dotfiles stow` | Re-stow all packages |
@@ -690,6 +690,7 @@ The Omarchy setup (`install/omarchy/all.sh`) runs these scripts in order:
 | Bar, menu, notifications | Omarchy stock — nothing ported |
 | Agent permissions | Departs from Omarchy on purpose. Omarchy picks the mode in its launchers only (`claude --permission-mode auto`, `codex --approve-for-me` and the like, in `omarchy-agent` and the `cx` alias), so an agent started any other way, such as herdr resuming one after a restart, asks before every action. Here each agent defaults to it in its own config as well: `defaultMode = "auto"` in the stowed Claude Code settings, auto-review for Codex and `permission_mode = "auto"` for Grok, set by their scripts. The launcher flags still match Omarchy's |
 | herdr | Omarchy's config, plus the agent and plugin keys and the pull request status added by an Omarchy `post-update.d` hook, so they come back if an update replaces the file. The status script's timer joins Omarchy's own `tab_bar_right` line; the hook warns if that line changes. The keys match the macOS ones. The [herdr plugins](#herdr-plugins) and the `herdr` stow package are the same as on macOS |
+| Dotfiles updates | `omarchy-update` runs `dotfiles update` afterwards, from the `dotfiles` post-update hook, in place of the daily LaunchAgent macOS uses, so the dotfiles never lag the Omarchy they sit on. A failed update is reported but leaves Omarchy's alone |
 
 #### Binding deltas
 
