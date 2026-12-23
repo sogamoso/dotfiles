@@ -673,7 +673,7 @@ The Omarchy setup (`install/omarchy/all.sh`) runs these scripts in order:
 
 | Script | What it does |
 |--------|-------------|
-| `../dotfiles/stow.sh` | Stows the cross-platform packages plus `omarchy`, taking `~/.config/hypr/bindings.lua` over from `/etc/skel` and `~/.agents/AGENTS.md` over from Omarchy's placeholder |
+| `../dotfiles/stow.sh` | Stows the cross-platform packages plus `omarchy`, taking `~/.config/hypr/bindings.lua` over from `/etc/skel` and `~/.agents/AGENTS.md` over from Omarchy's placeholder, and leaving Neovim's `theme.lua` to Omarchy's theme |
 | `bashrc.sh` | Appends the personal supplement source to `.bashrc` |
 | `terminal.sh` | Makes Ghostty the default terminal, in place of Omarchy's foot, through `omarchy-default-terminal`, which installs it if missing and writes `~/.config/xdg-terminals.list` |
 | `herdr-keys.sh` | Adds the agent keys (`prefix + a`, `prefix + Shift + A`, `prefix + f`), the worktree plugin's `prefix + u` and the [pull request status](#pull-request-status) (its timer in the tab bar, the agent rows, `prefix + Shift + U`, `prefix + Shift + B`) to Omarchy's herdr config |

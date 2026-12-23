@@ -529,7 +529,7 @@ doctor_section_stow() {
   source "$DOTFILES/install/lib/stow-packages.sh"
   local pkg out missing
   for pkg in "${STOW_PACKAGES[@]}"; do
-    if ! out=$(cd "$DOTFILES/stow" && stow --simulate --verbose --no-folding --target "$HOME" "$pkg" 2>&1); then
+    if ! out=$(cd "$DOTFILES/stow" && stow --simulate --verbose --no-folding --target "$HOME" ${STOW_IGNORE_FLAGS[@]+"${STOW_IGNORE_FLAGS[@]}"} "$pkg" 2>&1); then
       bad "$pkg has conflicts: $(sed -n 's/^  \* //p' <<<"$out" | head -1)" "dotfiles stow"
       continue
     fi
@@ -540,6 +540,13 @@ doctor_section_stow() {
       ok "$pkg stowed"
     fi
   done
+  if (( ! IS_DARWIN )); then
+    if [[ $(readlink "$HOME/.config/nvim/lua/plugins/theme.lua") == */omarchy/current/theme/neovim.lua ]]; then
+      ok "Neovim follows Omarchy's theme"
+    else
+      bad "Neovim's theme.lua isn't Omarchy's theme link" "dotfiles stow"
+    fi
+  fi
 
 }
 

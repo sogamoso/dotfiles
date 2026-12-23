@@ -55,6 +55,12 @@ case "$(uname -s)" in
         rm "$link"
       fi
     done
+    # Neovim's theme is Omarchy's there (STOW_IGNORE). A machine stowed before
+    # that has our link instead, so hand it back the link Omarchy makes.
+    theme="$HOME/.config/nvim/lua/plugins/theme.lua"
+    if [[ -L $theme && $(readlink "$theme") == */stow/nvim/* ]]; then
+      ln -sfn ../../../../.local/state/omarchy/current/theme/neovim.lua "$theme"
+    fi
     ;;
 esac
 
@@ -69,7 +75,7 @@ cd "$REPO_DIR/stow"
 # install steps that run after this script
 failed=""
 for config in "${STOW_PACKAGES[@]}"; do
-  stow --target "$HOME" --restow --no-folding "$config" || failed+=" $config"
+  stow --target "$HOME" --restow --no-folding ${STOW_IGNORE_FLAGS[@]+"${STOW_IGNORE_FLAGS[@]}"} "$config" || failed+=" $config"
 done
 
 if [[ -n $failed ]]; then
