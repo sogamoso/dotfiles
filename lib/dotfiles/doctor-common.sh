@@ -207,6 +207,36 @@ doctor_section_tailscale() {
 
 }
 
+if (( ! IS_DARWIN )); then
+  doctor_section_power() {
+    echo "==> Power"
+    local lid_ac lid_batt
+    lid_ac=$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 \
+      org.freedesktop.login1.Manager HandleLidSwitchExternalPower 2>/dev/null || true)
+    lid_batt=$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 \
+      org.freedesktop.login1.Manager HandleLidSwitch 2>/dev/null || true)
+    if [[ $lid_ac == 's "ignore"' ]]; then
+      ok "AC lid close ignored (stays awake on AC)"
+    else
+      bad "HandleLidSwitchExternalPower is ${lid_ac:-unknown} (expected ignore)" \
+        "Ensure /etc/systemd/logind.conf.d/30-lid-external-power.conf sets HandleLidSwitchExternalPower=ignore"
+    fi
+    if [[ $lid_batt == 's "suspend"' ]]; then
+      ok "Battery lid close suspends"
+    else
+      bad "HandleLidSwitch is ${lid_batt:-unknown} (expected suspend)" \
+        "Check HandleLidSwitch in /etc/systemd/logind.conf*"
+    fi
+    if command -v omarchy-toggle-idle >/dev/null 2>&1; then
+      if omarchy-toggle-idle status 2>/dev/null | jq -e '.enabled == false' >/dev/null 2>&1; then
+        ok "Idle lock and screensaver enabled"
+      else
+        bad "Stay-awake idle override is on (screen will not auto-lock)" "omarchy toggle idle allow-idle"
+      fi
+    fi
+  }
+fi
+
 doctor_section_coding_agents() {
   echo "==> Coding agents"
   local copies

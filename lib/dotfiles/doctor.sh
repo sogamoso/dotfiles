@@ -5,9 +5,9 @@
 # mosh-server blocked after an upgrade, power sleep drifted on AC. Each check
 # names its fix, and the exit status says whether anything failed.
 TAILSCALE_LOGIN="sebastian@sogamo.so"
-# Always-on Macs whose Tailscale node keys shouldn't expire, plus each Mac's
+# Always-on hosts whose Tailscale node keys shouldn't expire, plus each Mac's
 # optional Rex server node (checked only when present on the tailnet).
-TAILSCALE_ALWAYS_ON=(sogamoso-m4-mac-mini sogamoso-m5-pro-macbook sogamoso-m3-pro-macbook)
+TAILSCALE_ALWAYS_ON=(sogamoso-m4-mac-mini sogamoso-m5-pro-macbook sogamoso-m3-pro-macbook sogamoso-dell-xps13)
 TAILSCALE_ALWAYS_ON_REX=(sogamoso-m4-mac-mini-rex sebastians-m5-pro-macbook-rex sebastians-m3-pro-macbook-rex)
 DOCTOR_FAILED=0
 
@@ -152,7 +152,7 @@ if (( IS_DARWIN )); then
 fi
 
 DOCTOR_SECTIONS_DARWIN=(fly resend fizzy vercel op mcp privacy tailscale ssh firewall agents coding-agents agent-usage skills herdr herdr-app rex raycast wabi hark t3-code repos stow onepassword hotkeys screensaver power pwas aerospace app-path login-items git-signing gh mail screen-sharing languagetool cleanshot superwhisper btop claude grok codex antigravity homebrew)
-DOCTOR_SECTIONS_LINUX=(fly resend fizzy vercel op mcp privacy tailscale coding-agents skills herdr t3-code repos stow git-signing gh claude grok codex antigravity)
+DOCTOR_SECTIONS_LINUX=(fly resend fizzy vercel op mcp privacy tailscale power coding-agents skills herdr t3-code repos stow git-signing gh claude grok codex antigravity)
 
 doctor_available_sections() {
   if (( IS_DARWIN )); then
