@@ -156,7 +156,11 @@ doctor_section_privacy() {
 doctor_section_tailscale() {
   echo "==> Tailscale"
   if ! command -v tailscale >/dev/null 2>&1; then
-    bad "tailscale isn't installed" "dotfiles brew"
+    if (( IS_DARWIN )); then
+      bad "tailscale isn't installed" "dotfiles brew"
+    else
+      bad "tailscale isn't installed" "bash $DOTFILES/install/omarchy/tailscale.sh"
+    fi
   else
     local ts_json state login run_ssh
     ts_json=$(tailscale status --json 2>/dev/null || true)

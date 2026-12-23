@@ -61,6 +61,8 @@ OMARCHY_PARITY_PATHS=(
   'bin/omarchy-mise*'
   'bin/omarchy-reminder*'
   'bin/omarchy-tailscale*'
+  # Its installer is what install/omarchy/tailscale.sh runs before turning on SSH
+  bin/omarchy-install-service-tailscale
   'bin/omarchy-toggle*'
   # Of the update commands, only the pipeline dotfiles update mirrors and the
   # two steps it has (pull the checkout, mise up): the rest are pacman,

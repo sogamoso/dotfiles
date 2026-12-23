@@ -678,6 +678,7 @@ The Omarchy setup (`install/omarchy/all.sh`) runs these scripts in order:
 | `terminal.sh` | Makes Ghostty the default terminal, in place of Omarchy's foot, through `omarchy-default-terminal`, which installs it if missing and writes `~/.config/xdg-terminals.list` |
 | `herdr-keys.sh` | Adds the agent keys (`prefix + a`, `prefix + Shift + A`, `prefix + f`), the worktree plugin's `prefix + u` and the [pull request status](#pull-request-status) (its timer in the tab bar, the agent rows, `prefix + Shift + U`, `prefix + Shift + B`) to Omarchy's herdr config |
 | `terminal-browser.sh` | Installs [terminal-browser](https://github.com/zenbu-labs/terminal-browser) for the pull request popup, which macOS gets from its Homebrew cask: the pinned release, checked against the cask's sha256, linked into `~/.local/bin`. Bump the version and both sums together, from the cask |
+| `tailscale.sh` | Turns on Tailscale SSH, which Omarchy's `omarchy-install-service-tailscale` leaves off, running that installer first when Tailscale is missing |
 
 #### What gets customized
 
