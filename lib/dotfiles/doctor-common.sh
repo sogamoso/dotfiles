@@ -418,11 +418,26 @@ doctor_section_t3_code() {
     if [[ -x $t3 ]] && { [[ $(readlink "$t3" 2>/dev/null || true) == "$HOME/.t3/runtime/versions/"* ]] ||
       grep -q "^exec '$HOME/.t3/runtime/versions/" "$t3" 2>/dev/null; }; then
       ok "t3 CLI $("$t3" --version 2>/dev/null | awk '{print $2}')"
+      # An app opened before the service was set up keeps serving ~/.t3 itself,
+      # and the service waits for it while systemd and launchd call it running
+      local t3_server_pid t3_server_cmd="" t3_app_serves=0
+      t3_server_pid=$(jq -r '.pid // empty' "$HOME/.t3/userdata/server-runtime.json" 2>/dev/null || true)
+      if [[ -n $t3_server_pid ]]; then
+        t3_server_cmd=$(ps -ww -o command= -p "$t3_server_pid" 2>/dev/null || true)
+      fi
+      if [[ -n $t3_server_cmd && $t3_server_cmd != *"/.t3/runtime/versions/"* ]]; then
+        t3_app_serves=1
+      fi
       t3_status=$("$t3" service status 2>/dev/null || true)
       if [[ $t3_status != *"Status: installed"* ]]; then
         bad "T3 Code's background service isn't installed" "install/dotfiles/t3-code.sh"
       elif (( IS_DARWIN )) && ! launchctl print "gui/$(id -u)/com.t3tools.t3code.service" 2>/dev/null | grep -q "state = running"; then
         bad "T3 Code's background service isn't running" "t3 service restart, then t3 service status"
+      elif (( ! IS_DARWIN )) && ! systemctl --user is-active --quiet t3code.service; then
+        bad "T3 Code's background service isn't running" "t3 service restart, then t3 service status"
+      elif (( t3_app_serves )); then
+        bad "T3 Code's background service waits for the app, which still runs a server of its own" \
+          "quit T3 Code once no agent is working, then open it again"
       else
         ok "T3 Code's background service running"
       fi
@@ -431,12 +446,16 @@ doctor_section_t3_code() {
       local t3_json t3_serve
       t3_json=$("$t3" status --json 2>/dev/null || true)
       t3_serve=$(tailscale serve status --json 2>/dev/null |
-        jq -r '.Web // {} | to_entries[] | select(any(.value.Handlers[]?; .Proxy // "" | test(":3773/?$"))) | .key | sub(":443$"; "")' 2>/dev/null | head -1)
+        jq -r '.Web // {} | to_entries[] | select(any(.value.Handlers[]?; .Proxy // "" | test(":3773/?$"))) | .key | sub(":443$"; "")' 2>/dev/null | head -1 || true)
       if [[ -n $t3_serve ]] && jq -e '.lan.enabled == false' <<<"$t3_json" >/dev/null 2>&1; then
         ok "T3 Code reachable over the tailnet at https://$t3_serve, and not on the local network"
       elif grep -qx 'T3CODE_TAILSCALE_SERVE=true' "$HOME/.t3/service.env" 2>/dev/null &&
         grep -qx 'T3CODE_LAN=false' "$HOME/.t3/service.env" 2>/dev/null; then
-        bad "T3 Code's tailnet setup waits for a service restart" "t3 service restart, once no agent is working"
+        if (( t3_app_serves )); then
+          bad "T3 Code's tailnet setup waits for the service to take over" "quit T3 Code, as above"
+        else
+          bad "T3 Code's tailnet setup waits for a service restart" "t3 service restart, once no agent is working"
+        fi
       else
         bad "T3 Code isn't set up for the tailnet" "install/dotfiles/t3-code.sh"
       fi
@@ -449,18 +468,27 @@ doctor_section_t3_code() {
         bad "T3 Code's app starts a server of its own, which the service blocks" \
           "quit T3 Code, then install/dotfiles/t3-code.sh"
       fi
-      local t3_app_expiry t3_app_left
-      t3_app_expiry=$("$t3" auth session list 2>/dev/null |
-        awk '/^[^ ]/ { app = 0 } /client: .*\| desktop \|.*\| 127\.0\.0\.1$/ { app = 1 } app && /expires:/ { print $2 }' | sort | tail -1)
-      if [[ -z $t3_app_expiry ]]; then
-        bad "T3 Code's app isn't paired with this Mac's service" "t3 pair, then open its t3code:// link with T3 Code open"
-      else
-        t3_app_left=$(( ($(date -j -u -f "%Y-%m-%dT%H:%M:%S" "${t3_app_expiry%%.*}" +%s 2>/dev/null || echo 0) - $(date +%s)) / 86400 ))
-        if (( t3_app_left < 3 )); then
-          bad "T3 Code's app pairing with this Mac expires in under 3 days" \
-            "t3 pair, then add its http://127.0.0.1 pairing URL as a route in T3 Code → Settings → Environments → this Mac"
+      # The CLI refuses to list sessions while a server of another version
+      # holds the database
+      local t3_sessions t3_app_expiry t3_app_left
+      if ! t3_sessions=$("$t3" auth session list 2>/dev/null); then
+        if (( t3_app_serves )); then
+          bad "T3 Code's app pairing can't be read while the app runs its own server" "quit T3 Code, as above"
         else
-          ok "T3 Code's app paired with this Mac's service ($t3_app_left days left)"
+          bad "T3 Code's app pairing can't be read" "t3 auth session list, for the reason"
+        fi
+      else
+        t3_app_expiry=$(awk '/^[^ ]/ { app = 0 } /client: .*\| desktop \|.*\| 127\.0\.0\.1$/ { app = 1 } app && /expires:/ { print $2 }' <<<"$t3_sessions" | sort | tail -1)
+        if [[ -z $t3_app_expiry ]]; then
+          bad "T3 Code's app isn't paired with this machine's service" "t3 pair, then open its t3code:// link with T3 Code open"
+        else
+          t3_app_left=$(( ($(jq -rn --arg at "${t3_app_expiry%%.*}Z" '$at | fromdate' 2>/dev/null || echo 0) - $(date +%s)) / 86400 ))
+          if (( t3_app_left < 3 )); then
+            bad "T3 Code's app pairing with this machine expires in under 3 days" \
+              "t3 pair, then add its http://127.0.0.1 pairing URL as a route in T3 Code → Settings → Environments → this machine"
+          else
+            ok "T3 Code's app paired with this machine's service ($t3_app_left days left)"
+          fi
         fi
       fi
       if jq -e '.connect.enabled == true and .connect.revoked != true' <<<"$t3_json" >/dev/null 2>&1; then
