@@ -58,10 +58,10 @@ the task warrants an adjustment.
 
 ## T3 threads
 
-New T3 threads are expected to run in `auto`. When launching threads or
+New T3 threads are expected to run in `full-access`. When launching threads or
 delegating (`t3_thread_launch`, `create_threads`, `delegate_task`), omit
-`runtimeMode` so the thread inherits the default, or set it to `auto`. Choose a
-different mode only when the user asks for one in that request.
+`runtimeMode` so the thread inherits the default, or set it to `full-access`. Choose
+a different mode only when the user asks for one in that request.
 
 ## Commits
 
