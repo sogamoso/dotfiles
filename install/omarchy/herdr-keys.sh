@@ -5,4 +5,4 @@ set -euo pipefail
 # Omarchy update.
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-bash "$DIR/../../stow/linux/.config/omarchy/hooks/post-update.d/herdr-agent-keys"
+bash "$DIR/../../stow/omarchy/.config/omarchy/hooks/post-update.d/herdr-agent-keys"

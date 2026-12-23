@@ -10,7 +10,7 @@ Verify a dotfiles change against every repo invariant, land it on `main`, and co
 ## Target hosts
 
 - **macOS (active):** `mini`, `m5`, `m3` (Tailscale SSH aliases in `~/.ssh/config`).
-- **Omarchy / Linux (active):** `xps` (`sogamoso-dell-xps13`, Tailscale SSH alias in `~/.ssh/config`). Use `bash install/linux/all.sh` (or targeted `install/linux/` and `install/dotfiles/` scripts) instead of macOS-only steps.
+- **Omarchy (active):** `xps` (`sogamoso-dell-xps13`, Tailscale SSH alias in `~/.ssh/config`). Use `bash install/omarchy/all.sh` (or targeted `install/omarchy/` and `install/dotfiles/` scripts) instead of macOS-only steps.
 
 ## Steps
 

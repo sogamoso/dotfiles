@@ -21,13 +21,13 @@ stow/
   editorconfig/            # .editorconfig
   git/                     # .gitconfig, global .gitignore, SSH allowed signers
   herdr/                   # Third-party herdr plugin config and the pull request status scripts (herdr's own config is per OS)
-  linux/                   # Omarchy-only configs (stowed only on Linux)
   macos/                   # macOS-only configs (stowed only on Darwin)
   mise/                    # mise config (node + ruby via latest); the macOS agents and tools are in macos/.config/mise/conf.d
   nvim/                    # Neovim plugin overrides
+  omarchy/                 # Omarchy-only configs (stowed only on Omarchy, the one Linux supported)
   ruby/                    # .gemrc, .irbrc, .default-gems
   ssh/                     # SSH client config
-  zsh/                     # .zshrc, .zprofile, the zsh port of Omarchy's shell, supplement + per-tool aliases (macOS; bash twin lives in linux/)
+  zsh/                     # .zshrc, .zprofile, the zsh port of Omarchy's shell, supplement + per-tool aliases (macOS; bash twin lives in omarchy/)
 ```
 
 ### How it works
@@ -115,7 +115,7 @@ A `dotfiles` command is installed to `~/.local/bin/dotfiles` for day-to-day main
 | `dotfiles stow` | Re-stow all packages |
 | `dotfiles reload` | Re-stow, ensure the per-machine git signing key and `allowed_signers`, reapply the git filters, merge Claude Code's settings (`claude-settings.sh`), T3 Code's managed settings (`t3-settings.sh`), and Grok's theme and auto mode (when installed), relink skills, move Omarchy's agent usage collectors to their pinned commit, reload SketchyBar, sync the AeroSpace gap and reload AeroSpace, restart a stale herdr server, relink the herdr plugins and integrations, save the other Macs as herdr machines, pick T3 Code's theme, pick the Herdr app's theme if it's open, rebuild Neovim.app, install any missing app Homebrew has no cask for |
 | `dotfiles status` | Branch, ahead/behind, dirty files |
-| `dotfiles doctor [--list \| <section>...]` | Check this machine's setup (cross-platform checks on Linux/Omarchy, plus macOS checks on Darwin) and print the fix for anything wrong. Pass `--list` to list section names or pass specific section names (e.g. `dotfiles doctor homebrew aerospace`) for a targeted check. Also runs at the end of bootstrap and of `dotfiles update` |
+| `dotfiles doctor [--list \| <section>...]` | Check this machine's setup (cross-platform checks on Omarchy, plus macOS checks on Darwin) and print the fix for anything wrong. Pass `--list` to list section names or pass specific section names (e.g. `dotfiles doctor homebrew aerospace`) for a targeted check. Also runs at the end of bootstrap and of `dotfiles update` |
 | `dotfiles omarchy-downstream-candidates` | Review what changed in Omarchy since the last review and which of it to port, in a session with the default agent (`dotfiles agent`), following the `omarchy-downstream` skill in `.agents/skills/`. `--list` prints the raw changes: new and removed key bindings, commits touching what the macOS side ports, files added or removed outside the areas set aside as Linux-only, new migrations that mention something used here, other commits whose title mentions something used here, any Omarchy area not yet classified as ported or skipped, and any listed area Omarchy no longer has. `--classification` prints only those last two checks, and exits 1 when either finds something. `--mark-reviewed` records the review in `.omarchy-reviewed` |
 | `dotfiles agent [<name> \| run [--pick] [--prompt <text>]]` | Show or set the default coding agent, like Omarchy's `omarchy default agent`, with the same names (`gemini` picks Antigravity, `cursor` the Cursor CLI). `run` launches it with Omarchy's flags for that agent, as the `a` alias does; `--pick` asks for one when none is set, which is how `Option + Shift + Ctrl + A` opens it. The herdr layouts use it when no agent is given |
 | `dotfiles aerospace {restart \| upgrade \| snapshot \| restore}` | Save or restore window placements and workspace focus. Restart and upgrade use the last good snapshot if AeroSpace hangs, then flatten and balance each workspace. Upgrade temporarily unpins the AeroSpace cask and pins it again afterwards |
@@ -165,7 +165,7 @@ Two patterns keep configs portable:
 
 - **Git**: `.gitconfig` uses `[include] path = ~/.config/git/config.macos`. Git silently ignores the include if the file doesn't exist (i.e. on Linux).
 - **Shell**: `supplement.zsh` conditionally sources `supplement.macos.zsh` only if the file is readable. On Linux, the macOS stow package won't be installed so the file won't exist.
-- **Shells differ by OS**: macOS runs zsh, Omarchy runs bash. The `zsh` package is stowed only on Darwin; its bash counterpart ships in the `linux` package. See AGENTS.md for the rule that keeps the two in sync.
+- **Shells differ by OS**: macOS runs zsh, Omarchy runs bash. The `zsh` package is stowed only on Darwin; its bash counterpart ships in the `omarchy` package. See AGENTS.md for the rule that keeps the two in sync.
 
 ### macOS
 
@@ -644,7 +644,7 @@ Every host saves the others as herdr machines through `install/dotfiles/herdr-ma
 
 An agent whose branch has an open pull request shows it in the sidebar's agent panel, under its name, as in `PR #12 (passed)` with the pull request's link on the next line, so it appears only on the tab of the session that opened it. It follows the branch the pane has checked out, so a pull request the agent opened from an earlier branch drops off the row once it moves on. A branch with several open pull requests, one per base, lists them all, newest first, and takes the colour of the worst: `PR #12 (passed), PR #15 (running: review)` in orange. Green `passed` means checks are green, it's mergeable and nothing is asked of it: ready to merge. Orange `running` means checks are still running, it's waiting on review, or it's a draft. Red `blocked` means a check failed, it conflicts, changes were requested, or it's behind its base.
 
-`pr-status.sh`, in the `herdr` stow package, works this out every 30 seconds from one `gh pr list` per repo and reports it as each agent pane's `$pr` and `$pr_url` tokens. The same pass gives every agent in a worktree a `$repo` token, shown in front of the agent's name as in `dotfiles · claude`, since the agent panel, unlike the spaces panel above it, doesn't nest worktree sessions under their repo. The tab bar's status area runs it, as its timer; it prints nothing, so the status area stays empty. The sidebar rows and their colours are in the herdr config. herdr's sidebar can't make the link clickable, and clips it to the sidebar's width (`ui.sidebar_max_width` raises that), so it opens by key: `prefix + Shift + B` in the default browser, where GitHub has your session, and `prefix + Shift + U` in [terminal-browser](https://github.com/zenbu-labs/terminal-browser), a Chromium that draws in the terminal, in a pane the script splits off the focused one, half the width; `Ctrl + Q` quits it and closes the pane. Both keys run detached, and a branch with no pull request gets a herdr toast. terminal-browser draws in a herdr pane, so the script has to make one: a popup has none, and herdr's temporary command pane is zoomed, which a Kitty graphics pane paints blank on macOS with Ghostty, as does one the size of a whole tab ([herdr#3877](https://github.com/herdrdev/herdr/issues/3877)), so the script unzooms the tab first and keeps the split to half. Don't zoom the browser pane. It draws through the Kitty graphics protocol, which herdr passes on, so it needs a terminal that speaks it, such as Ghostty; Alacritty doesn't. macOS installs it from its Homebrew cask, Omarchy through `install/linux/terminal-browser.sh`, and where it's missing the default browser opens the pull request instead. Its usage telemetry, on by default, is turned off: `TERMINAL_BROWSER_NO_TELEMETRY=1` is set by both shells' supplement. Everything here works the same on Omarchy.
+`pr-status.sh`, in the `herdr` stow package, works this out every 30 seconds from one `gh pr list` per repo and reports it as each agent pane's `$pr` and `$pr_url` tokens. The same pass gives every agent in a worktree a `$repo` token, shown in front of the agent's name as in `dotfiles · claude`, since the agent panel, unlike the spaces panel above it, doesn't nest worktree sessions under their repo. The tab bar's status area runs it, as its timer; it prints nothing, so the status area stays empty. The sidebar rows and their colours are in the herdr config. herdr's sidebar can't make the link clickable, and clips it to the sidebar's width (`ui.sidebar_max_width` raises that), so it opens by key: `prefix + Shift + B` in the default browser, where GitHub has your session, and `prefix + Shift + U` in [terminal-browser](https://github.com/zenbu-labs/terminal-browser), a Chromium that draws in the terminal, in a pane the script splits off the focused one, half the width; `Ctrl + Q` quits it and closes the pane. Both keys run detached, and a branch with no pull request gets a herdr toast. terminal-browser draws in a herdr pane, so the script has to make one: a popup has none, and herdr's temporary command pane is zoomed, which a Kitty graphics pane paints blank on macOS with Ghostty, as does one the size of a whole tab ([herdr#3877](https://github.com/herdrdev/herdr/issues/3877)), so the script unzooms the tab first and keeps the split to half. Don't zoom the browser pane. It draws through the Kitty graphics protocol, which herdr passes on, so it needs a terminal that speaks it, such as Ghostty; Alacritty doesn't. macOS installs it from its Homebrew cask, Omarchy through `install/omarchy/terminal-browser.sh`, and where it's missing the default browser opens the pull request instead. Its usage telemetry, on by default, is turned off: `TERMINAL_BROWSER_NO_TELEMETRY=1` is set by both shells' supplement. Everything here works the same on Omarchy.
 
 #### T3 Code
 
@@ -658,9 +658,9 @@ Every machine is reachable both ways, with the server listening on `127.0.0.1` o
 
 For the manual setup guide including Privacy & Security settings, Raycast, and Tokyo Night theming: [`docs/macos-manual-setup.md`](docs/macos-manual-setup.md).
 
-### Linux (Omarchy)
+### Omarchy
 
-Targets [Omarchy](https://github.com/omacom/omarchy) 4 "Quattro". Omarchy owns the
+Targets [Omarchy](https://github.com/omacom/omarchy) 4 "Quattro", the only Linux supported: `bootstrap` refuses any other, since the setup overrides Omarchy's own files and runs its installers. Omarchy owns the
 desktop: its Quickshell bar, `omarchy menu`, themes, and bash alias/function layer
 are used as shipped. These dotfiles only add the deltas.
 
@@ -668,11 +668,11 @@ The macOS side was modelled on Omarchy to begin with, so most of it needs no
 translation — workspaces 1–10, tiling, the scratchpad, terminal and browser
 bindings all already match upstream.
 
-The Linux setup (`install/linux/all.sh`) runs these scripts in order:
+The Omarchy setup (`install/omarchy/all.sh`) runs these scripts in order:
 
 | Script | What it does |
 |--------|-------------|
-| `../dotfiles/stow.sh` | Stows the cross-platform packages plus `linux`, taking `~/.config/hypr/bindings.lua` over from `/etc/skel` |
+| `../dotfiles/stow.sh` | Stows the cross-platform packages plus `omarchy`, taking `~/.config/hypr/bindings.lua` over from `/etc/skel` |
 | `bashrc.sh` | Appends the personal supplement source to `.bashrc` |
 | `terminal.sh` | Makes Ghostty the default terminal, in place of Omarchy's foot, through `omarchy-default-terminal`, which installs it if missing and writes `~/.config/xdg-terminals.list` |
 | `herdr-keys.sh` | Adds the agent keys (`prefix + a`, `prefix + Shift + A`, `prefix + f`), the worktree plugin's `prefix + u` and the [pull request status](#pull-request-status) (its timer in the tab bar, the agent rows, `prefix + Shift + U`, `prefix + Shift + B`) to Omarchy's herdr config |

@@ -17,7 +17,7 @@ The review runs two ways: in a session with the user, where they choose what to 
 2. **Investigate every candidate before judging it.** Read the commit or PR (`gh pr view <n> --repo basecamp/omarchy`, `gh api repos/basecamp/omarchy/commits/<sha>`) and find the counterpart in the dotfiles:
    - `# Omarchy:` comments in `stow/macos/.config/aerospace/aerospace.toml`, the alias pairs, and the `stow/macos/.config/dotfiles/` helpers;
    - `docs/macos-manual-setup.md`, for behavior covered by a manual macOS setting, and its "Remaining Gaps vs Omarchy" table;
-   - `stow/linux/.config/hypr/bindings.lua`, the chords the Omarchy machine overrides: a change to one of those matters there;
+   - `stow/omarchy/.config/hypr/bindings.lua`, the chords the Omarchy machine overrides: a change to one of those matters there;
    - the copies the macOS side keeps of Omarchy's own files: `default/bash` is ported file for file to `stow/zsh/.config/zsh/omarchy/` (`fns/` likewise), `config/tmux/tmux.conf` and `config/starship.toml` live under `stow/macos/.config/`, and `config/git/config` is folded into `stow/git/.gitconfig`. Diff the Omarchy file against its copy; each port file's opening comment lists what it deliberately changes or leaves out, and anything else is drift.
 
    A title alone is not enough. For the keyword section, which matches loosely ("alias" catches Omarchy's command router), the PR's file list and description are usually enough to dismiss one. A binding shown as removed may only have moved to another chord or helper; check before calling it gone.

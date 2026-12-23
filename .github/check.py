@@ -73,7 +73,7 @@ def check_no_empty_files(files):
 
 def check_alias_pairs():
     zsh_dir = ROOT / "stow/zsh/.config/zsh/aliases"
-    bash_dir = ROOT / "stow/linux/.config/bash/aliases"
+    bash_dir = ROOT / "stow/omarchy/.config/bash/aliases"
     zsh = {p.stem: p for p in zsh_dir.glob("*.zsh")}
     bash = {p.stem: p for p in bash_dir.glob("*.bash")}
     for name in sorted(set(zsh) | set(bash)):

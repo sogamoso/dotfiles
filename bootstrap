@@ -6,8 +6,19 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 log_heading "Installing Sebastian's dotfiles.."
 
-# Cache sudo credentials upfront — some casks need them. The Linux path only
-# stows configs and touches ~/.bashrc, so it never needs root.
+# The Linux side is written for Omarchy: it overrides Omarchy's Hyprland
+# bindings, appends to its bashrc and herdr config, and runs its installers.
+# Elsewhere it would fail halfway, so refuse up front. Omarchy 4 is a package
+# under /usr/share/omarchy; earlier releases cloned it to ~/.local/share/omarchy.
+if [[ "$(uname -s)" == "Linux" ]] &&
+  ! command -v omarchy-version >/dev/null &&
+  [[ ! -x /usr/share/omarchy/bin/omarchy-version && ! -x "$HOME/.local/share/omarchy/bin/omarchy-version" ]]; then
+  log_warn "These dotfiles support macOS and Omarchy only; this Linux isn't Omarchy"
+  exit 1
+fi
+
+# Cache sudo credentials upfront: some casks need them. On Omarchy the step
+# that needs root (T3 Code) asks when it gets there.
 if [[ "$(uname -s)" == "Darwin" ]]; then
   sudo true
   log_success "Granted"
@@ -25,7 +36,7 @@ case "$(uname -s)" in
     bash "$REPO_DIR/install/macos/all.sh"
     ;;
   Linux)
-    bash "$REPO_DIR/install/linux/all.sh"
+    bash "$REPO_DIR/install/omarchy/all.sh"
     ;;
   *)
     log_warn "Unsupported OS"

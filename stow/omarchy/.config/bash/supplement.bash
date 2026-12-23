@@ -1,6 +1,6 @@
 # Personal additions for Omarchy-managed shells.
 # Assumes Omarchy has already been installed.
-# Sourced from ~/.bashrc via install/linux/bashrc.sh.
+# Sourced from ~/.bashrc via install/omarchy/bashrc.sh.
 # Only includes things Omarchy doesn't provide.
 #
 # Counterpart: stow/zsh/.config/zsh/supplement.zsh. Keep the two in sync —

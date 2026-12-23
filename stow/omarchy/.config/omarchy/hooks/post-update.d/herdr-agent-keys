@@ -4,7 +4,7 @@ set -euo pipefail
 # Adds the agent keys from layouts.bash, the key for the worktree plugin and the
 # pull request status to herdr's config. On Omarchy that file is Omarchy's to
 # ship, and an update migration can replace it through omarchy-refresh-herdr, so
-# Omarchy runs this after every update and the Linux install runs it once. The
+# Omarchy runs this after every update and the Omarchy install runs it once. The
 # keys match the macOS herdr config; keep the two in sync.
 
 config="$HOME/.config/herdr/config.toml"

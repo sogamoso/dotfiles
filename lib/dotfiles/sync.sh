@@ -193,9 +193,9 @@ cmd_reload() {
     run "$DOTFILES/install/macos/herdr-app.sh"
   fi
   if (( ! IS_DARWIN )); then
-    local linux_script
-    for linux_script in bashrc.sh herdr-keys.sh; do
-      [[ -x "$DOTFILES/install/linux/$linux_script" ]] && run "$DOTFILES/install/linux/$linux_script"
+    local omarchy_script
+    for omarchy_script in bashrc.sh herdr-keys.sh; do
+      [[ -x "$DOTFILES/install/omarchy/$omarchy_script" ]] && run "$DOTFILES/install/omarchy/$omarchy_script"
     done
   fi
 }

@@ -179,7 +179,7 @@ doctor_detect_host() {
       desktop=1
     fi
   else
-    model=$(hostname -s 2>/dev/null || echo "linux")
+    model=$(hostname -s 2>/dev/null || echo "omarchy")
   fi
 }
 
@@ -226,7 +226,7 @@ cmd_doctor() {
     if (( IS_DARWIN )); then
       echo "==> $model ($( (( desktop )) && echo "desktop" || echo "laptop"))"
     else
-      echo "==> $model (linux)"
+      echo "==> $model (omarchy)"
     fi
   fi
 
