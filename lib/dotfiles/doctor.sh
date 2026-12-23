@@ -50,60 +50,11 @@ else:
 ' "$1" "$2" 2>/dev/null
 }
 
-# The Codex hooks whose trust is out of date, as "source (count)" pairs, asked
-# of Codex's app server rather than read from config.toml, whose hook trust
-# format is undocumented. Prints nothing when none are, or when the server
-# doesn't answer.
+# The Codex hooks whose trust is out of date, as "source (count)" pairs on the
+# first line, and those re-trusted because only their plugin's .git changed on
+# the second. See codex-hook-trust.py.
 codex_modified_hooks() {
-  python3 -c '
-import json, re, subprocess, sys, threading
-try:
-    server = subprocess.Popen(["codex", "app-server"], stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, cwd=sys.argv[1])
-except OSError:
-    sys.exit()
-timer = threading.Timer(30, server.kill)
-timer.daemon = True
-timer.start()
-for message in (
-    {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"clientInfo": {"name": "dotfiles-doctor", "version": "1"}}},
-    {"jsonrpc": "2.0", "method": "initialized"},
-    {"jsonrpc": "2.0", "id": 2, "method": "hooks/list", "params": {"cwds": [sys.argv[1]]}},
-):
-    server.stdin.write(json.dumps(message) + "\n")
-server.stdin.flush()
-hooks = []
-try:
-    for line in server.stdout:
-        try:
-            reply = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(reply, dict) and reply.get("id") == 2:
-            def collect(node):
-                if isinstance(node, dict):
-                    if "trustStatus" in node:
-                        hooks.append(node)
-                    else:
-                        for value in node.values():
-                            collect(value)
-                elif isinstance(node, list):
-                    for value in node:
-                        collect(value)
-            collect(reply.get("result"))
-            break
-finally:
-    server.kill()
-counts = {}
-for hook in hooks:
-    # Copies Rex or herdr wrote back next to the managed ones are redundant
-    if hook.get("source") == "user" and re.search(r"rex __internal session-start --agent codex|herdr-agent-state\.sh", hook.get("command") or ""):
-        continue
-    if hook.get("trustStatus") == "modified" and hook.get("enabled", True):
-        source = hook.get("pluginId") or ("~/.codex/hooks.json" if hook.get("source") == "user" else hook.get("source") or "unknown")
-        counts[source] = counts.get(source, 0) + 1
-print(", ".join(f"{source} ({count})" for source, count in sorted(counts.items())))
-' "$HOME" 2>/dev/null
+  python3 "$DOTFILES/lib/dotfiles/codex-hook-trust.py" "$HOME" 2>/dev/null
 }
 
 # Why a TOML file doesn't parse, or nothing when it does or doesn't exist.

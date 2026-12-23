@@ -789,8 +789,13 @@ sys.exit(0 if isinstance(entry, dict) and entry.get("enabled", True) else 1)
     # runs, so a plugin update leaves a trusted hook "modified", and Codex stops
     # running it until it's trusted again, showing it as failed on every start.
     # Hooks never trusted are skipped on purpose.
-    local modified_hooks
-    modified_hooks=$(codex_modified_hooks)
+    local hook_report modified_hooks retrusted_hooks
+    hook_report=$(codex_modified_hooks)
+    modified_hooks=$(sed -n 1p <<<"$hook_report")
+    retrusted_hooks=$(sed -n 2p <<<"$hook_report")
+    if [[ -n $retrusted_hooks ]]; then
+      ok "Re-trusted Codex hooks whose plugin changed only in .git: $retrusted_hooks"
+    fi
     if [[ -n $modified_hooks ]]; then
       bad "Codex hooks changed since they were trusted, so Codex no longer runs them: $modified_hooks" \
         "Open \`codex\`, run \`/hooks\`, and approve or turn off each hook listed. Then run \`dotfiles doctor\` again."
