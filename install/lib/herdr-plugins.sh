@@ -25,13 +25,14 @@ herdr_integration_for_tool() {
   esac
 }
 
-# The Macs every host saves in herdr, but itself: its ~/.ssh/config host, its
-# Tailscale name, which tells install/dotfiles/herdr-machines.sh which one it's
-# on, then the names it was saved under before, which that script replaces
+# The hosts every machine saves in herdr, but itself: its ~/.ssh/config host,
+# its Tailscale name, which tells install/dotfiles/herdr-machines.sh which one
+# it's on, then any names it was saved under before, which that script replaces
 HERDR_MACHINES=(
   "mini sogamoso-m4-mac-mini mac-mini"
   "m5 sogamoso-m5-pro-macbook macbook-m5"
   "m3 sogamoso-m3-pro-macbook macbook-m3"
+  "xps sogamoso-dell-xps13"
 )
 
 # The machines this host saves, one per line: every one but itself, by its
