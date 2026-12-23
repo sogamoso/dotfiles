@@ -24,9 +24,11 @@ enable-normalization-flatten-containers = false
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 on-focus-changed = ['exec-and-forget $HOME/.config/aerospace/on-focus-changed.sh']
 # Keep off: AeroSpace's auto-unhide calls unhide() on every running app on any
-# didHideApplicationNotification. Background apps that keep themselves hidden
-# (such as Apple's TV.app after login) trap it in a 1 Hz hide/unhide loop that
+# didHideApplicationNotification. Freedom hides every app on its block list
+# once a second, which traps auto-unhide in a 1 Hz hide/unhide loop that
 # reorders unfocused windows in WindowServer and makes floating windows flicker.
+# A blocked app (such as Apple's TV.app) stays hidden instead; that is Freedom's
+# doing, not AeroSpace's.
 automatically-unhide-macos-hidden-apps = false
 
 # window-pop.sh follow carries popped-out windows (Option+O), plus 1Password
