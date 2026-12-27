@@ -35,11 +35,11 @@ Always-on (distilled from `ayghri/i-have-adhd`; turn off for a session when the 
 Prefer these pre-installed CLIs over looking for MCP servers (each machine keeps them installed and verified by `dotfiles doctor`):
 
 - `gh`: GitHub PRs, issues, CI checks, and releases (authenticated).
-- `vercel`: Vercel deployments, logs, env vars, domains, and projects.
-- `fizzy`: Basecamp Fizzy boards, cards, and comments (supports `--json`, authenticated).
-- `flyctl`: Fly.io apps, deploys, logs, and secrets.
-- `resend`: Resend email and domains.
-- `op-agent`: 1Password CLI wrapper authenticated via a scoped read-only Service Account (keeps `OP_SERVICE_ACCOUNT_TOKEN` out of the ambient shell env). Prefer `op-agent run --env-file=.env -- <cmd>` to inject secrets into subprocesses without printing raw values; avoid `op-agent read` unless a raw value is explicitly required.
+- `vercel`: Vercel deployments, logs, env vars, domains, and projects. For headless auth, run `op-agent item list --vault Agents` to pick the scoped Vercel item for the target team, then run `VERCEL_TOKEN="op://Agents/<item>/credential" op-agent run -- vercel ...`.
+- `fizzy`: Basecamp Fizzy boards, cards, and comments (supports `--json`, authenticated; if Keychain is locked over SSH, wrap with `FIZZY_TOKEN="op://Agents/Fizzy/credential" FIZZY_ACCOUNT="op://Agents/Fizzy/account" op-agent run -- fizzy ...`).
+- `flyctl`: Fly.io apps, deploys, logs, and secrets. Wrap with `FLY_API_TOKEN="op://Agents/Fly.io/credential" op-agent run -- flyctl ...`.
+- `resend`: Resend email and domains. Wrap with `RESEND_API_KEY="op://Agents/Resend/credential" op-agent run -- resend ...`.
+- `op-agent`: 1Password CLI wrapper authenticated via a scoped read-only Service Account (`Agents` vault; keeps `OP_SERVICE_ACCOUNT_TOKEN` out of the ambient shell env). Prefer `op-agent run` to inject secrets into subprocesses without printing raw values; avoid `op-agent read` unless a raw value is explicitly required.
 
 ## Delegation and model selection
 

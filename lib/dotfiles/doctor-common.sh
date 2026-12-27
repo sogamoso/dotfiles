@@ -62,9 +62,32 @@ doctor_section_vercel() {
   ok "vercel is installed ($bin)"
   if vercel whoami </dev/null >/dev/null 2>&1; then
     ok "vercel is authenticated"
-  else
-    bad "vercel isn't authenticated" "vercel login"
+    return 0
   fi
+  if command -v op-agent >/dev/null 2>&1; then
+    local ids=() id ok_count=0 fail_count=0
+    while IFS= read -r id; do
+      [[ -n $id ]] && ids+=("$id")
+    done < <(op-agent item list --vault Agents --format=json 2>/dev/null |
+      jq -r '.[] | select(.title | startswith("Vercel")) | .id' 2>/dev/null || true)
+    if (( ${#ids[@]} > 0 )); then
+      for id in "${ids[@]}"; do
+        if VERCEL_TOKEN="op://Agents/$id/credential" op-agent run -- vercel whoami </dev/null >/dev/null 2>&1; then
+          (( ok_count += 1 ))
+        else
+          (( fail_count += 1 ))
+        fi
+      done
+      if (( fail_count == 0 )); then
+        ok "vercel is authenticated via op-agent ($ok_count scoped token(s))"
+        return 0
+      fi
+      bad "vercel op-agent token check failed ($ok_count ok, $fail_count failed)" \
+        "Rotate expired Vercel token(s) in 1Password Agents vault"
+      return 0
+    fi
+  fi
+  bad "vercel isn't authenticated" "vercel login (or add a Vercel API Credential to the 1Password Agents vault)"
 }
 
 doctor_section_op() {

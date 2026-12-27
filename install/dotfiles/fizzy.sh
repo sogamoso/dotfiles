@@ -5,10 +5,12 @@ source "$DIR/../lib/log.sh"
 
 # Basecamp's official Fizzy CLI backed by the system keyring. On macOS,
 # Homebrew installs the CLI from Brewfile; on Linux this script installs it via
-# yay or upstream's release installer. Credentials live in 1Password by opaque
-# item UUID so neither token nor account ID enters this public repo.
+# yay or upstream's release installer. Credentials live in 1Password's Agents
+# vault by opaque item UUID so neither token nor account ID enters this public
+# repo and headless machines can authenticate via op-agent without unlocking
+# the desktop app.
 OP_ACCOUNT="${FIZZY_OP_ACCOUNT:-my.1password.com}"
-OP_ITEM="${FIZZY_OP_ITEM:-op://Private/nfc4n4oadezmybryv5esgygaxa}"
+OP_ITEM="${FIZZY_OP_ITEM:-op://Agents/juth4gajbynh4gvrsxwkaldkne}"
 PROFILE="${FIZZY_PROFILE:-personal-os}"
 
 log_heading "Setting up Fizzy CLI..."
@@ -40,11 +42,21 @@ fi
 if ! fizzy auth status --json 2>/dev/null | jq -e '.data.authenticated == true' >/dev/null 2>&1; then
   token="${FIZZY_TOKEN:-}"
   account="${FIZZY_ACCOUNT:-}"
-  if [[ -z $token ]] && command -v op >/dev/null 2>&1; then
-    token="$(env -u OP_SERVICE_ACCOUNT_TOKEN op read --account "$OP_ACCOUNT" "$OP_ITEM/credential" 2>/dev/null || true)"
+  if [[ -z $token ]]; then
+    if command -v op-agent >/dev/null 2>&1; then
+      token="$(op-agent read "$OP_ITEM/credential" 2>/dev/null || true)"
+    fi
+    if [[ -z $token ]] && command -v op >/dev/null 2>&1; then
+      token="$(env -u OP_SERVICE_ACCOUNT_TOKEN op read --account "$OP_ACCOUNT" "$OP_ITEM/credential" 2>/dev/null || true)"
+    fi
   fi
-  if [[ -z $account ]] && command -v op >/dev/null 2>&1; then
-    account="$(env -u OP_SERVICE_ACCOUNT_TOKEN op read --account "$OP_ACCOUNT" "$OP_ITEM/account" 2>/dev/null || true)"
+  if [[ -z $account ]]; then
+    if command -v op-agent >/dev/null 2>&1; then
+      account="$(op-agent read "$OP_ITEM/account" 2>/dev/null || true)"
+    fi
+    if [[ -z $account ]] && command -v op >/dev/null 2>&1; then
+      account="$(env -u OP_SERVICE_ACCOUNT_TOKEN op read --account "$OP_ACCOUNT" "$OP_ITEM/account" 2>/dev/null || true)"
+    fi
   fi
   if [[ -n $token && -n $account ]]; then
     fizzy auth login "$token" --profile "$PROFILE" --account "$account" >/dev/null
