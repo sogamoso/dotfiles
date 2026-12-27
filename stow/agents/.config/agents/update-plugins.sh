@@ -43,9 +43,9 @@ if [[ -d $HOME/.local/share/mise/shims && ":$PATH:" != *":$HOME/.local/share/mis
 fi
 
 # Marketplaces/plugins that update without review.
-CLAUDE_TRUSTED=(claude-plugins-official cursor-plugins sendas)
-CODEX_TRUSTED=(claude-plugins-official pstack-codex sendas sogamoso)
-GROK_TRUSTED=(sogamoso-skills)
+CLAUDE_TRUSTED=(claude-plugins-official cursor-plugins sendasorg)
+CODEX_TRUSTED=(claude-plugins-official pstack-codex sendasorg sogamoso)
+GROK_TRUSTED=(sogamoso-skills sendasorg-skills)
 
 HELD_SEEN="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/plugins-held.txt"
 

@@ -9,8 +9,9 @@ OWN_URL="https://github.com/sogamoso/skills.git"
 # symlink *target*, and would send skills into this checkout instead of ~/.claude/skills.
 OWN_DIR="${SKILLS_REPO_DIR:-$HOME/Work/sogamoso/skills}"
 
-CHEQUE_URL="https://github.com/sendasorg/cheque.git"
-CHEQUE_DIR="${CHEQUE_REPO_DIR:-$HOME/Work/sendasorg/cheque}"
+SENDAS_PLUGINS_URL="https://github.com/sendasorg/plugins.git"
+SENDAS_SKILLS_URL="https://github.com/sendasorg/skills.git"
+SENDAS_PLUGINS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles/sendasorg-plugins"
 
 # The ui.sh stubs live in a private repo: the ui.sh license forbids
 # redistributing what it scaffolds, and this one is public.
@@ -94,11 +95,66 @@ if command -v codex &>/dev/null; then
   codex plugin remove sogamoso@sogamoso >/dev/null 2>&1 || true
 fi
 
-# cheque, the Sendas plugin for delivering Linear issues through Pstack. It
-# isn't on claude.ai, so both agents install it from the repo, for the user
-# rather than per project as its README does for teams.
-if sync_checkout "$CHEQUE_URL" "$CHEQUE_DIR" "sendasorg/cheque"; then
-  add_source "$CHEQUE_DIR" "$CHEQUE_DIR" "sendasorg/cheque" "$CHEQUE_URL"
+# Sendas org plugins from the central sendasorg/plugins marketplace.
+# - Claude Code gets cheque@sendasorg (sendasorg-skills@synced already arrives
+#   from claude.ai, so installing sendasorg-skills@sendasorg there would load
+#   every skill twice; impeccable stays repo-scoped in frontend repos).
+# - Codex gets cheque@sendasorg and sendasorg-skills@sendasorg from the
+#   sendasorg marketplace (re-pointing any old local/skills marketplace).
+# - Grok inherits cheque from Claude Code and installs sendasorg-skills
+#   directly via `grok plugin install --trust`.
+# - Antigravity reads sendasorg-skills's pinned tag from $SENDAS_PLUGINS_DIR in
+#   antigravity-plugins.sh.
+sync_checkout "$SENDAS_PLUGINS_URL" "$SENDAS_PLUGINS_DIR" "sendasorg/plugins" || true
+
+if agent_installed claude; then
+  claude plugin marketplace add sendasorg/plugins >/dev/null 2>&1 || true
+  if claude plugin install cheque@sendasorg --scope user >/dev/null 2>&1; then
+    log_item "sendasorg/plugins: cheque@sendasorg installed in Claude Code"
+  else
+    log_warn "sendasorg/plugins: couldn't install cheque@sendasorg in Claude Code"
+  fi
+fi
+
+if agent_installed codex; then
+  codex_config="$HOME/.codex/config.toml"
+  codex_sendas_src=$(python3 - "$codex_config" <<'PY' 2>/dev/null || true
+import sys, tomllib
+try:
+    data = tomllib.load(open(sys.argv[1], "rb"))
+except Exception:
+    sys.exit(0)
+m = (data.get("marketplaces") or {}).get("sendasorg") or {}
+print(m.get("source", ""))
+PY
+  )
+  codex_sendas_ok=1
+  if [[ $codex_sendas_src != "$SENDAS_PLUGINS_URL" ]]; then
+    [[ -n $codex_sendas_src ]] && codex plugin marketplace remove sendasorg >/dev/null 2>&1 || true
+    if ! codex plugin marketplace add "$SENDAS_PLUGINS_URL" >/dev/null 2>&1; then
+      log_warn "sendasorg/plugins: couldn't register sendasorg marketplace in Codex"
+      codex_sendas_ok=0
+    fi
+  fi
+  if (( codex_sendas_ok )); then
+    for plugin in cheque@sendasorg sendasorg-skills@sendasorg; do
+      if codex plugin add "$plugin" >/dev/null 2>&1; then
+        log_item "sendasorg/plugins: $plugin installed in Codex"
+      else
+        log_warn "sendasorg/plugins: couldn't install $plugin in Codex"
+      fi
+    done
+  fi
+fi
+
+if agent_installed grok; then
+  if [[ $(grok plugin list 2>/dev/null || true) == *": sendasorg-skills "* ]]; then
+    log_item "sendasorg/skills: sendasorg-skills installed in Grok"
+  elif grok plugin install --trust "$SENDAS_SKILLS_URL" >/dev/null 2>&1; then
+    log_item "sendasorg/skills: sendasorg-skills installed in Grok"
+  else
+    log_warn "sendasorg/skills: couldn't install sendasorg-skills in Grok"
+  fi
 fi
 
 # cheque was sogamoso/stroppers, plugin stroppers@stroppers. Drop that user

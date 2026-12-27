@@ -31,6 +31,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles"
 PSTACK_REPO="https://github.com/cursor/plugins.git"
 PSTACK_CHECKOUT="$DATA/cursor-plugins"
+SENDAS_PLUGINS_REPO="https://github.com/sendasorg/plugins.git"
+SENDAS_PLUGINS_CHECKOUT="$DATA/sendasorg-plugins"
+SENDAS_SKILLS_REPO="https://github.com/sendasorg/skills.git"
+SENDAS_SKILLS_CHECKOUT="$DATA/sendasorg-skills"
 COMPANION_ROOT="$DATA/antigravity-plugins"
 COMPANION="$COMPANION_ROOT/pstack-agents"
 ADAPTER="$SCRIPT_DIR/pstack-antigravity.md"
@@ -132,18 +136,66 @@ except Exception:
     raise
 PY
 
-# Declare the offline archived ui.sh skills in skills.json (no plugin wrapper
-# needed: skills.json scans one level deep for <name>/SKILL.md). Preserves any
-# other entries the user adds.
-if [[ -d $UIDOTSH_LOCAL ]]; then
-  python3 - "$SKILLS_CONFIG" "$UIDOTSH_LOCAL" <<'PY'
+# Sync sendasorg/plugins and check out sendasorg/skills at the exact release tag
+# pinned in sendasorg/plugins/.claude-plugin/marketplace.json so Antigravity
+# stays in lockstep with the org catalog without touching ~/Work/sendasorg/skills.
+if [[ -d $SENDAS_PLUGINS_CHECKOUT/.git ]]; then
+  git -C "$SENDAS_PLUGINS_CHECKOUT" pull --quiet --ff-only ||
+    echo "antigravity-plugins: couldn't update $SENDAS_PLUGINS_CHECKOUT, using the existing checkout" >&2
+else
+  mkdir -p "$DATA"
+  if ! git clone --quiet "$SENDAS_PLUGINS_REPO" "$SENDAS_PLUGINS_CHECKOUT"; then
+    echo "antigravity-plugins: couldn't clone $SENDAS_PLUGINS_REPO" >&2
+    rm -rf "$SENDAS_PLUGINS_CHECKOUT"
+  fi
+fi
+
+sendas_ref=""
+if [[ -f $SENDAS_PLUGINS_CHECKOUT/.claude-plugin/marketplace.json ]]; then
+  sendas_ref=$(python3 - "$SENDAS_PLUGINS_CHECKOUT/.claude-plugin/marketplace.json" <<'PY' 2>/dev/null || true
+import json, sys
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+for plugin in data.get("plugins", []):
+    if plugin.get("name") == "sendasorg-skills":
+        print((plugin.get("source") or {}).get("ref", ""))
+        break
+PY
+  )
+fi
+
+if [[ -n $sendas_ref ]]; then
+  if [[ -d $SENDAS_SKILLS_CHECKOUT/.git ]]; then
+    git -C "$SENDAS_SKILLS_CHECKOUT" fetch --quiet --tags origin ||
+      echo "antigravity-plugins: couldn't fetch $SENDAS_SKILLS_CHECKOUT, using the existing checkout" >&2
+  else
+    mkdir -p "$DATA"
+    if ! git clone --quiet "$SENDAS_SKILLS_REPO" "$SENDAS_SKILLS_CHECKOUT"; then
+      echo "antigravity-plugins: couldn't clone $SENDAS_SKILLS_REPO" >&2
+      rm -rf "$SENDAS_SKILLS_CHECKOUT"
+    fi
+  fi
+  if [[ -d $SENDAS_SKILLS_CHECKOUT/.git ]]; then
+    git -C "$SENDAS_SKILLS_CHECKOUT" checkout --quiet --detach "refs/tags/$sendas_ref" 2>/dev/null ||
+      echo "antigravity-plugins: couldn't check out sendasorg/skills $sendas_ref" >&2
+  fi
+fi
+
+# Declare standalone skill directories (offline archived ui.sh skills and the
+# pinned sendasorg/skills checkout) in skills.json. Preserves any other entries
+# the user adds.
+skill_dirs=()
+[[ -d $UIDOTSH_LOCAL ]] && skill_dirs+=("$UIDOTSH_LOCAL")
+[[ -d $SENDAS_SKILLS_CHECKOUT/skills ]] && skill_dirs+=("$SENDAS_SKILLS_CHECKOUT/skills")
+
+if (( ${#skill_dirs[@]} )); then
+  python3 - "$SKILLS_CONFIG" "$DATA" "${skill_dirs[@]}" <<'PY'
 import json
 import os
 import sys
 import tempfile
 
-path, local_dir = sys.argv[1], sys.argv[2]
-want = {"path": local_dir}
+path, data_dir, *dirs = sys.argv[1:]
+want = [{"path": d} for d in dirs]
 
 config = {}
 if os.path.exists(path):
@@ -154,11 +206,16 @@ if os.path.exists(path):
 
 def owned(entry):
     p = entry.get("path", "")
-    return p == local_dir or p.endswith("/uidotsh-archive/local")
+    return (
+        p in dirs
+        or p.endswith("/uidotsh-archive/local")
+        or p == data_dir
+        or p.startswith(data_dir + "/")
+    )
 
 kept = [e for e in config.get("entries", []) if not owned(e)]
 new = dict(config)
-new["entries"] = kept + [want]
+new["entries"] = kept + want
 if new == config:
     sys.exit(0)
 

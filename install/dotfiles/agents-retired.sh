@@ -27,8 +27,9 @@ if agent_installed claude; then
     feature-dev@claude-plugins-official pr-review-toolkit@claude-plugins-official
     plugin-dev@claude-plugins-official code-simplifier@claude-plugins-official
     code-review@claude-plugins-official
+    cheque@sendas
   )
-  claude_marketplaces=(dev-browser-marketplace mattpocock superpowers-marketplace)
+  claude_marketplaces=(dev-browser-marketplace mattpocock superpowers-marketplace sendas)
   # Retired 2026-12-17: node_repl is Codex's browser bridge, registered by a
   # path into Codex.app that Codex 26.1212 moved, so it failed on every launch.
   # browser-use covers browser control in Claude Code. Codex keeps its own.
@@ -136,6 +137,9 @@ if agent_installed codex; then
   # explicit-only flags: next to pstack@pstack-codex it loads every skill
   # twice, and lets Codex invoke them unasked.
   codex_plugins+=(pstack@cursor-plugins)
+  # Migrated 2026-12-27 to the central sendasorg/plugins marketplace
+  # (cheque@sendasorg and sendasorg-skills@sendasorg).
+  codex_plugins+=(cheque@sendas sendasorg-skills@claude-cowork sendasorg@sendasorg)
   for plugin in "${codex_plugins[@]}"; do
     codex plugin remove "$plugin" >/dev/null 2>&1 || true
   done
@@ -143,7 +147,7 @@ if agent_installed codex; then
   for server in Volt volt uidotsh; do
     codex mcp remove "$server" >/dev/null 2>&1 || true
   done
-  for marketplace in dev-browser-marketplace superpowers-marketplace claude-hud mattpocock cursor-plugins; do
+  for marketplace in dev-browser-marketplace superpowers-marketplace claude-hud mattpocock cursor-plugins sendas; do
     codex plugin marketplace remove "$marketplace" >/dev/null 2>&1 || true
   done
 fi

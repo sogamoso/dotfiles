@@ -55,7 +55,7 @@
     "ruby-lsp@claude-plugins-official": true,
     "pstack@cursor-plugins": true,
     "claude-hud@claude-hud": true,
-    "cheque@sendas": true,
+    "cheque@sendasorg": true,
     "vercel@claude-plugins-official": true,
     "desktop-commander@synced": false,
     "product-management@synced": false,
@@ -106,10 +106,10 @@
         "repo": "jarrodwatts/claude-hud"
       }
     },
-    "sendas": {
+    "sendasorg": {
       "source": {
         "source": "github",
-        "repo": "sendasorg/cheque"
+        "repo": "sendasorg/plugins"
       }
     }
   },

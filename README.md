@@ -52,7 +52,7 @@ package: stow lands a package in one place, and these need two.
 | --- | --- | --- |
 | `local/` in sogamoso/uidotsh-archive | The offline `ui`, `brand-kit` and `markup-from-image` skills built by `restore.py` | linked |
 | [sogamoso/skills](https://github.com/sogamoso/skills) | Personal skills | plugin in Codex and Grok (Claude Code syncs it from the claude.ai account; Antigravity declares it in `plugins.json`) |
-| [sendasorg/cheque](https://github.com/sendasorg/cheque) | cheque: delivering approved Linear issues through Pstack | plugin, for the user in both agents |
+| [sendasorg/plugins](https://github.com/sendasorg/plugins) | Sendas's org marketplace (`cheque`, `sendasorg-skills`, `impeccable`) | `cheque@sendasorg` in Claude Code & Codex; `sendasorg-skills@sendasorg` in Codex (`claude.ai` syncs it in Claude Code), Grok plugin, and tag-pinned checkout in Antigravity `skills.json`; `impeccable@sendasorg` stays repo-scoped in frontend repos |
 
 All three are cloned over HTTPS (authenticated through `gh`), so an
 unsigned-in GitHub CLI skips them with a warning rather than failing the run.
@@ -62,8 +62,9 @@ nothing. Reading them needs no SSH agent. The clone is there because it's a repo
 work in, not because the plugin depends on it.
 
 Antigravity reads none of those: `install/dotfiles/antigravity.sh` declares its
-plugins by path in `~/.gemini/config/plugins.json` and the offline archived
-ui.sh skills (`uidotsh-archive/local/`) in `~/.gemini/config/skills.json`, which
+plugins by path in `~/.gemini/config/plugins.json` and standalone skill
+directories (`uidotsh-archive/local/` and `sendasorg/skills` checked out at the
+tag pinned in `sendasorg/plugins`) in `~/.gemini/config/skills.json`, which
 only Antigravity reads, so nothing loads twice, and links both files into each
 T3 Code Antigravity profile (matching T3's own `mcp_config.json` link). It gets
 sogamoso/skills from its checkout and
@@ -75,7 +76,8 @@ skills, which stay explicit-only. A generated `pstack-agents` plugin carries
 plus a one-line rule pointing at our Antigravity harness adapter
 (`pstack-antigravity.md`) so Cursor tool, model and path names map cleanly
 without relying on a third-party fork. The four-hourly plugin update pulls the
-checkout. cheque stays out: it supports Claude Code and Codex only.
+checkouts and follows `sendasorg/plugins`'s tag pin. cheque stays out: it
+supports Claude Code and Codex only.
 
 A source that ships plugin manifests for **both** agents — `.claude-plugin/` and
 `.agents/plugins/` — is installed as a plugin instead of linked. Plugins

@@ -743,11 +743,15 @@ doctor_section_grok() {
         bad "Auto mode isn't the default" "dotfiles reload"
       fi
     fi
-    if [[ $(grok plugin list 2>/dev/null || true) == *": sogamoso-skills "* ]]; then
-      ok "sogamoso-skills plugin installed"
-    else
-      bad "sogamoso-skills plugin isn't installed" "dotfiles reload"
-    fi
+    local grok_plugins plugin
+    grok_plugins=$(grok plugin list 2>/dev/null || true)
+    for plugin in sogamoso-skills sendasorg-skills; do
+      if [[ $grok_plugins == *": $plugin "* ]]; then
+        ok "$plugin plugin installed"
+      else
+        bad "$plugin plugin isn't installed" "dotfiles reload"
+      fi
+    done
   fi
 
 }
@@ -788,6 +792,27 @@ entry = plugins.get("pstack@cursor-plugins")
 sys.exit(0 if isinstance(entry, dict) and entry.get("enabled", True) else 1)
 ' "$codex_config" 2>/dev/null; then
       bad "Codex has upstream's pstack next to pstack-codex: skills load twice, unasked" "bash $DOTFILES/install/dotfiles/agents-retired.sh"
+    fi
+    if [[ -z $toml_err ]]; then
+      if python3 - "$codex_config" <<'PY' 2>/dev/null
+import sys, tomllib
+data = tomllib.load(open(sys.argv[1], "rb"))
+m = (data.get("marketplaces") or {}).get("sendasorg") or {}
+plugins = data.get("plugins") or {}
+ok = (
+    m.get("source") == "https://github.com/sendasorg/plugins.git"
+    and isinstance(plugins.get("cheque@sendasorg"), dict)
+    and plugins["cheque@sendasorg"].get("enabled", True)
+    and isinstance(plugins.get("sendasorg-skills@sendasorg"), dict)
+    and plugins["sendasorg-skills@sendasorg"].get("enabled", True)
+)
+sys.exit(0 if ok else 1)
+PY
+      then
+        ok "Sendas plugins (cheque, sendasorg-skills) installed from sendasorg/plugins"
+      else
+        bad "Codex is missing cheque@sendasorg or sendasorg-skills@sendasorg from sendasorg/plugins" "dotfiles reload"
+      fi
     fi
     # Rex's and herdr's hooks run from the system file, where Codex trusts them
     # by policy, so their upgrades can't leave them stale and silently off.
@@ -868,6 +893,19 @@ doctor_section_antigravity() {
       else
         ok "archived ui.sh skills load from ${uidotsh_local/#$HOME/~}"
       fi
+    fi
+    local sendas_skills="$agy_data/sendasorg-skills/skills"
+    if [[ -d $sendas_skills ]]; then
+      if ! jq -e --arg p "$sendas_skills" \
+        'any(.entries[]?; .path == $p)' "$agy_skills_cfg" >/dev/null 2>&1; then
+        bad "sendasorg/skills aren't declared in ${agy_skills_cfg/#$HOME/~}" "dotfiles reload"
+      elif [[ ! -f $sendas_skills/sendas-dev-workflow/SKILL.md ]]; then
+        bad "sendasorg/skills are declared but ${sendas_skills/#$HOME/~}/sendas-dev-workflow/SKILL.md is missing" "dotfiles reload"
+      else
+        ok "sendasorg/skills load from ${sendas_skills/#$HOME/~}"
+      fi
+    else
+      bad "sendasorg/skills pinned checkout is missing at ${sendas_skills/#$HOME/~}" "dotfiles reload"
     fi
     local t3_agy_dir="${T3CODE_HOME:-$HOME/.t3}/userdata/providers/antigravity" t3_profile t3_cfg cfg
     if [[ -d $t3_agy_dir ]]; then
